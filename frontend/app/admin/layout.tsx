@@ -6,20 +6,30 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard, ShoppingBag, Wrench, FileText, HelpCircle,
   Inbox, Settings, Users, Tag, LogOut, Menu, X,
-  Smartphone, ChevronRight, Bell
+  Smartphone, ChevronRight, Bell, ShoppingCart, Award, UserCheck,
+  PackageCheck, Ticket, Star, Image, FileSpreadsheet, ShieldAlert
 } from "lucide-react";
 import { AuthProvider, useAuth } from "../../components/AuthContext";
 
 const navItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { label: "Leads & Devis", href: "/admin/leads", icon: Inbox, badge: true },
+  { label: "Commandes", href: "/admin/orders", icon: ShoppingCart },
   { label: "Produits", href: "/admin/products", icon: ShoppingBag },
   { label: "Catégories", href: "/admin/categories", icon: Tag },
+  { label: "Marques", href: "/admin/brands", icon: Award },
+  { label: "Clients", href: "/admin/customers", icon: UserCheck },
+  { label: "Stocks", href: "/admin/stocks", icon: PackageCheck },
+  { label: "Coupons & Promos", href: "/admin/coupons", icon: Ticket },
+  { label: "Leads & Devis", href: "/admin/leads", icon: Inbox },
   { label: "Services", href: "/admin/services", icon: Wrench },
+  { label: "Avis Clients", href: "/admin/reviews", icon: Star },
+  { label: "Bannières", href: "/admin/banners", icon: Image },
   { label: "Blog", href: "/admin/blog", icon: FileText },
   { label: "FAQ", href: "/admin/faq", icon: HelpCircle },
+  { label: "Rapports", href: "/admin/reports", icon: FileSpreadsheet },
   { label: "Paramètres", href: "/admin/settings", icon: Settings },
-  { label: "Utilisateurs", href: "/admin/users", icon: Users, superAdminOnly: true },
+  { label: "Administrateurs", href: "/admin/users", icon: Users, superAdminOnly: true },
+  { label: "Journal d'Audit", href: "/admin/audit-logs", icon: ShieldAlert, superAdminOnly: true },
 ];
 
 function AdminSidebar({ onClose }: { onClose?: () => void }) {

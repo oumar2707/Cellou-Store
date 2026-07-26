@@ -17,6 +17,9 @@ class Product(Base):
     stock_quantity = Column(Integer, default=0)
     sku = Column(String, nullable=True, unique=True, index=True)
     brand = Column(String, nullable=True)
+    cost_price = Column(Float, nullable=True) # Purchase cost price for margin calculation
+    min_stock_alert = Column(Integer, default=5) # Low stock alert threshold
+    brand_id = Column(Integer, ForeignKey("brands.id", ondelete="SET NULL"), nullable=True)
     is_featured = Column(Boolean, default=False)
     is_new = Column(Boolean, default=True)
     is_active = Column(Boolean, default=True)
@@ -25,6 +28,7 @@ class Product(Base):
 
     # Relationships
     category = relationship("Category", back_populates="products")
+    brand_rel = relationship("Brand", back_populates="products")
     images = relationship("ProductImage", back_populates="product", cascade="all, delete-orphan", order_by="ProductImage.position")
     variants = relationship("ProductVariant", back_populates="product", cascade="all, delete-orphan")
     promotions = relationship("Promotion", back_populates="product")

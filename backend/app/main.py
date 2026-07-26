@@ -16,6 +16,14 @@ from app.routers import (
     settings as settings_router,
     users,
     stats,
+    audit,
+    brands,
+    orders,
+    customers,
+    stocks,
+    coupons,
+    reviews,
+    banners,
 )
 
 app = FastAPI(
@@ -54,6 +62,14 @@ app.include_router(leads.router, prefix=settings.API_V1_STR)
 app.include_router(settings_router.router, prefix=settings.API_V1_STR)
 app.include_router(users.router, prefix=settings.API_V1_STR)
 app.include_router(stats.router, prefix=settings.API_V1_STR)
+app.include_router(audit.router, prefix=settings.API_V1_STR)
+app.include_router(brands.router, prefix=settings.API_V1_STR)
+app.include_router(orders.router, prefix=settings.API_V1_STR)
+app.include_router(customers.router, prefix=settings.API_V1_STR)
+app.include_router(stocks.router, prefix=settings.API_V1_STR)
+app.include_router(coupons.router, prefix=settings.API_V1_STR)
+app.include_router(reviews.router, prefix=settings.API_V1_STR)
+app.include_router(banners.router, prefix=settings.API_V1_STR)
 
 @app.get("/")
 def read_root():

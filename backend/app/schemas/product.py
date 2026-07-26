@@ -43,10 +43,13 @@ class ProductBase(BaseModel):
     short_description: Optional[str] = None
     price: float
     compare_at_price: Optional[float] = None
+    cost_price: Optional[float] = None
     currency: Optional[str] = "GNF"
     stock_quantity: Optional[int] = 0
+    min_stock_alert: Optional[int] = 5
     sku: Optional[str] = None
     brand: Optional[str] = None
+    brand_id: Optional[int] = None
     is_featured: Optional[bool] = False
     is_new: Optional[bool] = True
     is_active: Optional[bool] = True
@@ -65,10 +68,13 @@ class ProductUpdate(BaseModel):
     short_description: Optional[str] = None
     price: Optional[float] = None
     compare_at_price: Optional[float] = None
+    cost_price: Optional[float] = None
     currency: Optional[str] = None
     stock_quantity: Optional[int] = None
+    min_stock_alert: Optional[int] = None
     sku: Optional[str] = None
     brand: Optional[str] = None
+    brand_id: Optional[int] = None
     is_featured: Optional[bool] = None
     is_new: Optional[bool] = None
     is_active: Optional[bool] = None

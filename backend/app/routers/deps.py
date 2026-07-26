@@ -60,6 +60,8 @@ class RoleChecker:
         return current_user
 
 # Role dependency shortcuts
-active_editor = RoleChecker(["editor", "admin"])
-active_admin = RoleChecker(["admin"])
+active_editeur = RoleChecker(["editeur", "editor", "gestionnaire", "admin", "super_admin"])
+active_editor = active_editeur
+active_gestionnaire = RoleChecker(["gestionnaire", "admin", "super_admin"])
+active_admin = RoleChecker(["admin", "super_admin"])
 active_super_admin = RoleChecker(["super_admin"])

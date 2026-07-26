@@ -9,6 +9,15 @@ from app.models.faq import FAQItem
 from app.models.lead import QuoteRequest, ContactMessage, NewsletterSubscriber
 from app.models.user import User
 from app.models.setting import SiteSetting
+from app.models.brand import Brand
+from app.models.customer import Customer
+from app.models.order import Order, OrderItem
+from app.models.stock import StockMovement
+from app.models.coupon import Coupon
+from app.models.review import Review
+from app.models.banner import Banner
+from app.models.notification import Notification
+from app.models.audit import AuditLog
 
 __all__ = [
     "Base",
@@ -27,4 +36,14 @@ __all__ = [
     "NewsletterSubscriber",
     "User",
     "SiteSetting",
+    "Brand",
+    "Customer",
+    "Order",
+    "OrderItem",
+    "StockMovement",
+    "Coupon",
+    "Review",
+    "Banner",
+    "Notification",
+    "AuditLog",
 ]

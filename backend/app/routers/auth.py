@@ -38,6 +38,9 @@ def login(
     user.last_login = datetime.now()
     db.commit()
 
+    from app.services.audit import log_action
+    log_action(db, user=user, action="LOGIN", target_type="USER", target_id=user.id, details=f"Connexion réussie de {user.email}")
+
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     return {
         "access_token": security.create_access_token(
