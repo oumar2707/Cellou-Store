@@ -1,0 +1,402 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { Send, CheckCircle2, AlertCircle, Phone, Mail, MapPin, Clock, MessageCircle } from "lucide-react";
+
+import Header from "../../components/Header";
+import Footer from "../../components/Footer";
+import WhatsAppButton from "../../components/WhatsAppButton";
+
+type FormType = "contact" | "devis";
+
+export default function ContactPage() {
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState<FormType>("contact");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Quote form state
+  const [quoteForm, setQuoteForm] = useState({
+    full_name: "",
+    email: "",
+    phone: "",
+    message: "",
+    product_id: null as number | null,
+    service_id: null as number | null,
+  });
+
+  // Contact form state
+  const [contactForm, setContactForm] = useState({
+    full_name: "",
+    email: "",
+    phone: "",
+    subject: "",
+    message: "",
+  });
+
+  // Set active tab & pre-fill from URL params
+  useEffect(() => {
+    const type = searchParams.get("type");
+    const productId = searchParams.get("product");
+    const serviceId = searchParams.get("service");
+
+    if (type === "devis") {
+      setActiveTab("devis");
+      if (productId) setQuoteForm((f) => ({ ...f, product_id: parseInt(productId) }));
+      if (serviceId) setQuoteForm((f) => ({ ...f, service_id: parseInt(serviceId) }));
+    }
+  }, [searchParams]);
+
+  const handleQuoteSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("loading");
+    setErrorMessage("");
+    try {
+      const res = await fetch("http://localhost:8000/api/v1/leads/quotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...quoteForm, recaptcha_token: "dev_bypass" }),
+      });
+      if (!res.ok) throw new Error("Erreur lors de l'envoi de la demande de devis.");
+      setStatus("success");
+      setQuoteForm({ full_name: "", email: "", phone: "", message: "", product_id: null, service_id: null });
+    } catch (err: any) {
+      setStatus("error");
+      setErrorMessage(err.message || "Une erreur inattendue est survenue.");
+    }
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("loading");
+    setErrorMessage("");
+    try {
+      const res = await fetch("http://localhost:8000/api/v1/leads/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...contactForm, recaptcha_token: "dev_bypass" }),
+      });
+      if (!res.ok) throw new Error("Erreur lors de l'envoi de votre message.");
+      setStatus("success");
+      setContactForm({ full_name: "", email: "", phone: "", subject: "", message: "" });
+    } catch (err: any) {
+      setStatus("error");
+      setErrorMessage(err.message || "Une erreur inattendue est survenue.");
+    }
+  };
+
+  return (
+    <>
+      <Header />
+      <main className="flex-grow pt-24 pb-20 bg-background text-foreground">
+        {/* Banner */}
+        <section className="bg-slate-50 dark:bg-slate-900/50 py-14 border-b border-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span className="text-primary text-sm font-bold tracking-wider uppercase">Nous Joindre</span>
+            <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-2">
+              Contact & Demande de Devis
+            </h1>
+            <p className="text-muted mt-4 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+              Remplissez notre formulaire pour une demande de devis rapide, ou contactez-nous directement par téléphone et WhatsApp.
+            </p>
+          </div>
+        </section>
+
+        <section className="py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+              {/* Contact info sidebar */}
+              <aside className="space-y-6">
+                <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-5">
+                  <h3 className="font-bold text-lg border-b border-border pb-3">Nos coordonnées</h3>
+
+                  <a href="tel:+224629195203" className="flex items-start space-x-3 group">
+                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
+                      <Phone className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted block">Téléphone</span>
+                      <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                        +224 629 19 52 03
+                      </span>
+                    </div>
+                  </a>
+
+                  <a href="mailto:contact@aodmobileconnect.com" className="flex items-start space-x-3 group">
+                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted block">Email</span>
+                      <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors break-all">
+                        contact@aodmobileconnect.com
+                      </span>
+                    </div>
+                  </a>
+
+                  <div className="flex items-start space-x-3">
+                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
+                      <MapPin className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted block">Adresse</span>
+                      <span className="text-sm font-semibold text-foreground">
+                        Kaloum, Conakry, Guinée
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start space-x-3">
+                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
+                      <Clock className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted block">Horaires</span>
+                      <span className="text-sm font-semibold text-foreground">
+                        Lun - Sam : 08h30 – 19h00
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* WhatsApp fast-contact */}
+                <a
+                  href="https://wa.me/224629195203"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-4 rounded-2xl font-bold shadow-md shadow-green-500/20 transition-all w-full"
+                >
+                  <MessageCircle className="w-5 h-5 fill-white" />
+                  <span>Contacter sur WhatsApp</span>
+                </a>
+              </aside>
+
+              {/* Forms panel */}
+              <div className="lg:col-span-2">
+                {/* Tab switcher */}
+                <div className="flex space-x-2 mb-8 bg-card border border-border p-1.5 rounded-2xl w-fit">
+                  <button
+                    onClick={() => { setActiveTab("contact"); setStatus("idle"); }}
+                    className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                      activeTab === "contact"
+                        ? "bg-primary text-white shadow-md"
+                        : "text-muted hover:text-foreground"
+                    }`}
+                  >
+                    Message de Contact
+                  </button>
+                  <button
+                    onClick={() => { setActiveTab("devis"); setStatus("idle"); }}
+                    className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                      activeTab === "devis"
+                        ? "bg-primary text-white shadow-md"
+                        : "text-muted hover:text-foreground"
+                    }`}
+                  >
+                    Demande de Devis
+                  </button>
+                </div>
+
+                {/* Success message */}
+                {status === "success" && (
+                  <div className="flex items-center space-x-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-5 py-4 rounded-2xl mb-6 text-sm font-semibold">
+                    <CheckCircle2 className="w-5 h-5 shrink-0" />
+                    <span>
+                      {activeTab === "devis"
+                        ? "Votre demande de devis a été envoyée ! Nous vous répondrons sous 24h."
+                        : "Votre message a bien été envoyé. Merci, nous vous répondrons bientôt !"}
+                    </span>
+                  </div>
+                )}
+
+                {/* Error message */}
+                {status === "error" && (
+                  <div className="flex items-center space-x-3 bg-red-500/10 border border-red-500/20 text-red-500 px-5 py-4 rounded-2xl mb-6 text-sm font-semibold">
+                    <AlertCircle className="w-5 h-5 shrink-0" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
+                {/* Contact Form */}
+                {activeTab === "contact" && (
+                  <form onSubmit={handleContactSubmit} className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm space-y-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <label className="block text-xs font-bold text-foreground mb-1.5">
+                          Nom complet <span className="text-red-400">*</span>
+                        </label>
+                        <input
+                          type="text" required
+                          placeholder="Ex: Mamadou Diallo"
+                          value={contactForm.full_name}
+                          onChange={(e) => setContactForm((f) => ({ ...f, full_name: e.target.value }))}
+                          className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-foreground mb-1.5">
+                          Téléphone
+                        </label>
+                        <input
+                          type="tel"
+                          placeholder="+224 6XX XX XX XX"
+                          value={contactForm.phone}
+                          onChange={(e) => setContactForm((f) => ({ ...f, phone: e.target.value }))}
+                          className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-foreground mb-1.5">
+                        Email <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        type="email" required
+                        placeholder="votre.email@exemple.com"
+                        value={contactForm.email}
+                        onChange={(e) => setContactForm((f) => ({ ...f, email: e.target.value }))}
+                        className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-foreground mb-1.5">
+                        Sujet <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        type="text" required
+                        placeholder="Ex: Demande d'information sur les routeurs TP-Link"
+                        value={contactForm.subject}
+                        onChange={(e) => setContactForm((f) => ({ ...f, subject: e.target.value }))}
+                        className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-foreground mb-1.5">
+                        Message <span className="text-red-400">*</span>
+                      </label>
+                      <textarea
+                        required rows={5}
+                        placeholder="Décrivez votre demande, vos besoins ou votre problème en détail..."
+                        value={contactForm.message}
+                        onChange={(e) => setContactForm((f) => ({ ...f, message: e.target.value }))}
+                        className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={status === "loading"}
+                      className="w-full flex items-center justify-center space-x-2 bg-primary text-white hover:bg-primary-hover py-4 rounded-xl font-bold shadow-md shadow-primary/20 transition-all disabled:opacity-60"
+                    >
+                      {status === "loading" ? (
+                        <span className="flex items-center space-x-2">
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                          <span>Envoi en cours...</span>
+                        </span>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" />
+                          <span>Envoyer le Message</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+
+                {/* Quote Request Form */}
+                {activeTab === "devis" && (
+                  <form onSubmit={handleQuoteSubmit} className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm space-y-5">
+                    <div className="bg-primary/5 border border-primary/20 rounded-xl px-4 py-3 text-xs text-primary font-semibold">
+                      📋 Remplissez ce formulaire pour recevoir une estimation personnalisée sous 24h ouvrées.
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <label className="block text-xs font-bold text-foreground mb-1.5">
+                          Nom complet <span className="text-red-400">*</span>
+                        </label>
+                        <input
+                          type="text" required
+                          placeholder="Ex: Fatou Barry"
+                          value={quoteForm.full_name}
+                          onChange={(e) => setQuoteForm((f) => ({ ...f, full_name: e.target.value }))}
+                          className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-foreground mb-1.5">
+                          Téléphone <span className="text-red-400">*</span>
+                        </label>
+                        <input
+                          type="tel" required
+                          placeholder="+224 6XX XX XX XX"
+                          value={quoteForm.phone}
+                          onChange={(e) => setQuoteForm((f) => ({ ...f, phone: e.target.value }))}
+                          className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-foreground mb-1.5">
+                        Email <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        type="email" required
+                        placeholder="votre.email@exemple.com"
+                        value={quoteForm.email}
+                        onChange={(e) => setQuoteForm((f) => ({ ...f, email: e.target.value }))}
+                        className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+                    {quoteForm.product_id && (
+                      <div className="bg-card border border-border rounded-xl px-4 py-2.5 text-xs text-muted">
+                        <span className="text-primary font-bold">Produit pré-sélectionné</span> : ID #{quoteForm.product_id}
+                        <button type="button" className="ml-2 text-red-400 hover:underline" onClick={() => setQuoteForm(f => ({...f, product_id: null}))}>Retirer</button>
+                      </div>
+                    )}
+                    {quoteForm.service_id && (
+                      <div className="bg-card border border-border rounded-xl px-4 py-2.5 text-xs text-muted">
+                        <span className="text-primary font-bold">Service pré-sélectionné</span> : ID #{quoteForm.service_id}
+                        <button type="button" className="ml-2 text-red-400 hover:underline" onClick={() => setQuoteForm(f => ({...f, service_id: null}))}>Retirer</button>
+                      </div>
+                    )}
+                    <div>
+                      <label className="block text-xs font-bold text-foreground mb-1.5">
+                        Description de votre besoin <span className="text-red-400">*</span>
+                      </label>
+                      <textarea
+                        required rows={5}
+                        placeholder="Décrivez le produit ou la prestation souhaitée, la quantité, votre budget approximatif et votre localisation pour la livraison ou l'intervention..."
+                        value={quoteForm.message}
+                        onChange={(e) => setQuoteForm((f) => ({ ...f, message: e.target.value }))}
+                        className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={status === "loading"}
+                      className="w-full flex items-center justify-center space-x-2 bg-primary text-white hover:bg-primary-hover py-4 rounded-xl font-bold shadow-md shadow-primary/20 transition-all disabled:opacity-60"
+                    >
+                      {status === "loading" ? (
+                        <span className="flex items-center space-x-2">
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                          <span>Envoi en cours...</span>
+                        </span>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" />
+                          <span>Envoyer ma Demande de Devis</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  );
+}

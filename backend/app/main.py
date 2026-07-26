@@ -1,0 +1,64 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.core.config import settings
+
+# Import all routers
+from app.routers import (
+    auth,
+    categories,
+    products,
+    services,
+    promotions,
+    testimonials,
+    blog,
+    faq,
+    leads,
+    settings as settings_router,
+    users,
+    stats,
+)
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+)
+
+# Set CORS origins wildcard or frontend URL
+# In development, allowing localhost:3000 and standard Docker network interfaces
+origins = [
+    "http://localhost",
+    "http://localhost:3000",
+    "https://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:8000",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include Routers
+app.include_router(auth.router, prefix=settings.API_V1_STR)
+app.include_router(categories.router, prefix=settings.API_V1_STR)
+app.include_router(products.router, prefix=settings.API_V1_STR)
+app.include_router(services.router, prefix=settings.API_V1_STR)
+app.include_router(promotions.router, prefix=settings.API_V1_STR)
+app.include_router(testimonials.router, prefix=settings.API_V1_STR)
+app.include_router(blog.router, prefix=settings.API_V1_STR)
+app.include_router(faq.router, prefix=settings.API_V1_STR)
+app.include_router(leads.router, prefix=settings.API_V1_STR)
+app.include_router(settings_router.router, prefix=settings.API_V1_STR)
+app.include_router(users.router, prefix=settings.API_V1_STR)
+app.include_router(stats.router, prefix=settings.API_V1_STR)
+
+@app.get("/")
+def read_root():
+    return {"message": f"Welcome to {settings.PROJECT_NAME} API"}
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}

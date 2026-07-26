@@ -1,0 +1,419 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, ShoppingBag, X } from "lucide-react";
+import { useAuth } from "../../../components/AuthContext";
+import { getCategories } from "../../../utils/api";
+
+export default function AdminProducts() {
+  const { token } = useAuth();
+  const [products, setProducts] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // Modal control
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any | null>(null);
+
+  // Form State
+  const [form, setForm] = useState({
+    name: "",
+    slug: "",
+    description: "",
+    short_description: "",
+    price: 0,
+    currency: "GNF",
+    stock: 0,
+    brand: "",
+    model_number: "",
+    category_id: "" as string | number,
+    is_featured: false,
+    is_active: true
+  });
+
+  const loadData = async () => {
+    if (!token) return;
+    setLoading(true);
+    try {
+      const pRes = await fetch("http://localhost:8000/api/v1/products/");
+      if (pRes.ok) setProducts(await pRes.json());
+      const cats = await getCategories();
+      setCategories(cats);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, [token]);
+
+  const openCreateModal = () => {
+    setEditingProduct(null);
+    setForm({
+      name: "",
+      slug: "",
+      description: "",
+      short_description: "",
+      price: 0,
+      currency: "GNF",
+      stock: 5,
+      brand: "",
+      model_number: "",
+      category_id: categories[0]?.id || "",
+      is_featured: false,
+      is_active: true
+    });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (prod: any) => {
+    setEditingProduct(prod);
+    setForm({
+      name: prod.name,
+      slug: prod.slug,
+      description: prod.description || "",
+      short_description: prod.short_description || "",
+      price: prod.price,
+      currency: prod.currency || "GNF",
+      stock: prod.stock,
+      brand: prod.brand,
+      model_number: prod.model_number || "",
+      category_id: prod.category_id || "",
+      is_featured: prod.is_featured,
+      is_active: prod.is_active
+    });
+    setModalOpen(true);
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm("Voulez-vous vraiment supprimer ce produit ?")) return;
+    setError("");
+    setSuccess("");
+    try {
+      const res = await fetch(`http://localhost:8000/api/v1/products/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        setProducts(prev => prev.filter(p => p.id !== id));
+        setSuccess("Produit supprimé avec succès.");
+      } else {
+        throw new Error("Erreur lors de la suppression.");
+      }
+    } catch (err: any) {
+      setError(err.message || "Erreur de suppression.");
+    }
+  };
+
+  const handleNameChange = (val: string) => {
+    // Auto-generate slug
+    const generatedSlug = val
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/[\s_-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    setForm(f => ({ ...f, name: val, slug: generatedSlug }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    const payload = {
+      ...form,
+      price: Number(form.price),
+      stock: Number(form.stock),
+      category_id: Number(form.category_id)
+    };
+
+    try {
+      const url = editingProduct
+        ? `http://localhost:8000/api/v1/products/${editingProduct.id}`
+        : "http://localhost:8000/api/v1/products/";
+      const method = editingProduct ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "Erreur lors de l'enregistrement.");
+      }
+
+      setSuccess("Produit enregistré avec succès !");
+      setModalOpen(false);
+      loadData();
+    } catch (err: any) {
+      setError(err.message || "Une erreur est survenue.");
+    }
+  };
+
+  return (
+    <div className="space-y-8 text-white">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion des Produits</h1>
+          <p className="text-slate-400 text-xs mt-1">Ajoutez, modifiez ou retirez des produits du catalogue.</p>
+        </div>
+        <button
+          onClick={openCreateModal}
+          className="flex items-center space-x-2 bg-primary hover:bg-primary-hover px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-primary/20"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Ajouter un produit</span>
+        </button>
+      </div>
+
+      {success && (
+        <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 rounded-xl text-sm">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{success}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="flex items-center space-x-2 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Product List Table */}
+      {loading ? (
+        <div className="space-y-4">
+          {Array(4).fill(0).map((_, i) => (
+            <div key={i} className="h-16 bg-white/5 rounded-2xl animate-pulse"></div>
+          ))}
+        </div>
+      ) : products.length === 0 ? (
+        <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/5 p-6">
+          <ShoppingBag className="w-10 h-10 text-slate-600 mx-auto mb-3" />
+          <p className="text-slate-500 text-xs">Aucun produit dans le catalogue.</p>
+        </div>
+      ) : (
+        <div className="bg-white/5 border border-white/5 rounded-2xl overflow-hidden">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-white/5 border-b border-white/10 text-slate-400">
+                <th className="p-4 font-bold uppercase tracking-wider">Produit</th>
+                <th className="p-4 font-bold uppercase tracking-wider">Marque</th>
+                <th className="p-4 font-bold uppercase tracking-wider">Catégorie</th>
+                <th className="p-4 font-bold uppercase tracking-wider">Prix</th>
+                <th className="p-4 font-bold uppercase tracking-wider">Stock</th>
+                <th className="p-4 font-bold uppercase tracking-wider text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {products.map((prod) => (
+                <tr key={prod.id} className="hover:bg-white/5">
+                  <td className="p-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 rounded bg-white/5 border border-white/10 shrink-0 flex items-center justify-center">
+                        <ShoppingBag className="w-4 h-4 text-slate-400" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-slate-200">{prod.name}</p>
+                        <p className="text-[10px] text-slate-500">{prod.slug}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="p-4 text-slate-300 font-semibold">{prod.brand}</td>
+                  <td className="p-4 text-slate-400">{prod.category?.name || "N/A"}</td>
+                  <td className="p-4 text-slate-200 font-bold">{prod.price.toLocaleString()} {prod.currency}</td>
+                  <td className="p-4">
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      prod.stock > 0 ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500"
+                    }`}>
+                      {prod.stock > 0 ? `En Stock (${prod.stock})` : "Rupture"}
+                    </span>
+                  </td>
+                  <td className="p-4 text-right space-x-2">
+                    <button
+                      onClick={() => openEditModal(prod)}
+                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all"
+                      aria-label="Modifier"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(prod.id)}
+                      className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-all"
+                      aria-label="Supprimer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* CRUD Dialog Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setModalOpen(false)}></div>
+          <div className="bg-[#0f172a] border border-white/10 w-full max-w-2xl rounded-3xl p-6 relative z-10 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => setModalOpen(false)}
+              className="absolute right-4 top-4 text-slate-400 hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h2 className="text-lg font-bold mb-6 font-display">
+              {editingProduct ? "Modifier le produit" : "Ajouter un nouveau produit"}
+            </h2>
+
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs text-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Nom du produit *</label>
+                  <input
+                    type="text" required
+                    value={form.name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Slug (auto)</label>
+                  <input
+                    type="text" required
+                    value={form.slug}
+                    onChange={(e) => setForm(f => ({ ...f, slug: e.target.value }))}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Marque *</label>
+                  <input
+                    type="text" required
+                    value={form.brand}
+                    placeholder="Ex: Apple, Samsung"
+                    onChange={(e) => setForm(f => ({ ...f, brand: e.target.value }))}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Numéro de modèle</label>
+                  <input
+                    type="text"
+                    value={form.model_number}
+                    placeholder="Ex: Archer AX55, A3106"
+                    onChange={(e) => setForm(f => ({ ...f, model_number: e.target.value }))}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Prix (GNF) *</label>
+                  <input
+                    type="number" required min={0}
+                    value={form.price}
+                    onChange={(e) => setForm(f => ({ ...f, price: Number(e.target.value) }))}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Stock disponible *</label>
+                  <input
+                    type="number" required min={0}
+                    value={form.stock}
+                    onChange={(e) => setForm(f => ({ ...f, stock: Number(e.target.value) }))}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Catégorie *</label>
+                  <select
+                    value={form.category_id}
+                    onChange={(e) => setForm(f => ({ ...f, category_id: e.target.value }))}
+                    className="w-full bg-[#0f172a] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-slate-200"
+                  >
+                    <option value="" disabled>Sélectionner...</option>
+                    {categories.map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex items-center space-x-6 pt-6">
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.is_featured}
+                      onChange={(e) => setForm(f => ({ ...f, is_featured: e.target.checked }))}
+                      className="rounded border-white/10 text-primary"
+                    />
+                    <span className="text-slate-300 font-bold uppercase">Mettre en avant</span>
+                  </label>
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.is_active}
+                      onChange={(e) => setForm(f => ({ ...f, is_active: e.target.checked }))}
+                      className="rounded border-white/10 text-primary"
+                    />
+                    <span className="text-slate-300 font-bold uppercase">Actif</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-400 mb-1.5 font-bold uppercase">Description courte *</label>
+                <input
+                  type="text" required
+                  value={form.short_description}
+                  placeholder="Résumé rapide pour les listes..."
+                  onChange={(e) => setForm(f => ({ ...f, short_description: e.target.value }))}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-400 mb-1.5 font-bold uppercase">Description détaillée *</label>
+                <textarea
+                  required rows={4}
+                  value={form.description}
+                  placeholder="Caractéristiques du produit, détails techniques, spécificités..."
+                  onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none"
+                />
+              </div>
+
+              <div className="pt-4 flex justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="bg-white/5 border border-white/10 hover:bg-white/10 px-5 py-3 rounded-xl font-bold transition-all"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  className="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md"
+                >
+                  Enregistrer
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
