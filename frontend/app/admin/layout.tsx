@@ -26,10 +26,9 @@ const navItems = [
   { label: "Bannières", href: "/admin/banners", icon: Image },
   { label: "Blog", href: "/admin/blog", icon: FileText },
   { label: "FAQ", href: "/admin/faq", icon: HelpCircle },
-  { label: "Rapports", href: "/admin/reports", icon: FileSpreadsheet },
   { label: "Paramètres", href: "/admin/settings", icon: Settings },
   { label: "Administrateurs", href: "/admin/users", icon: Users, superAdminOnly: true },
-  { label: "Journal d'Audit", href: "/admin/audit-logs", icon: ShieldAlert, superAdminOnly: true },
+  { label: "Journal d'Audit", href: "/admin/audit", icon: ShieldAlert, superAdminOnly: true },
 ];
 
 function AdminSidebar({ onClose }: { onClose?: () => void }) {
