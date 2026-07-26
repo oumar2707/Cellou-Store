@@ -202,7 +202,7 @@ export default function AdminReviewsPage() {
         data={reviews}
         columns={columns}
         searchPlaceholder="Rechercher par produit ou auteur..."
-        searchField="customer_name"
+        searchField="client_name"
         loading={loading}
       />
     </div>

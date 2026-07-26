@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, CheckCircle2, AlertCircle, Phone, Mail, MapPin, Clock, MessageCircle } from "lucide-react";
 
@@ -10,7 +10,7 @@ import WhatsAppButton from "../../components/WhatsAppButton";
 
 type FormType = "contact" | "devis";
 
-export default function ContactPage() {
+function ContactContent() {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<FormType>("contact");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -398,5 +398,13 @@ export default function ContactPage() {
       <Footer />
       <WhatsAppButton />
     </>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-foreground font-bold">Chargement...</div>}>
+      <ContactContent />
+    </Suspense>
   );
 }

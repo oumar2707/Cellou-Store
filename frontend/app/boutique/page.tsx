@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, Filter, MessageCircle, FileText, ShoppingBag, Eye } from "lucide-react";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
 import { getProducts, getCategories } from "../../utils/api";
 
-export default function Boutique() {
+function BoutiqueContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   
@@ -251,5 +251,13 @@ export default function Boutique() {
       <Footer />
       <WhatsAppButton />
     </>
+  );
+}
+
+export default function Boutique() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-foreground font-bold">Chargement...</div>}>
+      <BoutiqueContent />
+    </Suspense>
   );
 }
