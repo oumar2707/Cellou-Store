@@ -104,8 +104,12 @@ export default function ProductDetail({ params }: PageProps) {
   const currentStock = selectedVariant ? selectedVariant.stock : product.stock;
 
   const images = product.images && product.images.length > 0
-    ? product.images
-    : [{ image_url: "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=800&auto=format&fit=crop&q=80" }];
+    ? product.images.map((img: any) => ({
+        ...img,
+        image_url: img.url || img.image_url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&auto=format&fit=crop&q=80"
+      }))
+    : [{ image_url: product.image_url || product.url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&auto=format&fit=crop&q=80" }];
+
 
   // Formulate WhatsApp detailed purchase link
   const variantText = selectedVariant ? ` (Variante: ${selectedVariant.name})` : "";
@@ -316,7 +320,8 @@ export default function ProductDetail({ params }: PageProps) {
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 {similarProducts.map((prod) => {
-                  const sImageUrl = prod.images?.[0]?.image_url || "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&auto=format&fit=crop&q=80";
+                  const sImageUrl = prod.images?.[0]?.url || prod.images?.[0]?.image_url || prod.image_url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80";
+
                   
                   const sWaMessage = `Bonjour AOD Mobile, je suis intéressé par le produit similaire "${prod.name}" (${prod.price.toLocaleString()} GNF) vu sur le site.`;
                   const sWaUrl = `https://wa.me/224629195203?text=${encodeURIComponent(sWaMessage)}`;

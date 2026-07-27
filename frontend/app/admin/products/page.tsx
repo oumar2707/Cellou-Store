@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, ShoppingBag, X } from "lucide-react";
+import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, ShoppingBag, X, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 import { getCategories } from "../../../utils/api";
 
@@ -10,6 +10,7 @@ export default function AdminProducts() {
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [uploadingImg, setUploadingImg] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -25,10 +26,11 @@ export default function AdminProducts() {
     short_description: "",
     price: 0,
     currency: "GNF",
-    stock: 0,
+    stock: 5,
     brand: "",
     model_number: "",
     category_id: "" as string | number,
+    image_url: "",
     is_featured: false,
     is_active: true
   });
@@ -37,7 +39,7 @@ export default function AdminProducts() {
     if (!token) return;
     setLoading(true);
     try {
-      const pRes = await fetch("http://localhost:8000/api/v1/products/");
+      const pRes = await fetch("http://localhost:8000/api/v1/products/?active_only=false");
       if (pRes.ok) setProducts(await pRes.json());
       const cats = await getCategories();
       setCategories(cats);
@@ -65,6 +67,7 @@ export default function AdminProducts() {
       brand: "",
       model_number: "",
       category_id: categories[0]?.id || "",
+      image_url: "",
       is_featured: false,
       is_active: true
     });
@@ -73,21 +76,55 @@ export default function AdminProducts() {
 
   const openEditModal = (prod: any) => {
     setEditingProduct(prod);
+    const qty = prod.stock_quantity ?? prod.stock ?? 0;
+    const img = prod.images && prod.images.length > 0 ? prod.images[0].url : "";
     setForm({
-      name: prod.name,
-      slug: prod.slug,
+      name: prod.name || "",
+      slug: prod.slug || "",
       description: prod.description || "",
       short_description: prod.short_description || "",
-      price: prod.price,
+      price: prod.price || 0,
       currency: prod.currency || "GNF",
-      stock: prod.stock,
-      brand: prod.brand,
+      stock: qty,
+      brand: prod.brand || "",
       model_number: prod.model_number || "",
       category_id: prod.category_id || "",
-      is_featured: prod.is_featured,
-      is_active: prod.is_active
+      image_url: img,
+      is_featured: !!prod.is_featured,
+      is_active: prod.is_active !== undefined ? prod.is_active : true
     });
     setModalOpen(true);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImg(true);
+    setError("");
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await fetch("http://localhost:8000/api/v1/upload/image", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setForm(f => ({ ...f, image_url: data.url }));
+        setSuccess("Image téléversée avec succès !");
+      } else {
+        const err = await res.json();
+        throw new Error(err.detail || "Erreur de téléversement");
+      }
+    } catch (err: any) {
+      setError(err.message || "Impossible de téléverser l'image.");
+    } finally {
+      setUploadingImg(false);
+    }
   };
 
   const handleDelete = async (id: number) => {
@@ -126,11 +163,13 @@ export default function AdminProducts() {
     setError("");
     setSuccess("");
 
-    const payload = {
+    const payload: any = {
       ...form,
       price: Number(form.price),
+      stock_quantity: Number(form.stock),
       stock: Number(form.stock),
-      category_id: Number(form.category_id)
+      category_id: Number(form.category_id),
+      images: form.image_url ? [{ url: form.image_url, alt_text: form.name, position: 0 }] : []
     };
 
     try {
@@ -218,47 +257,61 @@ export default function AdminProducts() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {products.map((prod) => (
-                <tr key={prod.id} className="hover:bg-white/5">
-                  <td className="p-4">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 rounded bg-white/5 border border-white/10 shrink-0 flex items-center justify-center">
-                        <ShoppingBag className="w-4 h-4 text-slate-400" />
+              {products.map((prod) => {
+                const stockQty = prod.stock_quantity ?? prod.stock ?? 0;
+                const catName = prod.category?.name || categories.find(c => String(c.id) === String(prod.category_id))?.name || "N/A";
+                const imgUrl = prod.images && prod.images.length > 0 ? prod.images[0].url : "";
+
+                return (
+                  <tr key={prod.id} className="hover:bg-white/5">
+                    <td className="p-4">
+                      <div className="flex items-center space-x-3">
+                        {imgUrl ? (
+                          <img
+                            src={imgUrl}
+                            alt={prod.name}
+                            className="w-9 h-9 rounded-lg object-cover border border-white/10 shrink-0 bg-slate-800"
+                          />
+                        ) : (
+                          <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 shrink-0 flex items-center justify-center">
+                            <ShoppingBag className="w-4 h-4 text-slate-400" />
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-semibold text-slate-200">{prod.name}</p>
+                          <p className="text-[10px] text-slate-500">{prod.slug}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-semibold text-slate-200">{prod.name}</p>
-                        <p className="text-[10px] text-slate-500">{prod.slug}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="p-4 text-slate-300 font-semibold">{prod.brand}</td>
-                  <td className="p-4 text-slate-400">{prod.category?.name || "N/A"}</td>
-                  <td className="p-4 text-slate-200 font-bold">{prod.price.toLocaleString()} {prod.currency}</td>
-                  <td className="p-4">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      prod.stock > 0 ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500"
-                    }`}>
-                      {prod.stock > 0 ? `En Stock (${prod.stock})` : "Rupture"}
-                    </span>
-                  </td>
-                  <td className="p-4 text-right space-x-2">
-                    <button
-                      onClick={() => openEditModal(prod)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all"
-                      aria-label="Modifier"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(prod.id)}
-                      className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-all"
-                      aria-label="Supprimer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="p-4 text-slate-300 font-semibold">{prod.brand || "—"}</td>
+                    <td className="p-4 text-slate-400">{catName}</td>
+                    <td className="p-4 text-slate-200 font-bold">{prod.price.toLocaleString()} {prod.currency || "GNF"}</td>
+                    <td className="p-4">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        stockQty > 0 ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500"
+                      }`}>
+                        {stockQty > 0 ? `En Stock (${stockQty})` : "Rupture"}
+                      </span>
+                    </td>
+                    <td className="p-4 text-right space-x-2">
+                      <button
+                        onClick={() => openEditModal(prod)}
+                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all"
+                        aria-label="Modifier"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(prod.id)}
+                        className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-all"
+                        aria-label="Supprimer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -281,12 +334,65 @@ export default function AdminProducts() {
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs text-slate-200">
+              {/* Image Upload Block */}
+              <div className="p-4 bg-white/5 border border-white/10 rounded-2xl space-y-3">
+                <label className="block text-slate-300 font-bold uppercase tracking-wider flex items-center space-x-2">
+                  <ImageIcon className="w-4 h-4 text-primary" />
+                  <span>Image du produit (Téléversement ou URL)</span>
+                </label>
+
+                <div className="flex flex-col sm:flex-row items-center gap-3">
+                  {/* File Upload Button */}
+                  <label className="flex items-center space-x-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 px-4 py-2.5 rounded-xl cursor-pointer font-bold text-primary transition-all shrink-0">
+                    {uploadingImg ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                    ) : (
+                      <Upload className="w-4 h-4 text-primary" />
+                    )}
+                    <span>{uploadingImg ? "Téléversement..." : "Téléverser depuis le PC"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                      disabled={uploadingImg}
+                    />
+                  </label>
+
+                  <span className="text-slate-500 font-semibold text-[10px]">OU</span>
+
+                  {/* URL Text Input */}
+                  <input
+                    type="text"
+                    placeholder="https://images.unsplash.com/... ou URL d'image"
+                    value={form.image_url || ""}
+                    onChange={(e) => setForm(f => ({ ...f, image_url: e.target.value }))}
+                    className="flex-1 w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                {/* Preview Thumbnail */}
+                {form.image_url && (
+                  <div className="flex items-center space-x-3 pt-1">
+                    <img
+                      src={form.image_url}
+                      alt="Aperçu"
+                      className="w-14 h-14 rounded-xl object-cover border border-white/20 shadow-md bg-slate-800"
+                    />
+                    <div>
+                      <span className="text-emerald-400 font-bold text-[11px] block">✓ Image prête</span>
+                      <p className="text-[10px] text-slate-400 truncate max-w-[300px]">{form.image_url}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-400 mb-1.5 font-bold uppercase">Nom du produit *</label>
                   <input
                     type="text" required
-                    value={form.name}
+                    value={form.name || ""}
                     onChange={(e) => handleNameChange(e.target.value)}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
@@ -295,7 +401,7 @@ export default function AdminProducts() {
                   <label className="block text-slate-400 mb-1.5 font-bold uppercase">Slug (auto)</label>
                   <input
                     type="text" required
-                    value={form.slug}
+                    value={form.slug || ""}
                     onChange={(e) => setForm(f => ({ ...f, slug: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
@@ -304,7 +410,7 @@ export default function AdminProducts() {
                   <label className="block text-slate-400 mb-1.5 font-bold uppercase">Marque *</label>
                   <input
                     type="text" required
-                    value={form.brand}
+                    value={form.brand || ""}
                     placeholder="Ex: Apple, Samsung"
                     onChange={(e) => setForm(f => ({ ...f, brand: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
@@ -314,7 +420,7 @@ export default function AdminProducts() {
                   <label className="block text-slate-400 mb-1.5 font-bold uppercase">Numéro de modèle</label>
                   <input
                     type="text"
-                    value={form.model_number}
+                    value={form.model_number || ""}
                     placeholder="Ex: Archer AX55, A3106"
                     onChange={(e) => setForm(f => ({ ...f, model_number: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
@@ -324,7 +430,7 @@ export default function AdminProducts() {
                   <label className="block text-slate-400 mb-1.5 font-bold uppercase">Prix (GNF) *</label>
                   <input
                     type="number" required min={0}
-                    value={form.price}
+                    value={form.price || 0}
                     onChange={(e) => setForm(f => ({ ...f, price: Number(e.target.value) }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
@@ -333,7 +439,7 @@ export default function AdminProducts() {
                   <label className="block text-slate-400 mb-1.5 font-bold uppercase">Stock disponible *</label>
                   <input
                     type="number" required min={0}
-                    value={form.stock}
+                    value={form.stock || 0}
                     onChange={(e) => setForm(f => ({ ...f, stock: Number(e.target.value) }))}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
@@ -341,7 +447,7 @@ export default function AdminProducts() {
                 <div>
                   <label className="block text-slate-400 mb-1.5 font-bold uppercase">Catégorie *</label>
                   <select
-                    value={form.category_id}
+                    value={form.category_id || ""}
                     onChange={(e) => setForm(f => ({ ...f, category_id: e.target.value }))}
                     className="w-full bg-[#0f172a] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-slate-200"
                   >
@@ -355,7 +461,7 @@ export default function AdminProducts() {
                   <label className="flex items-center space-x-2 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={form.is_featured}
+                      checked={!!form.is_featured}
                       onChange={(e) => setForm(f => ({ ...f, is_featured: e.target.checked }))}
                       className="rounded border-white/10 text-primary"
                     />
@@ -364,7 +470,7 @@ export default function AdminProducts() {
                   <label className="flex items-center space-x-2 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={form.is_active}
+                      checked={!!form.is_active}
                       onChange={(e) => setForm(f => ({ ...f, is_active: e.target.checked }))}
                       className="rounded border-white/10 text-primary"
                     />
@@ -377,7 +483,7 @@ export default function AdminProducts() {
                 <label className="block text-slate-400 mb-1.5 font-bold uppercase">Description courte *</label>
                 <input
                   type="text" required
-                  value={form.short_description}
+                  value={form.short_description || ""}
                   placeholder="Résumé rapide pour les listes..."
                   onChange={(e) => setForm(f => ({ ...f, short_description: e.target.value }))}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
@@ -388,7 +494,7 @@ export default function AdminProducts() {
                 <label className="block text-slate-400 mb-1.5 font-bold uppercase">Description détaillée *</label>
                 <textarea
                   required rows={4}
-                  value={form.description}
+                  value={form.description || ""}
                   placeholder="Caractéristiques du produit, détails techniques, spécificités..."
                   onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none"

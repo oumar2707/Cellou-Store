@@ -30,6 +30,7 @@ export const metadata: Metadata = {
 import { AuthProvider } from "../components/AuthContext";
 import { CartProvider } from "../components/CartContext";
 import { WishlistProvider } from "../components/WishlistContext";
+import AIChatbot from "../components/AIChatbot";
 
 export default function RootLayout({
   children,
@@ -47,6 +48,7 @@ export default function RootLayout({
             <CartProvider>
               <WishlistProvider>
                 {children}
+                <AIChatbot />
               </WishlistProvider>
             </CartProvider>
           </AuthProvider>
@@ -55,4 +57,5 @@ export default function RootLayout({
     </html>
   );
 }
+
 

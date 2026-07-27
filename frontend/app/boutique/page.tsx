@@ -178,8 +178,9 @@ function BoutiqueContent() {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredProducts.map((prod) => {
-                    const imageUrl = prod.images?.[0]?.image_url || "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&auto=format&fit=crop&q=80";
+                    const imageUrl = prod.images?.[0]?.url || prod.images?.[0]?.image_url || prod.image_url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80";
                     const isFav = isInWishlist(prod.id);
+
 
                     return (
                       <div

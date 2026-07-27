@@ -139,8 +139,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     const numericProductId = Number(product.id);
     const variantId = variant?.id ? Number(variant.id) : null;
-    const imageUrl = product.images?.[0]?.image_url || product.image_url || "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&auto=format&fit=crop&q=80";
+    const imageUrl = product.images?.[0]?.url || product.images?.[0]?.image_url || product.image_url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80";
     const unitPrice = (product.price || 0) + (variant ? (variant.price_modifier || 0) : 0);
+
 
     // 1. Instant local cart state update
     setCart((prevCart) => {

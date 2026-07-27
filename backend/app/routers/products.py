@@ -152,11 +152,22 @@ def update_product(
             detail="Product not found",
         )
     update_data = product_in.model_dump(exclude_unset=True)
+    images_data = update_data.pop("images", None)
+
     for field, value in update_data.items():
-        setattr(product, field, value)
+        if field != "variants":
+            setattr(product, field, value)
+
+    if images_data is not None:
+        db.query(ProductImage).filter(ProductImage.product_id == product.id).delete()
+        for img_data in images_data:
+            img = ProductImage(product_id=product.id, **img_data)
+            db.add(img)
+
     db.commit()
     db.refresh(product)
     return product
+
 
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
 def delete_product(

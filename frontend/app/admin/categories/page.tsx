@@ -1,18 +1,20 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Tag, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, Tag, Trash2, CheckCircle2, AlertCircle, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 
 export default function AdminCategories() {
   const { token } = useAuth();
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [uploadingImg, setUploadingImg] = useState(false);
   
   // Form State
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -47,6 +49,37 @@ export default function AdminCategories() {
     setSlug(generatedSlug);
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImg(true);
+    setError("");
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await fetch("http://localhost:8000/api/v1/upload/image", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setImageUrl(data.url);
+        setSuccess("Image de catégorie téléversée !");
+      } else {
+        const err = await res.json();
+        throw new Error(err.detail || "Erreur de téléversement");
+      }
+    } catch (err: any) {
+      setError(err.message || "Impossible de téléverser l'image.");
+    } finally {
+      setUploadingImg(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -59,7 +92,7 @@ export default function AdminCategories() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ name, slug, description })
+        body: JSON.stringify({ name, slug, description, image_url: imageUrl })
       });
 
       if (!res.ok) {
@@ -71,6 +104,7 @@ export default function AdminCategories() {
       setName("");
       setSlug("");
       setDescription("");
+      setImageUrl("");
       loadCategories();
     } catch (err: any) {
       setError(err.message || "Une erreur est survenue.");
@@ -159,11 +193,39 @@ export default function AdminCategories() {
                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none text-white"
               />
             </div>
+
+            {/* Category Image Upload */}
+            <div className="p-3 bg-white/5 border border-white/10 rounded-xl space-y-2">
+              <label className="block text-slate-400 font-bold uppercase text-[10px]">
+                Image de la Catégorie
+              </label>
+              <div className="flex items-center space-x-2">
+                <label className="flex items-center space-x-1.5 bg-primary/20 hover:bg-primary/30 border border-primary/40 px-3 py-2 rounded-lg cursor-pointer font-bold text-primary text-[11px] shrink-0">
+                  {uploadingImg ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  <span>{uploadingImg ? "..." : "Téléverser"}</span>
+                  <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" disabled={uploadingImg} />
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ou URL image..."
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  className="flex-1 bg-slate-900 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                />
+              </div>
+              {imageUrl && (
+                <div className="flex items-center space-x-2 pt-1">
+                  <img src={imageUrl} alt="Catégorie" className="w-10 h-10 rounded-lg object-cover border border-white/10" />
+                  <span className="text-emerald-400 text-[10px] font-bold">✓ Image chargée</span>
+                </div>
+              )}
+            </div>
+
             <button
               type="submit"
               className="w-full bg-primary hover:bg-primary-hover text-white py-3 rounded-xl font-bold transition-all shadow-md shadow-primary/20"
             >
-              Enregistrer
+              Enregistrer la catégorie
             </button>
           </form>
         </div>
@@ -195,8 +257,14 @@ export default function AdminCategories() {
                   {categories.map((cat) => (
                     <tr key={cat.id} className="hover:bg-white/5">
                       <td className="p-4 font-semibold text-slate-200">
-                        <div className="flex items-center space-x-2">
-                          <Tag className="w-3.5 h-3.5 text-primary" />
+                        <div className="flex items-center space-x-3">
+                          {cat.image_url ? (
+                            <img src={cat.image_url} alt={cat.name} className="w-8 h-8 rounded-lg object-cover border border-white/10" />
+                          ) : (
+                            <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+                              <Tag className="w-4 h-4 text-primary" />
+                            </div>
+                          )}
                           <span>{cat.name}</span>
                         </div>
                       </td>

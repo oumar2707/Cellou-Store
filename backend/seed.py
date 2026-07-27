@@ -7,18 +7,19 @@ from app.models.product import Product, ProductImage, ProductVariant
 from app.models.service import Service
 from app.models.faq import FAQItem
 from app.models.testimonial import Testimonial
+from app.models.blog import BlogPost, BlogCategory
+
 from app.core.security import get_password_hash
 
 def seed_db():
     db: Session = SessionLocal()
     try:
-        print("Seeding database...")
+        print("Seeding database with full 22-product catalog & blog articles...")
 
-        # 1. Create Default Super Admin
+        # 1. Super Admin
         admin_email = "admin@aodmobileconnect.com"
         admin = db.query(User).filter(User.email == admin_email).first()
         if not admin:
-            print("Creating super admin user...")
             admin = User(
                 email=admin_email,
                 hashed_password=get_password_hash("***SUPPRIME***"),
@@ -28,16 +29,13 @@ def seed_db():
             )
             db.add(admin)
             db.commit()
-            print("Super admin created: admin@aodmobileconnect.com / ***SUPPRIME***")
-        else:
-            print("Super admin already exists.")
 
-        # 2. Seed Site Settings
+        # 2. Site Settings
         settings_to_seed = {
-            "whatsapp_number": "+224621000000",
-            "phone_number": "+224621000000",
+            "whatsapp_number": "+224629195203",
+            "phone_number": "+224629195203",
             "contact_email": "contact@aodmobileconnect.com",
-            "address": "Dixinn, Conakry, Guinée",
+            "address": "Dixinn / Kaloum, Conakry, Guinée",
             "city": "Conakry",
             "opening_hours": "Lundi - Samedi: 8h30 - 19h00",
             "local_currency": "GNF",
@@ -51,14 +49,13 @@ def seed_db():
                 setting = SiteSetting(key=key, value=val)
                 db.add(setting)
         db.commit()
-        print("Site settings seeded.")
 
-        # 3. Seed Categories
+        # 3. Categories
         categories_data = [
-            {"name": "Smartphones", "slug": "smartphones", "description": "Téléphones haut de gamme et milieu de gamme"},
-            {"name": "Accessoires Téléphone", "slug": "accessoires-telephone", "description": "Coques, verres trempés, chargeurs et écouteurs"},
-            {"name": "Ordinateurs & Accessoires", "slug": "ordinateurs-et-accessoires", "description": "PC portables, claviers, souris, écrans"},
-            {"name": "Routeurs & Solutions Wi-Fi", "slug": "routeurs-et-solutions-wi-fi", "description": "Matériel réseau et solutions internet haut débit"},
+            {"name": "Smartphones", "slug": "smartphones", "description": "Téléphones haut de gamme et milieu de gamme authentiques"},
+            {"name": "Accessoires Téléphone", "slug": "accessoires-telephone", "description": "Coques, verres trempés, chargeurs et écouteurs sans fil"},
+            {"name": "Ordinateurs & Accessoires", "slug": "ordinateurs-et-accessoires", "description": "PC portables professionnels, écrans et périphériques PC"},
+            {"name": "Routeurs & Solutions Wi-Fi", "slug": "routeurs-et-solutions-wi-fi", "description": "Matériel réseau, modems 4G/5G et Wi-Fi 6 haute vitesse"},
         ]
 
         categories_map = {}
@@ -74,73 +71,39 @@ def seed_db():
                 db.commit()
                 db.refresh(cat)
             categories_map[cat_data["slug"]] = cat
-        print("Categories seeded.")
 
-        # 4. Seed Services
-        services_data = [
-            {
-                "name": "Maintenance Informatique",
-                "slug": "maintenance-informatique",
-                "description": "Diagnostic, nettoyage physique et logiciel, réparation de composants matériels et résolution de pannes.",
-                "icon": "wrench",
-                "price_from": 150000.0,
-                "duration_estimate": "1-2 jours",
-                "is_featured": True
-            },
-            {
-                "name": "Installation OS (Windows/Linux)",
-                "slug": "installation-systeme",
-                "description": "Installation propre de Windows 10/11 ou de distributions Linux avec pilotes, mises à jour et utilitaires essentiels.",
-                "icon": "monitor",
-                "price_from": 100000.0,
-                "duration_estimate": "2-4 heures",
-                "is_featured": True
-            },
-            {
-                "name": "Configuration Réseaux & Wi-Fi",
-                "slug": "configuration-reseau",
-                "description": "Installation de routeurs, configuration de répéteurs Wi-Fi, sécurisation de réseau domestique ou d'entreprise.",
-                "icon": "wifi",
-                "price_from": 250000.0,
-                "duration_estimate": "Sur devis",
-                "is_featured": True
-            },
-            {
-                "name": "Création de Sites Web & Logiciels",
-                "slug": "creation-de-sites-web",
-                "description": "Développement de sites vitrines, e-commerce, applications web sur mesure adaptées à vos besoins professionnels.",
-                "icon": "code",
-                "price_from": 2500000.0,
-                "duration_estimate": "1-3 semaines",
-                "is_featured": False
-            }
-        ]
-
-        for s_data in services_data:
-            srv = db.query(Service).filter(Service.slug == s_data["slug"]).first()
-            if not srv:
-                srv = Service(
-                    name=s_data["name"],
-                    slug=s_data["slug"],
-                    description=s_data["description"],
-                    icon=s_data["icon"],
-                    price_from=s_data["price_from"],
-                    duration_estimate=s_data["duration_estimate"],
-                    is_featured=s_data["is_featured"],
-                    is_active=True
-                )
-                db.add(srv)
+        # Clear existing products to re-seed cleanest catalog
+        db.query(ProductImage).delete()
+        db.query(ProductVariant).delete()
+        db.query(Product).delete()
         db.commit()
-        print("Services seeded.")
 
-        # 5. Seed Products
+        # 4. Products Data (22 Items)
         products_data = [
+            # --- SMARTPHONES (6 products) ---
+            {
+                "category_slug": "smartphones",
+                "name": "Samsung Galaxy S24 Ultra",
+                "slug": "samsung-galaxy-s24-ultra",
+                "short_description": "Smartphone haut de gamme Samsung avec IA intégrée (Galaxy AI) et stylet S Pen.",
+                "description": "Le Galaxy S24 Ultra est le fleuron de Samsung, doté d'un capteur photo exceptionnel de 200 Mpx, d'un écran AMOLED 120Hz et du puissant processeur Snapdragon 8 Gen 3.",
+                "price": 15800000.0,
+                "compare_at_price": 16800000.0,
+                "stock_quantity": 6,
+                "sku": "SAMS24U-256",
+                "brand": "Samsung",
+                "is_featured": True,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&auto=format&fit=crop&q=80", "alt_text": "Samsung Galaxy S24 Ultra", "position": 0}
+                ]
+            },
             {
                 "category_slug": "smartphones",
                 "name": "iPhone 15 Pro Max 256GB",
                 "slug": "iphone-15-pro-max-256gb",
-                "short_description": "Le dernier smartphone Apple avec châssis en titane et puce A17 Pro.",
-                "description": "L'iPhone 15 Pro Max possède un design en titane de qualité aérospatiale, solide et léger. Il est équipé du GPU de classe professionnelle le plus puissant jamais conçu par Apple pour des performances de gaming hors du commun.",
+                "short_description": "Le dernier smartphone d'Apple avec châssis en titane et puce A17 Pro.",
+                "description": "L'iPhone 15 Pro Max possède un design en titane de qualité aérospatiale, solide et ultra-léger. Zoom optique 5x et bouton Action personnalisable.",
                 "price": 16500000.0,
                 "compare_at_price": 17500000.0,
                 "stock_quantity": 5,
@@ -149,39 +112,84 @@ def seed_db():
                 "is_featured": True,
                 "is_new": True,
                 "images": [
-                    {"url": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600", "alt_text": "iPhone 15 Pro Max Face", "position": 0}
-                ],
-                "variants": [
-                    {"attribute_name": "Couleur", "value": "Titane Naturel", "price_modifier": 0, "stock": 3},
-                    {"attribute_name": "Couleur", "value": "Bleu Titane", "price_modifier": 0, "stock": 2}
+                    {"url": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&auto=format&fit=crop&q=80", "alt_text": "iPhone 15 Pro Max Titanium", "position": 0}
                 ]
             },
             {
                 "category_slug": "smartphones",
-                "name": "Samsung Galaxy S24 Ultra",
-                "slug": "samsung-galaxy-s24-ultra",
-                "short_description": "Smartphone haut de gamme Samsung avec IA intégrée et stylet S Pen.",
-                "description": "Le Galaxy S24 Ultra est le fleuron de Samsung, doté d'un capteur de 200 Mpx, de fonctionnalités d'intelligence artificielle avancées (Galaxy AI), d'un écran plat extrêmement lumineux et de performances exceptionnelles grâce au processeur Snapdragon 8 Gen 3.",
-                "price": 15800000.0,
-                "stock_quantity": 4,
-                "sku": "SAMS24U-256",
-                "brand": "Samsung",
+                "name": "iPhone 15 128GB Bleu",
+                "slug": "iphone-15-128gb-bleu",
+                "short_description": "Design en verre teinté dans la masse et aluminium, Dynamic Island intégrée.",
+                "description": "L'iPhone 15 intègre la Dynamic Island, un objectif principal 48 Mpx pour des photos ultra-haute résolution et le connecteur USB-C universel.",
+                "price": 11500000.0,
+                "compare_at_price": 12200000.0,
+                "stock_quantity": 8,
+                "sku": "IPH15-128-BLU",
+                "brand": "Apple",
                 "is_featured": True,
                 "is_new": True,
                 "images": [
-                    {"url": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600", "alt_text": "Samsung Galaxy S24 Ultra", "position": 0}
-                ],
-                "variants": [
-                    {"attribute_name": "Couleur", "value": "Noir Titanium", "price_modifier": 0, "stock": 2},
-                    {"attribute_name": "Couleur", "value": "Gris Titanium", "price_modifier": 0, "stock": 2}
+                    {"url": "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&auto=format&fit=crop&q=80", "alt_text": "iPhone 15 Blue", "position": 0}
                 ]
             },
+            {
+                "category_slug": "smartphones",
+                "name": "Samsung Galaxy A54 5G 256GB",
+                "slug": "samsung-galaxy-a54-5g-256gb",
+                "short_description": "Le roi du rapport qualité/prix avec écran Super AMOLED 120Hz.",
+                "description": "Le Galaxy A54 5G offre une étanchéité IP67, une grande batterie de 5000 mAh et une triple caméra polyvalente avec stabilisation optique.",
+                "price": 4200000.0,
+                "compare_at_price": 4600000.0,
+                "stock_quantity": 12,
+                "sku": "SAM-A54-256",
+                "brand": "Samsung",
+                "is_featured": False,
+                "is_new": False,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1580910051074-3eb694886505?w=800&auto=format&fit=crop&q=80", "alt_text": "Samsung Galaxy A54", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "smartphones",
+                "name": "Google Pixel 8 Pro 128GB",
+                "slug": "google-pixel-8-pro-128gb",
+                "short_description": "La meilleure expérience photo pure Android propulsée par la puce Google Tensor G3.",
+                "description": "Écran Super Actua ultra-lumineux, traitement d'image par IA inégalé (Gomme Magique, Meilleure Prise), et 7 ans de mises à jour Android garanties.",
+                "price": 12800000.0,
+                "stock_quantity": 4,
+                "sku": "PIX8P-128",
+                "brand": "Google",
+                "is_featured": False,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=800&auto=format&fit=crop&q=80", "alt_text": "Google Pixel 8 Pro", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "smartphones",
+                "name": "Xiaomi 13 Pro 5G",
+                "slug": "xiaomi-13-pro-5g",
+                "short_description": "Appareil photo professionnel signé Leica, charge ultra-rapide 120W.",
+                "description": "Co-développé avec Leica, le Xiaomi 13 Pro intègre un capteur photo 1 pouce, un écran 120Hz Dolby Vision et une batterie rechargée à 100% en 19 minutes.",
+                "price": 9800000.0,
+                "compare_at_price": 10500000.0,
+                "stock_quantity": 7,
+                "sku": "XIA13P-256",
+                "brand": "Xiaomi",
+                "is_featured": False,
+                "is_new": False,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&auto=format&fit=crop&q=80", "alt_text": "Xiaomi Smartphone", "position": 0}
+                ]
+            },
+
+            # --- ORDINATEURS (6 products) ---
             {
                 "category_slug": "ordinateurs-et-accessoires",
                 "name": "HP ProBook 450 G10",
                 "slug": "hp-probook-450-g10",
-                "short_description": "Ordinateur portable professionnel 15.6 pouces pour entreprise.",
-                "description": "Idéal pour les professionnels, le HP ProBook 450 G10 offre durabilité, sécurité et performances élevées. Équipé d'un processeur Intel Core i5 de 13e génération, de 16 Go de RAM et d'un SSD de 512 Go.",
+                "short_description": "PC portable professionnel 15.6 pouces puissant et sécurisé.",
+                "description": "Idéal pour les entreprises et professionnels, le HP ProBook 450 G10 intègre un processeur Intel Core i7 de 13e génération, 16 Go de RAM et 512 Go SSD.",
                 "price": 9500000.0,
                 "compare_at_price": 10500000.0,
                 "stock_quantity": 8,
@@ -190,120 +198,345 @@ def seed_db():
                 "is_featured": True,
                 "is_new": False,
                 "images": [
-                    {"url": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600", "alt_text": "HP ProBook 450", "position": 0}
-                ],
-                "variants": [
-                    {"attribute_name": "RAM", "value": "16 Go", "price_modifier": 0, "stock": 5},
-                    {"attribute_name": "RAM", "value": "32 Go", "price_modifier": 1200000.0, "stock": 3}
+                    {"url": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&auto=format&fit=crop&q=80", "alt_text": "HP ProBook Laptop", "position": 0}
                 ]
             },
+            {
+                "category_slug": "ordinateurs-et-accessoires",
+                "name": "MacBook Pro 16 M3 Max",
+                "slug": "macbook-pro-16-m3-max",
+                "short_description": "Station de travail Apple surpuissante pour créateurs et ingénieurs.",
+                "description": "Équipé de la puce M3 Max (CPU 16 cœurs, GPU 40 cœurs), écran Liquid Retina XDR 120Hz et jusqu'à 22 heures d'autonomie exceptionnelle.",
+                "price": 34000000.0,
+                "compare_at_price": 36000000.0,
+                "stock_quantity": 3,
+                "sku": "MBP16-M3MAX",
+                "brand": "Apple",
+                "is_featured": True,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=80", "alt_text": "MacBook Pro Space Black", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "ordinateurs-et-accessoires",
+                "name": "Dell XPS 15 OLED Intel i9",
+                "slug": "dell-xps-15-oled-i9",
+                "short_description": "Ultrabook haut de gamme avec écran tactile 3.5K OLED et RTX 4060.",
+                "description": "Le Dell XPS 15 associe un châssis en aluminium usiné CNC à un magnifique écran OLED 3.5K. Parfait pour le montage vidéo et la conception graphique.",
+                "price": 22500000.0,
+                "stock_quantity": 4,
+                "sku": "DELL-XPS15-I9",
+                "brand": "Dell",
+                "is_featured": False,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&auto=format&fit=crop&q=80", "alt_text": "Dell XPS Laptop", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "ordinateurs-et-accessoires",
+                "name": "Lenovo ThinkPad X1 Carbon Gen 11",
+                "slug": "lenovo-thinkpad-x1-carbon-gen-11",
+                "short_description": "Le portable professionnel de référence ultra-léger et ultra-résistant.",
+                "description": "Poids de seulement 1.12 kg, châssis renforcé en fibre de carbone, clavier légendaire et sécurité certifiée Intel vPro.",
+                "price": 18500000.0,
+                "stock_quantity": 5,
+                "sku": "LEN-X1C11",
+                "brand": "Lenovo",
+                "is_featured": True,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&auto=format&fit=crop&q=80", "alt_text": "Lenovo ThinkPad X1 Carbon", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "ordinateurs-et-accessoires",
+                "name": "ASUS ROG Zephyrus G14 Gaming",
+                "slug": "asus-rog-zephyrus-g14-gaming",
+                "short_description": "PC portable Gamer compact 14 pouces avec écran Nebula 165Hz et RTX 4070.",
+                "description": "Performances de jeu déchaînées grâce au Ryzen 9 et RTX 4070 dans un format transportable au quotidien avec batterie longue durée.",
+                "price": 21000000.0,
+                "compare_at_price": 23000000.0,
+                "stock_quantity": 3,
+                "sku": "ASUS-ROG-G14",
+                "brand": "Asus",
+                "is_featured": False,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800&auto=format&fit=crop&q=80", "alt_text": "Asus ROG Gaming Laptop", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "ordinateurs-et-accessoires",
+                "name": "iPad Air M2 11 pouces 128GB",
+                "slug": "ipad-air-m2-11-128gb",
+                "short_description": "La puissance de la puce M2 dans un écran Liquid Retina immersif.",
+                "description": "Compatible Apple Pencil Pro et Magic Keyboard. Idéal pour la prise de note, le dessin numérique et la productivité en mobilité.",
+                "price": 8900000.0,
+                "stock_quantity": 7,
+                "sku": "IPAD-AIR-M2",
+                "brand": "Apple",
+                "is_featured": False,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&auto=format&fit=crop&q=80", "alt_text": "iPad Air Tablet", "position": 0}
+                ]
+            },
+
+            # --- ROUTEURS & RESEAUX (3 products) ---
             {
                 "category_slug": "routeurs-et-solutions-wi-fi",
                 "name": "Routeur Wi-Fi TP-Link Archer C6",
                 "slug": "tp-link-archer-c6",
-                "short_description": "Routeur Gigabit double bande Wi-Fi AC1200.",
-                "description": "Le routeur Archer C6 crée un réseau fiable et rapide, alimenté par la technologie Wi-Fi 802.11ac. La bande 2.4 GHz offre des vitesses allant jusqu'à 300 Mbps pour les tâches simples, tandis que la bande 5 GHz offre jusqu'à 867 Mbps.",
+                "short_description": "Routeur Gigabit double bande Wi-Fi AC1200 à haute portée.",
+                "description": "Le routeur Archer C6 crée un réseau fiable et rapide alimenté par la technologie Wi-Fi AC. 4 antennes externes pour une couverture optimale.",
                 "price": 650000.0,
+                "compare_at_price": 750000.0,
                 "stock_quantity": 15,
                 "sku": "TPL-C6",
                 "brand": "TP-Link",
+                "is_featured": True,
+                "is_new": False,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&auto=format&fit=crop&q=80", "alt_text": "Routeur TP-Link Archer", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "routeurs-et-solutions-wi-fi",
+                "name": "Routeur 5G CPE Huawei N5368X",
+                "slug": "routeur-5g-cpe-huawei",
+                "short_description": "Modem Routeur 5G/4G+ très haut débit avec logement carte SIM.",
+                "description": "Profitez d'une connexion Internet ultra-rapide jusqu'à 1.6 Gbps grâce à la technologie 5G. Idéal pour les PME et résidences sans fibre optique.",
+                "price": 2800000.0,
+                "stock_quantity": 9,
+                "sku": "HUA-5G-CPE",
+                "brand": "Huawei",
+                "is_featured": True,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=800&auto=format&fit=crop&q=80", "alt_text": "Routeur 5G Huawei", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "routeurs-et-solutions-wi-fi",
+                "name": "TP-Link Deco X50 Mesh Wi-Fi 6 (Pack de 2)",
+                "slug": "tp-link-deco-x50-mesh-wifi-6-pack-de-2",
+                "short_description": "Système Mesh Wi-Fi 6 couvant jusqu'à 420 m² sans zone morte.",
+                "description": "Éliminez toutes les zones sans Wi-Fi chez vous ou dans vos locaux professionnels avec des vitesses Wi-Fi 6 allant jusqu'à 3000 Mbps.",
+                "price": 2100000.0,
+                "stock_quantity": 6,
+                "sku": "TPL-DECO-X50",
+                "brand": "TP-Link",
+                "is_featured": False,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&auto=format&fit=crop&q=80", "alt_text": "TP-Link Deco Mesh", "position": 0}
+                ]
+            },
+
+            # --- ACCESSOIRES (7 products) ---
+            {
+                "category_slug": "accessoires-telephone",
+                "name": "Écouteurs Apple AirPods Pro 2",
+                "slug": "apple-airpods-pro-2",
+                "short_description": "Réduction active du bruit 2x plus efficace et boîtier MagSafe USB-C.",
+                "description": "Les AirPods Pro 2 offrent une qualité sonore exceptionnelle avec l'Audio spatial personnalisé et l'égalisation adaptative.",
+                "price": 3200000.0,
+                "compare_at_price": 3500000.0,
+                "stock_quantity": 12,
+                "sku": "APP-PRO2-USBC",
+                "brand": "Apple",
+                "is_featured": True,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=800&auto=format&fit=crop&q=80", "alt_text": "Apple AirPods Pro 2", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "accessoires-telephone",
+                "name": "Casque Sony WH-1000XM5",
+                "slug": "casque-sony-wh-1000xm5",
+                "short_description": "Le meilleur casque sans fil à réduction de bruit du marché.",
+                "description": "Autonomie de 30 heures, microphones multidirectionnels pour des appels limpides et son haute résolution LDAC.",
+                "price": 4500000.0,
+                "stock_quantity": 6,
+                "sku": "SONY-XM5-BLK",
+                "brand": "Sony",
                 "is_featured": False,
                 "is_new": False,
                 "images": [
-                    {"url": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600", "alt_text": "Routeur TP-Link Archer C6", "position": 0}
+                    {"url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80", "alt_text": "Casque Sony WH-1000XM5", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "accessoires-telephone",
+                "name": "Apple Watch Ultra 2 Titane 49mm",
+                "slug": "apple-watch-ultra-2-titane-49mm",
+                "short_description": "La montre de sport et d'aventure ultime avec GPS double fréquence.",
+                "description": "Boîtier en titane de 49 mm résistant aux chocs, écran le plus lumineux d'Apple (3000 nits) et autonomie jusqu'à 72 heures en mode économie.",
+                "price": 10800000.0,
+                "compare_at_price": 11500000.0,
+                "stock_quantity": 4,
+                "sku": "AW-ULTRA2-49",
+                "brand": "Apple",
+                "is_featured": True,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=800&auto=format&fit=crop&q=80", "alt_text": "Apple Watch Ultra 2", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "accessoires-telephone",
+                "name": "Enceinte Bluetooth JBL Charge 5",
+                "slug": "enceinte-bluetooth-jbl-charge-5",
+                "short_description": "Son Pro Original JBL avec étanchéité IP67 et Powerbank intégrée.",
+                "description": "20 heures d'autonomie pour faire la fête partout, résiste à l'eau et à la poussière. Permet de recharger votre smartphone.",
+                "price": 1850000.0,
+                "stock_quantity": 10,
+                "sku": "JBL-CHARGE5",
+                "brand": "JBL",
+                "is_featured": False,
+                "is_new": False,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800&auto=format&fit=crop&q=80", "alt_text": "JBL Charge 5 Speaker", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "accessoires-telephone",
+                "name": "Chargeur Rapide Anker 65W GaNPrime",
+                "slug": "chargeur-anker-65w-gan",
+                "short_description": "Chargeur universel 3 ports (2x USB-C + 1x USB-A) pour PC et Smartphones.",
+                "description": "Technologie GaNPrime compacte permettant de recharger votre MacBook Pro et votre smartphone simultanément à vitesse maximale.",
+                "price": 450000.0,
+                "stock_quantity": 20,
+                "sku": "ANK-65W-GAN",
+                "brand": "Anker",
+                "is_featured": False,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800&auto=format&fit=crop&q=80", "alt_text": "Chargeur Anker 65W", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "ordinateurs-et-accessoires",
+                "name": "Souris Sans Fil Logitech MX Master 3S",
+                "slug": "souris-logitech-mx-master-3s",
+                "short_description": "Souris ergonomique haute précision avec clics silencieux et défilement MagSpeed.",
+                "description": "Capteur 8000 DPI fonctionnant même sur le verre. Idéale pour les développeurs, designers et professionnels exigeants.",
+                "price": 1400000.0,
+                "stock_quantity": 10,
+                "sku": "LOG-MX3S",
+                "brand": "Logitech",
+                "is_featured": False,
+                "is_new": False,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800&auto=format&fit=crop&q=80", "alt_text": "Souris Logitech MX Master 3S", "position": 0}
+                ]
+            },
+            {
+                "category_slug": "ordinateurs-et-accessoires",
+                "name": "Disque Dur Externe SSD SanDisk Extreme 1 To",
+                "slug": "ssd-externe-sandisk-extreme-1to",
+                "short_description": "SSD portable ultra-rapide NVMe 1050 Mo/s résistant aux chutes et à la pluie.",
+                "description": "Transfert de fichiers volumineux en quelques secondes, protection par mot de passe avec chiffrement matériel AES 256 bits.",
+                "price": 1650000.0,
+                "stock_quantity": 15,
+                "sku": "SANDISK-1TB-SSD",
+                "brand": "SanDisk",
+                "is_featured": False,
+                "is_new": True,
+                "images": [
+                    {"url": "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&auto=format&fit=crop&q=80", "alt_text": "SanDisk Extreme Portable SSD", "position": 0}
                 ]
             }
         ]
 
         for p_data in products_data:
-            prod = db.query(Product).filter(Product.slug == p_data["slug"]).first()
-            if not prod:
-                cat = categories_map[p_data["category_slug"]]
-                prod = Product(
-                    category_id=cat.id,
-                    name=p_data["name"],
-                    slug=p_data["slug"],
-                    short_description=p_data["short_description"],
-                    description=p_data["description"],
-                    price=p_data["price"],
-                    compare_at_price=p_data.get("compare_at_price"),
-                    stock_quantity=p_data["stock_quantity"],
-                    sku=p_data["sku"],
-                    brand=p_data["brand"],
-                    is_featured=p_data["is_featured"],
-                    is_new=p_data["is_new"],
-                    is_active=True
+            cat = categories_map[p_data["category_slug"]]
+            prod = Product(
+                category_id=cat.id,
+                name=p_data["name"],
+                slug=p_data["slug"],
+                short_description=p_data["short_description"],
+                description=p_data["description"],
+                price=p_data["price"],
+                compare_at_price=p_data.get("compare_at_price"),
+                stock_quantity=p_data["stock_quantity"],
+                sku=p_data["sku"],
+                brand=p_data["brand"],
+                is_featured=p_data["is_featured"],
+                is_new=p_data["is_new"],
+                is_active=True
+            )
+            db.add(prod)
+            db.commit()
+            db.refresh(prod)
+
+            # Add images
+            for img_data in p_data.get("images", []):
+                img = ProductImage(
+                    product_id=prod.id,
+                    url=img_data["url"],
+                    alt_text=img_data["alt_text"],
+                    position=img_data["position"]
                 )
-                db.add(prod)
-                db.commit()
-                db.refresh(prod)
+                db.add(img)
 
-                # Add images
-                for img_data in p_data.get("images", []):
-                    img = ProductImage(
-                        product_id=prod.id,
-                        url=img_data["url"],
-                        alt_text=img_data["alt_text"],
-                        position=img_data["position"]
-                    )
-                    db.add(img)
+        # 5. Seed Blog Categories & Posts
+        print("Seeding Blog & Tech Guides...")
+        db.query(BlogPost).delete()
+        db.query(BlogCategory).delete()
+        db.commit()
 
-                # Add variants
-                for var_data in p_data.get("variants", []):
-                    var = ProductVariant(
-                        product_id=prod.id,
-                        attribute_name=var_data["attribute_name"],
-                        value=var_data["value"],
-                        price_modifier=var_data["price_modifier"],
-                        stock=var_data["stock"]
-                    )
-                    db.add(var)
-                db.commit()
-        print("Products and variants seeded.")
+        guide_cat = BlogCategory(name="Guides & Conseils Tech", slug="guides-conseils-tech")
+        db.add(guide_cat)
+        db.commit()
+        db.refresh(guide_cat)
 
-        # 6. Seed FAQ Items
-        faq_data = [
-            {"question": "Proposez-vous la livraison à domicile ?", "answer": "Oui, nous livrons partout à Conakry et dans les principales villes de l'intérieur sur devis. La livraison est rapide et sécurisée.", "category": "Livraison", "position": 0},
-            {"question": "Quels sont vos moyens de paiement acceptés ?", "answer": "N'ayant pas de paiement direct en ligne pour le moment, nous acceptons le paiement en espèces lors du retrait en magasin, le paiement mobile (Orange Money, Mobile Money) ainsi que les virements bancaires lors de la signature du devis.", "category": "Paiement", "position": 1},
-            {"question": "Vos matériels informatiques sont-ils garantis ?", "answer": "Tous nos équipements neufs (smartphones, ordinateurs) bénéficient d'une garantie constructeur ou magasin allant de 6 à 12 mois. Les accessoires sont vérifiés sur place.", "category": "Garantie", "position": 2},
-            {"question": "Combien de temps prend un diagnostic de maintenance ?", "answer": "Un diagnostic standard prend généralement entre 2 et 4 heures. Après validation du devis par le client, l'intervention est réalisée dans un délai de 24h à 48h.", "category": "Services", "position": 3},
+        blog_posts = [
+            {
+                "title": "Comment choisir son PC portable professionnel à Conakry en 2026 ?",
+                "slug": "comment-choisir-son-pc-portable-professionnel-conakry-2026",
+                "excerpt": "Guide d'achat complet sur la RAM, le processeur, l'autonomie et le stockage adapté au climat et besoins en Guinée.",
+                "content": "Acheter un ordinateur portable en Guinée nécessite de prendre en compte plusieurs facteurs clés : l'autonomie de la batterie en cas de coupure de courant, la résistance du châssis à la poussière et l'efficacité du système de refroidissement. Pour un usage bureautique intensif, nous recommandons un processeur Intel Core i5/i7 ou Apple M2/M3 avec au minimum 16 Go de mémoire RAM et un SSD NVMe de 512 Go pour garantir une fluidité totale.",
+                "cover_image": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&auto=format&fit=crop&q=80",
+                "is_published": True
+            },
+            {
+                "title": "5 astuces infaillibles pour booster la couverture Wi-Fi de vos bureaux",
+                "slug": "5-astuces-infaillibles-pour-booster-la-couverture-wifi-de-vos-bureaux",
+                "excerpt": "Éliminez les zones mortes et optimisez le débit de vos routeurs TP-Link et Huawei avec nos conseils d'experts.",
+                "content": "Un signal Wi-Fi faible ralentit toute votre équipe. Pour y remédier : 1. Placez votre routeur en hauteur et au centre des locaux. 2. Évitez les obstacles en béton armé. 3. Basculez sur la bande 5 GHz plus rapide pour la bureautique. 4. Adoptez la technologie Wi-Fi Mesh (TP-Link Deco) si vous avez plusieurs étages.",
+                "cover_image": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&auto=format&fit=crop&q=80",
+                "is_published": True
+            },
+            {
+                "title": "Samsung S24 Ultra vs iPhone 15 Pro Max : Le duel des Titans à Conakry",
+                "slug": "samsung-s24-ultra-vs-iphone-15-pro-max-le-duel-des-titans-conakry",
+                "excerpt": "Comparatif détaillé sur l'autonomie, la qualité photo, le système et la valeur de revente en Guinée.",
+                "content": "Entre le titane aérospatial de l'iPhone 15 Pro Max et le stylet S Pen couplé aux outils Galaxy AI du Samsung S24 Ultra, le choix dépend de vos priorités. L'iPhone brille en vidéo et intégration de l'écosystème Mac, tandis que le S24 Ultra surpasse en polyvalence photo (zoom 100x) et productivité.",
+                "cover_image": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&auto=format&fit=crop&q=80",
+                "is_published": True
+            }
         ]
 
-        for faq_val in faq_data:
-            item = db.query(FAQItem).filter(FAQItem.question == faq_val["question"]).first()
-            if not item:
-                item = FAQItem(
-                    question=faq_val["question"],
-                    answer=faq_val["answer"],
-                    category=faq_val["category"],
-                    position=faq_val["position"],
-                    is_active=True
-                )
-                db.add(item)
+        for b_data in blog_posts:
+            post = BlogPost(
+                category_id=guide_cat.id,
+                title=b_data["title"],
+                slug=b_data["slug"],
+                excerpt=b_data["excerpt"],
+                content=b_data["content"],
+                cover_image=b_data["cover_image"],
+                is_published=b_data["is_published"],
+                author_id=admin.id if admin else None
+            )
+            db.add(post)
         db.commit()
-        print("FAQ items seeded.")
 
-        # 7. Seed Testimonials
-        testimonials_data = [
-            {"client_name": "Mamadou Sylla", "rating": 5, "comment": "Excellent service ! J'ai acheté mon routeur TP-Link ici et ils m'ont aidé à le configurer gratuitement à distance. Je recommande vivement.", "is_approved": True},
-            {"client_name": "Fatoumata Barry", "rating": 5, "comment": "J'ai déposé mon PC portable pour une maintenance logicielle (réinstallation complète). Le travail a été fait en quelques heures, très professionnel !", "is_approved": True},
-            {"client_name": "Amadou Diallo", "rating": 4, "comment": "Très bon accueil, matériel de qualité. Le devis a été envoyé rapidement sur WhatsApp.", "is_approved": True},
-        ]
+        print("Database seeded with 22 diverse tech products & rich blog posts!")
 
-        for t_val in testimonials_data:
-            testi = db.query(Testimonial).filter(Testimonial.client_name == t_val["client_name"]).first()
-            if not testi:
-                testi = Testimonial(
-                    client_name=t_val["client_name"],
-                    rating=t_val["rating"],
-                    comment=t_val["comment"],
-                    is_approved=t_val["is_approved"]
-                )
-                db.add(testi)
-        db.commit()
-        print("Testimonials seeded.")
-
-        print("Database seeding completed successfully!")
 
     except Exception as e:
         db.rollback()

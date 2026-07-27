@@ -358,7 +358,8 @@ export default function Home() {
                   <div key={idx} className="h-80 rounded-2xl bg-card border border-border animate-pulse"></div>
                 ))
               ) : products.slice(0, 4).map((prod) => {
-                const imageUrl = prod.images?.[0]?.image_url || "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&auto=format&fit=crop&q=80";
+                const imageUrl = prod.images?.[0]?.url || prod.images?.[0]?.image_url || prod.image_url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80";
+
                 
                 // Formulate WhatsApp order link
                 const waMessage = `Bonjour AOD Mobile, je suis intéressé par le produit "${prod.name}" (Prix: ${prod.price.toLocaleString()} GNF) vu sur votre site.`;

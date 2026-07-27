@@ -111,11 +111,13 @@ export default function PanierPage() {
                           <div className="flex items-center space-x-4">
                             <div className="w-20 h-20 rounded-2xl bg-background border border-border overflow-hidden shrink-0">
                               <img
-                                src={prod.image_url || "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&auto=format&fit=crop&q=80"}
+                                src={(prod as any).images?.[0]?.url || (prod as any).images?.[0]?.image_url || prod.image_url || (prod as any).url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80"}
+
                                 alt={prod.name}
                                 className="w-full h-full object-cover"
                               />
                             </div>
+
                             <div className="space-y-1">
                               {prod.brand && (
                                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted">

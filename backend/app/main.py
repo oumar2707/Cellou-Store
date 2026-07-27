@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+import os
 from app.core.config import settings
 
 # Import all routers
@@ -24,7 +26,9 @@ from app.routers import (
     coupons,
     reviews,
     banners,
+    ai_chat,
     account,
+    upload
 )
 
 app = FastAPI(
@@ -32,8 +36,12 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
 )
 
+# Ensure uploads directory exists and mount static files
+UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
 # Set CORS origins wildcard or frontend URL
-# In development, allowing localhost:3000 and standard Docker network interfaces
 origins = [
     "http://localhost",
     "http://localhost:3000",
@@ -54,7 +62,6 @@ app.add_middleware(
 app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(account.router, prefix=settings.API_V1_STR)
 app.include_router(categories.router, prefix=settings.API_V1_STR)
-
 app.include_router(products.router, prefix=settings.API_V1_STR)
 app.include_router(services.router, prefix=settings.API_V1_STR)
 app.include_router(promotions.router, prefix=settings.API_V1_STR)
@@ -73,6 +80,8 @@ app.include_router(stocks.router, prefix=settings.API_V1_STR)
 app.include_router(coupons.router, prefix=settings.API_V1_STR)
 app.include_router(reviews.router, prefix=settings.API_V1_STR)
 app.include_router(banners.router, prefix=settings.API_V1_STR)
+app.include_router(ai_chat.router, prefix=settings.API_V1_STR)
+app.include_router(upload.router, prefix=settings.API_V1_STR)
 
 @app.get("/")
 def read_root():

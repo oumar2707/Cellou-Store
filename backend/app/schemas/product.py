@@ -80,6 +80,8 @@ class ProductUpdate(BaseModel):
     is_active: Optional[bool] = None
     meta_title: Optional[str] = None
     meta_description: Optional[str] = None
+    images: Optional[List[ProductImageCreate]] = None
+
 
 class ProductInDBBase(ProductBase):
     id: int
@@ -87,7 +89,11 @@ class ProductInDBBase(ProductBase):
     class Config:
         from_attributes = True
 
+from app.schemas.category import Category as CategorySchema
+
 # Full detailed product output with nested images and variants
 class Product(ProductInDBBase):
     images: List[ProductImage] = []
     variants: List[ProductVariant] = []
+    category: Optional[CategorySchema] = None
+
