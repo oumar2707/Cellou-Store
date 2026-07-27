@@ -89,7 +89,8 @@ def create_quote_request(
     <p><a href="http://localhost:3000/admin/leads">Accéder au tableau de bord Admin</a></p>
     """
     # Send copy to support/admin email
-    send_email("contact@aodmobileconnect.com", "ALERTE: Nouveau Devis Reçu", admin_html)
+    send_email(settings.DEFAULT_EMAIL, "ALERTE: Nouveau Devis Reçu", admin_html)
+
 
     return quote
 
@@ -235,7 +236,8 @@ def create_contact_message(
     <p><strong>Message :</strong></p>
     <p>{message.message}</p>
     """
-    send_email("contact@aodmobileconnect.com", f"Contact: {message.subject}", admin_html)
+    send_email(settings.DEFAULT_EMAIL, f"Contact: {message.subject}", admin_html)
+
 
     return message
 

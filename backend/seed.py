@@ -34,7 +34,8 @@ def seed_db():
         settings_to_seed = {
             "whatsapp_number": "+224629195203",
             "phone_number": "+224629195203",
-            "contact_email": "contact@aodmobileconnect.com",
+            "contact_email": "dialoalphoumar021@gmail.com",
+
             "address": "Dixinn / Kaloum, Conakry, Guinée",
             "city": "Conakry",
             "opening_hours": "Lundi - Samedi: 8h30 - 19h00",

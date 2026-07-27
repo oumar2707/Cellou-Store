@@ -44,9 +44,10 @@ class Settings(BaseSettings):
     CLOUDINARY_API_SECRET: Optional[str] = None
 
     # BUSINESS DEFAULTS
-    DEFAULT_WHATSAPP: str = "+224621000000"
-    DEFAULT_PHONE: str = "+224621000000"
-    DEFAULT_EMAIL: str = "contact@aodmobileconnect.com"
+    DEFAULT_WHATSAPP: str = "+224629195203"
+    DEFAULT_PHONE: str = "+224629195203"
+    DEFAULT_EMAIL: str = "dialoalphoumar021@gmail.com"
+
     DEFAULT_CITY: str = "Conakry"
     DEFAULT_ADDRESS: str = "Dixinn, Conakry, Guinée"
     DEFAULT_HOURS: str = "Lundi - Samedi: 8h30 - 19h00"
