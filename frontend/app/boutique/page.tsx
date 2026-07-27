@@ -2,22 +2,36 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, Filter, MessageCircle, FileText, ShoppingBag, Eye } from "lucide-react";
+import { Search, Filter, MessageCircle, FileText, ShoppingCart, ShoppingBag, Eye, Heart, Check } from "lucide-react";
 import Link from "next/link";
 
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
 import { getProducts, getCategories } from "../../utils/api";
+import { useCart } from "../../components/CartContext";
+import { useWishlist } from "../../components/WishlistContext";
 
 function BoutiqueContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  
+  const { addToCart } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  
+  const [addedIds, setAddedIds] = useState<Record<number, boolean>>({});
+
+  const handleAddToCart = (prod: any) => {
+    addToCart(prod, null, 1);
+    setAddedIds((prev) => ({ ...prev, [prod.id]: true }));
+    setTimeout(() => {
+      setAddedIds((prev) => ({ ...prev, [prod.id]: false }));
+    }, 2000);
+  };
+
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
@@ -62,7 +76,6 @@ function BoutiqueContent() {
 
   const handleCategorySelect = (slug: string) => {
     setSelectedCategory(slug);
-    // Sync to URL query
     if (slug === "all") {
       router.push("/boutique");
     } else {
@@ -81,7 +94,7 @@ function BoutiqueContent() {
               Boutique Technologique
             </h1>
             <p className="text-muted mt-2 text-sm md:text-base max-w-2xl">
-              Découvrez nos smartphones, ordinateurs et solutions réseaux. Pas de paiement en ligne : demandez un devis ou commandez via WhatsApp avec livraison à Conakry.
+              Découvrez nos smartphones, ordinateurs et routeurs Wi-Fi. Ajoutez vos équipements au panier ou contactez-nous directement via WhatsApp.
             </p>
           </div>
 
@@ -94,7 +107,7 @@ function BoutiqueContent() {
                   <Filter className="w-4 h-4 text-primary" />
                   <h3 className="font-bold text-sm">Catégories</h3>
                 </div>
-                
+
                 <div className="space-y-1.5">
                   <button
                     onClick={() => handleCategorySelect("all")}
@@ -149,7 +162,7 @@ function BoutiqueContent() {
                   <ShoppingBag className="w-12 h-12 text-muted mx-auto" />
                   <h3 className="font-bold text-lg">Aucun produit trouvé</h3>
                   <p className="text-muted text-sm max-w-md mx-auto">
-                    Nous n'avons pas trouvé de produits correspondant à vos critères de recherche. Essayez d'autres mots-clés ou changez de catégorie.
+                    Nous n'avons pas trouvé de produits correspondant à vos critères de recherche.
                   </p>
                   <button
                     onClick={() => {
@@ -166,9 +179,7 @@ function BoutiqueContent() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredProducts.map((prod) => {
                     const imageUrl = prod.images?.[0]?.image_url || "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&auto=format&fit=crop&q=80";
-                    
-                    const waMessage = `Bonjour AOD Mobile, je souhaite commander le produit "${prod.name}" (Prix: ${prod.price.toLocaleString()} GNF) vu dans la boutique.`;
-                    const waUrl = `https://wa.me/224629195203?text=${encodeURIComponent(waMessage)}`;
+                    const isFav = isInWishlist(prod.id);
 
                     return (
                       <div
@@ -182,6 +193,20 @@ function BoutiqueContent() {
                             alt={prod.name}
                             className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
                           />
+                          
+                          {/* Heart Wishlist Button */}
+                          <button
+                            onClick={() => toggleWishlist(prod)}
+                            className={`absolute top-3 right-3 p-2.5 rounded-full backdrop-blur-md shadow-md transition-all ${
+                              isFav
+                                ? "bg-red-500 text-white"
+                                : "bg-black/30 text-white hover:bg-red-500 hover:text-white"
+                            }`}
+                            title={isFav ? "Retirer des favoris" : "Ajouter aux favoris"}
+                          >
+                            <Heart className={`w-4 h-4 ${isFav ? "fill-white" : ""}`} />
+                          </button>
+
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2">
                             <Link
                               href={`/boutique/${prod.slug}`}
@@ -196,15 +221,6 @@ function BoutiqueContent() {
                               {prod.category.name}
                             </span>
                           )}
-                          {prod.stock > 0 ? (
-                            <span className="absolute top-3 right-3 bg-emerald-500 text-white text-xs font-semibold px-2 py-0.5 rounded-md">
-                              En Stock
-                            </span>
-                          ) : (
-                            <span className="absolute top-3 right-3 bg-red-500 text-white text-xs font-semibold px-2 py-0.5 rounded-md">
-                              Rupture
-                            </span>
-                          )}
                         </div>
 
                         {/* Text Metadata */}
@@ -214,30 +230,42 @@ function BoutiqueContent() {
                             <h3 className="font-bold text-base text-foreground mt-1 line-clamp-2 hover:text-primary transition-colors">
                               <Link href={`/boutique/${prod.slug}`}>{prod.name}</Link>
                             </h3>
-                            <span className="text-xl font-extrabold text-foreground mt-3 block">
+                            <span className="text-xl font-extrabold text-primary mt-3 block">
                               {prod.price.toLocaleString()} {prod.currency}
                             </span>
                           </div>
 
                           {/* Dual CTA */}
                           <div className="grid grid-cols-2 gap-2 mt-6">
+                            <button
+                              onClick={() => handleAddToCart(prod)}
+                              className={`flex items-center justify-center space-x-1.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                                addedIds[prod.id]
+                                  ? "bg-emerald-600 text-white shadow-sm"
+                                  : "bg-primary hover:bg-primary-hover text-white shadow-md shadow-primary/20"
+                              }`}
+                            >
+                              {addedIds[prod.id] ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 stroke-[3] animate-bounce" />
+                                  <span>Ajouté !</span>
+                                </>
+                              ) : (
+                                <>
+                                  <ShoppingCart className="w-3.5 h-3.5" />
+                                  <span>Au Panier</span>
+                                </>
+                              )}
+                            </button>
                             <Link
-                              href={`/contact?type=devis&product=${prod.id}`}
-                              className="flex items-center justify-center space-x-1.5 border border-border hover:border-primary hover:bg-primary/5 text-foreground hover:text-primary py-2.5 rounded-xl text-xs font-semibold transition-all"
+                              href={`/boutique/${prod.slug}`}
+                              className="flex items-center justify-center space-x-1.5 border border-border hover:border-primary text-foreground py-2.5 rounded-xl text-xs font-semibold transition-all"
                             >
-                              <FileText className="w-3.5 h-3.5" />
-                              <span>Devis</span>
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Détails</span>
                             </Link>
-                            <a
-                              href={waUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center justify-center space-x-1.5 bg-[#25D366] hover:bg-[#20ba5a] text-white py-2.5 rounded-xl text-xs font-bold shadow-md shadow-green-500/10 hover:shadow-green-500/20 transition-all"
-                            >
-                              <MessageCircle className="w-3.5 h-3.5 fill-white" />
-                              <span>WhatsApp</span>
-                            </a>
                           </div>
+
                         </div>
                       </div>
                     );

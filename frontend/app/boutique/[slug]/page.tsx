@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, MessageCircle, FileText, ShoppingBag, CheckCircle, AlertTriangle } from "lucide-react";
+import { ArrowLeft, MessageCircle, FileText, ShoppingCart, ShoppingBag, CheckCircle, AlertTriangle, Check, Sparkles } from "lucide-react";
 
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import WhatsAppButton from "../../../components/WhatsAppButton";
 import { getProductBySlug, getProducts } from "../../../utils/api";
+import { useCart } from "../../../components/CartContext";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -15,12 +16,15 @@ type PageProps = {
 
 export default function ProductDetail({ params }: PageProps) {
   const { slug } = use(params);
+  const { addToCart } = useCart();
   
   const [product, setProduct] = useState<any | null>(null);
   const [similarProducts, setSimilarProducts] = useState<any[]>([]);
   const [selectedVariant, setSelectedVariant] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [added, setAdded] = useState(false);
+
 
   useEffect(() => {
     async function loadProductData() {
@@ -222,24 +226,52 @@ export default function ProductDetail({ params }: PageProps) {
               </div>
 
               {/* Action Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-border">
-                <Link
-                  href={`/contact?type=devis&product=${product.id}${selectedVariant ? `&variant=${selectedVariant.id}` : ""}`}
-                  className="flex items-center justify-center space-x-2 border-2 border-primary text-primary hover:bg-primary/5 py-4 rounded-xl font-bold shadow-sm transition-all"
+              <div className="space-y-3 pt-6 border-t border-border">
+                <button
+                  onClick={() => {
+                    addToCart(product, selectedVariant, 1);
+                    setAdded(true);
+                    setTimeout(() => setAdded(false), 2000);
+                  }}
+                  className={`w-full flex items-center justify-center space-x-2 py-4 rounded-xl font-bold shadow-lg transition-all transform hover:-translate-y-0.5 ${
+                    added
+                      ? "bg-emerald-600 text-white shadow-emerald-500/20"
+                      : "bg-primary hover:bg-primary-hover text-white shadow-primary/25"
+                  }`}
                 >
-                  <FileText className="w-5 h-5" />
-                  <span>Demander un Devis</span>
-                </Link>
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-4 rounded-xl font-bold shadow-lg shadow-green-500/20 transition-all transform hover:-translate-y-0.5"
-                >
-                  <MessageCircle className="w-5 h-5 fill-white" />
-                  <span>Commander sur WhatsApp</span>
-                </a>
+                  {added ? (
+                    <>
+                      <Check className="w-5 h-5 stroke-[3] animate-bounce" />
+                      <span>Ajouté au Panier ! ✓</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart className="w-5 h-5" />
+                      <span>Ajouter au Panier</span>
+                    </>
+                  )}
+                </button>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Link
+                    href={`/contact?type=devis&product=${product.id}${selectedVariant ? `&variant=${selectedVariant.id}` : ""}`}
+                    className="flex items-center justify-center space-x-2 border-2 border-primary/30 hover:border-primary text-primary hover:bg-primary/5 py-3.5 rounded-xl font-bold transition-all text-sm"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span>Demander un Devis</span>
+                  </Link>
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-3.5 rounded-xl font-bold shadow-md shadow-green-500/10 transition-all text-sm"
+                  >
+                    <MessageCircle className="w-4 h-4 fill-white" />
+                    <span>Commander sur WhatsApp</span>
+                  </a>
+                </div>
               </div>
+
             </div>
           </div>
 

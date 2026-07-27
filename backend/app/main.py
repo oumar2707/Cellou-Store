@@ -24,6 +24,7 @@ from app.routers import (
     coupons,
     reviews,
     banners,
+    account,
 )
 
 app = FastAPI(
@@ -51,7 +52,9 @@ app.add_middleware(
 
 # Include Routers
 app.include_router(auth.router, prefix=settings.API_V1_STR)
+app.include_router(account.router, prefix=settings.API_V1_STR)
 app.include_router(categories.router, prefix=settings.API_V1_STR)
+
 app.include_router(products.router, prefix=settings.API_V1_STR)
 app.include_router(services.router, prefix=settings.API_V1_STR)
 app.include_router(promotions.router, prefix=settings.API_V1_STR)

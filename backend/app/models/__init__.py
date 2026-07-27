@@ -19,6 +19,8 @@ from app.models.banner import Banner
 from app.models.notification import Notification
 from app.models.audit import AuditLog
 
+from app.models.account import CustomerAddress, WishlistItem, CartItem, PasswordResetToken
+
 __all__ = [
     "Base",
     "Category",
@@ -38,6 +40,10 @@ __all__ = [
     "SiteSetting",
     "Brand",
     "Customer",
+    "CustomerAddress",
+    "WishlistItem",
+    "CartItem",
+    "PasswordResetToken",
     "Order",
     "OrderItem",
     "StockMovement",
@@ -47,3 +53,4 @@ __all__ = [
     "Notification",
     "AuditLog",
 ]
+

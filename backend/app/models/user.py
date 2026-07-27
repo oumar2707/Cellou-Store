@@ -16,3 +16,5 @@ class User(Base):
 
     # Relationships
     posts = relationship("BlogPost", back_populates="author")
+    customer_profile = relationship("Customer", back_populates="user", uselist=False)
+

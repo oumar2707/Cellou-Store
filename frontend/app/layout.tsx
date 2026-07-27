@@ -27,6 +27,10 @@ export const metadata: Metadata = {
   }
 };
 
+import { AuthProvider } from "../components/AuthContext";
+import { CartProvider } from "../components/CartContext";
+import { WishlistProvider } from "../components/WishlistContext";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -39,9 +43,16 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300 font-sans">
         <ThemeProvider>
-          {children}
+          <AuthProvider>
+            <CartProvider>
+              <WishlistProvider>
+                {children}
+              </WishlistProvider>
+            </CartProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
+

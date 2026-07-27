@@ -59,9 +59,41 @@ class RoleChecker:
             )
         return current_user
 
+from app.models.customer import Customer
+
+def get_current_customer(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> Customer:
+    customer = db.query(Customer).filter(Customer.user_id == current_user.id).first()
+    if not customer:
+        customer = db.query(Customer).filter(Customer.email == current_user.email).first()
+        if customer:
+            customer.user_id = current_user.id
+            db.commit()
+            db.refresh(customer)
+        else:
+            customer = Customer(
+                user_id=current_user.id,
+                full_name=current_user.full_name,
+                email=current_user.email
+            )
+            db.add(customer)
+            db.commit()
+            db.refresh(customer)
+            
+    if customer.is_blocked:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Votre compte client a été suspendu. Motif: {customer.block_reason or 'Non spécifié'}"
+        )
+    return customer
+
 # Role dependency shortcuts
 active_editeur = RoleChecker(["editeur", "editor", "gestionnaire", "admin", "super_admin"])
 active_editor = active_editeur
 active_gestionnaire = RoleChecker(["gestionnaire", "admin", "super_admin"])
 active_admin = RoleChecker(["admin", "super_admin"])
 active_super_admin = RoleChecker(["super_admin"])
+active_customer = RoleChecker(["customer", "admin", "super_admin"])
+

@@ -122,6 +122,84 @@ def update_quote_request_status(
     db.refresh(quote)
     return quote
 
+from app.routers.deps import active_editor, get_current_user
+from app.models.user import User
+
+@router.get("/my-requests")
+def get_my_requests(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+) -> Any:
+    """
+    Retrieve quote requests and contact messages for the currently logged-in customer.
+    """
+    user_quotes = db.query(QuoteRequest).filter(QuoteRequest.email == current_user.email).order_by(QuoteRequest.created_at.desc()).all()
+    user_contacts = db.query(ContactMessage).filter(ContactMessage.email == current_user.email).order_by(ContactMessage.created_at.desc()).all()
+
+    # Format quotes with product/service names
+    formatted_quotes = []
+    for q in user_quotes:
+        formatted_quotes.append({
+            "id": q.id,
+            "full_name": q.full_name,
+            "email": q.email,
+            "phone": q.phone,
+            "message": q.message,
+            "status": q.status,
+            "created_at": q.created_at,
+            "product_name": q.product.name if q.product else (q.service.name if q.service else "Demande de devis")
+        })
+
+    formatted_contacts = []
+    for c in user_contacts:
+        formatted_contacts.append({
+            "id": c.id,
+            "full_name": c.full_name,
+            "email": c.email,
+            "phone": c.phone,
+            "subject": c.subject,
+            "message": c.message,
+            "is_read": c.is_read,
+            "created_at": c.created_at
+        })
+
+    return {
+        "quotes": formatted_quotes,
+        "contacts": formatted_contacts
+    }
+
+@router.patch("/quotes/{quote_id}/status", response_model=QuoteRequestSchema)
+def patch_quote_request_status(
+    *,
+    db: Session = Depends(get_db),
+    quote_id: int,
+    status: str,
+    current_user: Any = Depends(active_editor)
+) -> Any:
+    quote = db.query(QuoteRequest).filter(QuoteRequest.id == quote_id).first()
+    if not quote:
+        raise HTTPException(status_code=404, detail="Quote request not found")
+    
+    quote.status = status
+    db.commit()
+    db.refresh(quote)
+
+    # Send automatic notification email if status is completed/traité
+    if status in ["traité", "completed"]:
+        prod_title = quote.product.name if quote.product else (quote.service.name if quote.service else "votre demande")
+        html_msg = f"""
+        <h2>Bonjour {quote.full_name},</h2>
+        <p>Votre demande de devis concernant <strong>"{prod_title}"</strong> a été traitée par notre équipe AOD Mobile Connect & Tech.</p>
+        <p>Notre équipe vous a adressé notre meilleure offre. Vous pouvez consulter vos messages sur votre <a href="http://localhost:3000/compte?tab=requests">Espace Client AOD MCT</a> ou répondre directement via WhatsApp au +224 629 19 52 03.</p>
+        <br/>
+        <p>Cordialement,<br/><strong>L'équipe AOD Mobile Connect & Tech</strong></p>
+        """
+        send_email(quote.email, f"Devis Traité - {prod_title}", html_msg)
+
+    return quote
+
+
+
 # --- CONTACT MESSAGES ---
 
 @router.post("/contact", response_model=ContactMessageSchema, status_code=status.HTTP_201_CREATED)
@@ -189,6 +267,35 @@ def mark_contact_message_read(
     db.commit()
     db.refresh(message)
     return message
+
+@router.patch("/contact/{message_id}/status", response_model=ContactMessageSchema)
+def patch_contact_message_status(
+    *,
+    db: Session = Depends(get_db),
+    message_id: int,
+    is_read: bool = True,
+    current_user: Any = Depends(active_editor)
+) -> Any:
+    message = db.query(ContactMessage).filter(ContactMessage.id == message_id).first()
+    if not message:
+        raise HTTPException(status_code=404, detail="Message not found")
+    message.is_read = is_read
+    db.commit()
+    db.refresh(message)
+
+    if is_read:
+        html_msg = f"""
+        <h2>Bonjour {message.full_name},</h2>
+        <p>Notre équipe AOD Mobile Connect & Tech a traité votre message concernant : <strong>"{message.subject}"</strong>.</p>
+        <p>Vous pouvez consulter le suivi de vos messages dans votre <a href="http://localhost:3000/compte?tab=requests">Espace Client AOD MCT</a>.</p>
+        <br/>
+        <p>Cordialement,<br/><strong>L'équipe AOD Mobile Connect & Tech</strong></p>
+        """
+        send_email(message.email, f"Message Traité - {message.subject}", html_msg)
+
+    return message
+
+
 
 # --- NEWSLETTER ---
 

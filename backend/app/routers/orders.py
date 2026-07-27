@@ -34,8 +34,7 @@ def list_orders(
 @router.post("/", response_model=OrderOut)
 def create_order(
     order_in: OrderCreate,
-    db: Session = Depends(get_db),
-    current_user: Any = Depends(active_gestionnaire)
+    db: Session = Depends(get_db)
 ) -> Any:
     # Check or create customer if needed
     customer_id = order_in.customer_id
@@ -43,7 +42,7 @@ def create_order(
         customer = db.query(Customer).filter(Customer.email == order_in.customer_email).first()
         if not customer:
             customer = Customer(
-                full_name=order_in.customer_name or "Client Incognito",
+                full_name=order_in.customer_name or "Client AOD MCT",
                 email=order_in.customer_email,
                 phone=order_in.customer_phone,
                 address=order_in.shipping_address
@@ -51,6 +50,13 @@ def create_order(
             db.add(customer)
             db.commit()
             db.refresh(customer)
+        else:
+            # Update phone/address if missing
+            if not customer.phone and order_in.customer_phone:
+                customer.phone = order_in.customer_phone
+            if not customer.address and order_in.shipping_address:
+                customer.address = order_in.shipping_address
+            db.commit()
         customer_id = customer.id
 
     order_num = generate_order_number()
@@ -84,8 +90,13 @@ def create_order(
     db.commit()
     db.refresh(order)
 
-    log_action(db, user=current_user, action="CREATE", target_type="ORDER", target_id=order.id, details=f"Création de la commande #{order.order_number}")
+    try:
+        log_action(db, user=None, action="CREATE", target_type="ORDER", target_id=order.id, details=f"Nouvelle commande Web #{order.order_number} de {order_in.customer_name or 'Client'}")
+    except Exception:
+        pass
+
     return order
+
 
 @router.put("/{order_id}/status", response_model=OrderOut)
 def update_order_status(

@@ -129,10 +129,15 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const isLoginPage = pathname === "/admin/login";
 
   useEffect(() => {
-    if (!isLoading && !user && !isLoginPage) {
-      router.replace("/admin/login");
+    if (!isLoading && !isLoginPage) {
+      if (!user) {
+        router.replace("/admin/login");
+      } else if (user.role === "customer") {
+        router.replace("/compte");
+      }
     }
   }, [user, isLoading, router, isLoginPage]);
+
 
   // Sur la page login, on rend directement le contenu (pas de sidebar)
   if (isLoginPage) {
