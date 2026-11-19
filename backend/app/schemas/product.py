@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, List
 
 # Product Image Schemas
@@ -41,11 +41,11 @@ class ProductBase(BaseModel):
     slug: str
     description: Optional[str] = None
     short_description: Optional[str] = None
-    price: float
+    price: float = Field(ge=0)
     compare_at_price: Optional[float] = None
     cost_price: Optional[float] = None
     currency: Optional[str] = "GNF"
-    stock_quantity: Optional[int] = 0
+    stock_quantity: Optional[int] = Field(default=0, ge=0)
     min_stock_alert: Optional[int] = 5
     sku: Optional[str] = None
     brand: Optional[str] = None
@@ -66,11 +66,11 @@ class ProductUpdate(BaseModel):
     slug: Optional[str] = None
     description: Optional[str] = None
     short_description: Optional[str] = None
-    price: Optional[float] = None
+    price: Optional[float] = Field(default=None, ge=0)
     compare_at_price: Optional[float] = None
     cost_price: Optional[float] = None
     currency: Optional[str] = None
-    stock_quantity: Optional[int] = None
+    stock_quantity: Optional[int] = Field(default=None, ge=0)
     min_stock_alert: Optional[int] = None
     sku: Optional[str] = None
     brand: Optional[str] = None
@@ -97,3 +97,9 @@ class Product(ProductInDBBase):
     variants: List[ProductVariant] = []
     category: Optional[CategorySchema] = None
 
+
+
+class ProductPublic(Product):
+    """Version publique : le prix d'achat et le seuil d'alerte ne sont jamais exposés."""
+    cost_price: Optional[float] = Field(default=None, exclude=True)
+    min_stock_alert: Optional[int] = Field(default=None, exclude=True)

@@ -1,12 +1,12 @@
 from typing import Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 class ReviewCreate(BaseModel):
     product_id: int
-    client_name: str
-    rating: int # 1 to 5
-    comment: str
+    client_name: str = Field(min_length=2, max_length=100)
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(min_length=2, max_length=2000)
 
 class ReviewStatusUpdate(BaseModel):
     is_approved: bool

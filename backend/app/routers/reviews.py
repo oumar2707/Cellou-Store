@@ -7,6 +7,7 @@ from app.models.product import Product
 from app.schemas.review import ReviewCreate, ReviewStatusUpdate, ReviewOut
 from app.routers.deps import active_editeur
 from app.services.audit import log_action
+from app.core.rate_limit import public_form_limit
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
@@ -31,12 +32,12 @@ def list_reviews(
         })
     return result
 
-@router.post("/", response_model=ReviewOut)
+@router.post("/", response_model=ReviewOut, dependencies=[Depends(public_form_limit)])
 def create_review(
     review_in: ReviewCreate,
     db: Session = Depends(get_db)
 ) -> Any:
-    product = db.query(Product).filter(Product.id == review_in.product_id).first()
+    product = db.query(Product).filter(Product.id == review_in.product_id, Product.is_active == True).first()
     if not product:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Produit non trouvé.")
 

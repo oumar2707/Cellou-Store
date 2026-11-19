@@ -6,6 +6,7 @@ from app.db.session import get_db
 from app.models.testimonial import Testimonial
 from app.schemas.testimonial import Testimonial as TestimonialSchema, TestimonialCreate, TestimonialUpdate
 from app.routers.deps import active_editor
+from app.core.rate_limit import public_form_limit
 
 router = APIRouter(prefix="/testimonials", tags=["testimonials"])
 
@@ -30,7 +31,8 @@ def read_all_testimonials(
     """
     return db.query(Testimonial).order_by(Testimonial.created_at.desc()).all()
 
-@router.post("/", response_model=TestimonialSchema, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=TestimonialSchema, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(public_form_limit)])
 def submit_testimonial(
     *,
     db: Session = Depends(get_db),

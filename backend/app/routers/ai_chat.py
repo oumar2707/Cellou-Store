@@ -1,22 +1,34 @@
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from datetime import datetime
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.product import Product
+from app.models.coupon import Coupon
+from app.core.rate_limit import chat_limit
 from typing import List, Optional
 import re
 
 router = APIRouter(prefix="/ai-chat", tags=["AI Chatbot"])
 
 class ChatQuery(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=500)
+
+
+def _has(msg: str, word: str) -> bool:
+    """Mot ou expression entière (évite que « combien » déclenche « om »)."""
+    return re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", msg) is not None
+
+
+def _has_any(msg: str, words) -> bool:
+    return any(_has(msg, w) for w in words)
 
 class ChatResponse(BaseModel):
     reply: str
     suggestions: List[str]
     products: Optional[List[dict]] = None
 
-@router.post("/query", response_model=ChatResponse)
+@router.post("/query", response_model=ChatResponse, dependencies=[Depends(chat_limit)])
 def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
     raw_msg = data.message.strip()
     user_msg = raw_msg.lower()
@@ -26,8 +38,8 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
 
     # 1. Cities & Delivery in Guinea (Labé, Kankan, Kindia, Mamou, Nzérékoré, Boké, Siguiri, etc.)
     guinea_cities = ["labé", "labe", "kankan", "kindia", "mamou", "nzérékoré", "nzerekore", "boké", "boke", "siguiri", "kissidougou", "faranah", "macenta", "guéckédou", "gueckedou", "pita", "dalaba"]
-    if any(city in user_msg for city in guinea_cities) or any(w in user_msg for w in ["interieur", "intérieur", "région", "region", "province", "expedition", "expédition", "livraison en province"]):
-        found_city = next((city.capitalize() for city in guinea_cities if city in user_msg), "en province")
+    if _has_any(user_msg, guinea_cities) or _has_any(user_msg, ["interieur", "intérieur", "région", "region", "province", "expedition", "expédition", "livraison en province"]):
+        found_city = next((city.capitalize() for city in guinea_cities if _has(user_msg, city)), "en province")
         return ChatResponse(
             reply=f"🚚 **Oui, nous livrons parfaitement à {found_city} et dans toute la Guinée !**\n\n"
                   f"Pour les clients situés hors de Conakry (à {found_city}, Kankan, Kindia, etc.) :\n"
@@ -44,7 +56,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 2. General Delivery Queries (Conakry & Delivery Process)
-    if any(w in user_msg for w in ["livrer", "livraison", "expédier", "expedier", "frais de port", "domicile", "recevoir"]):
+    if _has_any(user_msg, ["livrer", "livraison", "expédier", "expedier", "frais de port", "domicile", "recevoir"]):
         return ChatResponse(
             reply="🚚 **Informations sur nos Livraisons chez AOD Mobile** :\n\n"
                   "• **Conakry** : Livraison express à domicile ou au bureau **100% GRATUITE** le jour même.\n"
@@ -58,7 +70,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 3. Payment Methods (Orange Money, Mobile Money, Cash, Bank)
-    if any(w in user_msg for w in ["payer", "paiement", "orange money", "om", "mtn", "momo", "espece", "espèce", "virement", "carte", "chèque"]):
+    if _has_any(user_msg, ["payer", "paiement", "orange money", "om", "mtn", "momo", "espece", "espèce", "virement", "carte", "chèque"]):
         return ChatResponse(
             reply="💳 **Moyens de Paiement Acceptés chez AOD Mobile** :\n\n"
                   "1. **Orange Money (OM)** : Simple et instantané au **+224 629 19 52 03**.\n"
@@ -73,7 +85,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 4. Warranty & Guarantee / Product Authenticity
-    if any(w in user_msg for w in ["garantie", "original", "authentique", "neuf", "occasion", "scellé", "fiable", "panne", "retour"]):
+    if _has_any(user_msg, ["garantie", "original", "authentique", "neuf", "occasion", "scellé", "fiable", "panne", "retour"]):
         return ChatResponse(
             reply="🛡️ **Garantie & Authenticité des Produits AOD** :\n\n"
                   "• **100% Produits Authentiques** : Tous nos smartphones, ordinateurs et accessoires sont d'origine constructeur avec boîtes scellées.\n"
@@ -91,7 +103,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
     for prod in all_products:
         prod_name_lower = prod.name.lower()
         prod_brand_lower = (prod.brand or "").lower()
-        if any(word in user_msg for word in prod_name_lower.split() if len(word) > 2) or (prod_brand_lower and prod_brand_lower in user_msg):
+        if any(_has(user_msg, word) for word in prod_name_lower.split() if len(word) > 2) or (prod_brand_lower and _has(user_msg, prod_brand_lower)):
             matched_products.append({
                 "id": prod.id,
                 "name": prod.name,
@@ -110,7 +122,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
             unique_matched.append(m)
 
     # 6. iPhone / Apple
-    if "iphone" in user_msg or "apple" in user_msg or "macbook" in user_msg or "ipad" in user_msg or "airpods" in user_msg:
+    if _has_any(user_msg, ["iphone", "apple", "macbook", "ipad", "airpods"]):
         apple_items = [p for p in all_products if "apple" in (p.brand or "").lower() or any(k in p.name.lower() for k in ["iphone", "macbook", "ipad", "airpods", "apple watch"])]
         items_list = "\n".join([f"• **{p.name}** : {p.price:,.0f} GNF" for p in apple_items[:4]])
         return ChatResponse(
@@ -124,7 +136,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 7. Samsung
-    if "samsung" in user_msg or "galaxy" in user_msg or "ultra" in user_msg:
+    if _has_any(user_msg, ["samsung", "galaxy", "ultra"]):
         samsung_items = [p for p in all_products if "samsung" in (p.brand or "").lower() or "galaxy" in p.name.lower()]
         items_list = "\n".join([f"• **{p.name}** : {p.price:,.0f} GNF" for p in samsung_items[:4]])
         return ChatResponse(
@@ -138,8 +150,8 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 8. PC / Laptops
-    if any(w in user_msg for w in ["ordinateur", "pc", "laptop", "ordinateur portable", "bureautique", "hp", "dell", "lenovo", "asus", "gaming"]):
-        pcs = [p for p in all_products if p.category and "ordinateur" in p.category.slug.lower() or any(b in (p.brand or "").lower() for b in ["hp", "dell", "lenovo", "asus"])]
+    if _has_any(user_msg, ["ordinateur", "pc", "laptop", "ordinateur portable", "bureautique", "hp", "dell", "lenovo", "asus", "gaming"]):
+        pcs = [p for p in all_products if (p.category and "ordinateur" in p.category.slug.lower()) or (p.brand or "").lower() in ["hp", "dell", "lenovo", "asus"]]
         items_list = "\n".join([f"• **{p.name}** ({p.brand}) : {p.price:,.0f} GNF" for p in pcs[:5]])
         return ChatResponse(
             reply=f"💻 **Ordinateurs Portables & Stations de Travail** :\n\n{items_list}\n\nNous assurons également la configuration logicielle et la maintenance gratuite.",
@@ -152,7 +164,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 9. Network / Routers
-    if any(w in user_msg for w in ["routeur", "wifi", "wi-fi", "réseau", "modem", "4g", "5g", "tp-link", "huawei", "connexion"]):
+    if _has_any(user_msg, ["routeur", "wifi", "wi-fi", "réseau", "modem", "4g", "5g", "tp-link", "huawei", "connexion"]):
         routers = [p for p in all_products if "routeur" in p.name.lower() or "mesh" in p.name.lower() or "tp-link" in (p.brand or "").lower() or "huawei" in (p.brand or "").lower()]
         items_list = "\n".join([f"• **{p.name}** : {p.price:,.0f} GNF" for p in routers[:3]])
         return ChatResponse(
@@ -165,11 +177,27 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 10. Promotions / Coupons
-    if any(w in user_msg for w in ["promo", "reduction", "réduction", "remise", "coupon", "code", "offre", "moins cher"]):
+    if _has_any(user_msg, ["promo", "reduction", "réduction", "remise", "coupon", "code", "offre", "moins cher"]):
+        now = datetime.now()
+        coupons = [
+            c for c in db.query(Coupon).filter(Coupon.is_active == True).all()
+            if (not c.start_date or c.start_date <= now)
+            and (not c.end_date or c.end_date >= now)
+            and (c.max_uses is None or (c.current_uses or 0) < c.max_uses)
+        ][:3]
+        lines = []
+        for c in coupons:
+            if c.discount_type == "percent":
+                txt = f"-{c.discount_value:g}% de réduction"
+            else:
+                txt = f"-{c.discount_value:,.0f} GNF de réduction".replace(",", " ")
+            if c.min_order_amount:
+                txt += f" dès {c.min_order_amount:,.0f} GNF d'achat".replace(",", " ")
+            lines.append(f"• Code **{c.code}** : {txt}.")
+        promo_text = "\n".join(lines) if lines else "• Aucun code promo n'est actif pour le moment, mais consultez notre page Promotions !"
         return ChatResponse(
             reply="🎉 **Promotions & Réductions du Moment** :\n\n"
-                  "• Code **AOD10** : **-10% de réduction** immédiate sur tout le catalogue.\n"
-                  "• Code **WELCOME50** : **-50 000 GNF** offerts dès 500 000 GNF d'achat.\n"
+                  f"{promo_text}\n"
                   "• **Livraison Gratuite à Conakry** !",
             suggestions=[
                 "Voir la page des promotions",
@@ -179,7 +207,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 11. Location & Contact
-    if any(w in user_msg for w in ["adresse", "boutique", "trouver", "situé", "situé", "situe", "emplacement", "lieu", "conakry", "kaloum", "dixinn", "contact", "numéro", "telephone"]):
+    if _has_any(user_msg, ["adresse", "boutique", "trouver", "situé", "situé", "situe", "emplacement", "lieu", "conakry", "kaloum", "dixinn", "contact", "numéro", "telephone"]):
         return ChatResponse(
             reply="📍 **AOD Mobile Connect & Tech** est basé à **Conakry (Dixinn / Kaloum), Guinée**.\n\n"
                   "🕒 **Horaires d'ouverture** : Lundi - Samedi de 08h30 à 19h00.\n"
@@ -193,7 +221,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 12. Devis / Repairs / Maintenance
-    if any(w in user_msg for w in ["devis", "maintenance", "reparation", "réparation", "panne", "service", "installation", "nettoyage"]):
+    if _has_any(user_msg, ["devis", "maintenance", "reparation", "réparation", "panne", "service", "installation", "nettoyage"]):
         return ChatResponse(
             reply="🛠️ **Service Technique & Devis Personnalisé** :\n\n"
                   "AOD Mobile Connect & Tech propose des services d'entretien informatique, de réinstallation système, de réparation d'écran et d'installation de réseau Wi-Fi d'entreprise.\n\n"
@@ -206,7 +234,7 @@ def query_ai_assistant(data: ChatQuery, db: Session = Depends(get_db)):
         )
 
     # 13. Greetings
-    if any(g in user_msg for g in ["bonjour", "salut", "hello", "hi", "coucou", "bonsoir", "salam"]):
+    if _has_any(user_msg, ["bonjour", "salut", "hello", "hi", "coucou", "bonsoir", "salam"]):
         return ChatResponse(
             reply="Bonjour et bienvenue chez **AOD Mobile Connect & Tech** ! 📱💻\n\nJe suis l'assistant virtuel IA. Que souhaitez-vous savoir sur nos smartphones, nos PC portables, nos tarifs ou la livraison en Guinée ?",
             suggestions=[

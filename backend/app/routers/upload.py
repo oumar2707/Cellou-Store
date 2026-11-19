@@ -1,7 +1,10 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException, status, Depends
-from typing import Any
 import os
 import uuid
+from typing import Any, Optional
+
+from fastapi import APIRouter, UploadFile, File, HTTPException, status, Depends
+
+from app.core.config import settings
 from app.routers.deps import active_editor
 
 router = APIRouter(prefix="/upload", tags=["upload"])
@@ -9,39 +12,55 @@ router = APIRouter(prefix="/upload", tags=["upload"])
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
+
+def detect_image_type(data: bytes) -> Optional[str]:
+    """
+    Identifie le format réel à partir des premiers octets (on ne se fie ni au nom
+    du fichier, ni au Content-Type envoyé par le navigateur). Le SVG est refusé
+    car il peut contenir du JavaScript.
+    """
+    if data.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return ".gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp"
+    return None
+
+
 @router.post("/image")
 async def upload_image(
     file: UploadFile = File(...),
     current_user: Any = Depends(active_editor)
 ):
-    """
-    Upload an image file and return public access URL.
-    """
-    if not file.content_type or not file.content_type.startswith("image/"):
+    """Upload an image file (JPG, PNG, WEBP, GIF) and return its public URL."""
+    max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    contents = await file.read(max_bytes + 1)
+    if len(contents) > max_bytes:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Le fichier téléversé doit être une image (JPG, PNG, WEBP, etc.)."
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"L'image ne doit pas dépasser {settings.MAX_UPLOAD_SIZE_MB} Mo."
         )
 
-    # Extract extension
-    filename_orig = file.filename or "image.jpg"
-    ext = os.path.splitext(filename_orig)[1].lower()
-    if ext not in [".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"]:
-        ext = ".jpg"
+    ext = detect_image_type(contents)
+    if not ext:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Le fichier doit être une image JPG, PNG, WEBP ou GIF."
+        )
 
     unique_filename = f"{uuid.uuid4().hex}{ext}"
     filepath = os.path.join(UPLOAD_DIR, unique_filename)
-
     try:
-        contents = await file.read()
         with open(filepath, "wb") as f:
             f.write(contents)
-    except Exception as e:
+    except OSError:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Erreur lors de la sauvegarde du fichier : {str(e)}"
+            detail="Erreur lors de la sauvegarde du fichier."
         )
 
-    # Return full image URL
-    image_url = f"http://localhost:8000/uploads/{unique_filename}"
+    image_url = f"{settings.BACKEND_PUBLIC_URL.rstrip('/')}/uploads/{unique_filename}"
     return {"url": image_url, "filename": unique_filename}

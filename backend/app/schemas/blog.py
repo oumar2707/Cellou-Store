@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
+from app.core.sanitize import sanitize_html
 from typing import Optional, List
 from datetime import datetime
 
@@ -35,6 +36,11 @@ class BlogPostBase(BaseModel):
     meta_title: Optional[str] = None
     meta_description: Optional[str] = None
 
+    @field_validator("content", mode="after")
+    @classmethod
+    def _clean_content(cls, v):
+        return sanitize_html(v)
+
 class BlogPostCreate(BlogPostBase):
     pass
 
@@ -48,6 +54,11 @@ class BlogPostUpdate(BaseModel):
     is_published: Optional[bool] = None
     meta_title: Optional[str] = None
     meta_description: Optional[str] = None
+
+    @field_validator("content", mode="after")
+    @classmethod
+    def _clean_content(cls, v):
+        return sanitize_html(v)
 
 class BlogPostInDBBase(BlogPostBase):
     id: int
@@ -64,7 +75,6 @@ class BlogPost(BlogPostInDBBase):
     class SimpleAuthor(BaseModel):
         id: int
         full_name: str
-        email: str
         class Config:
             from_attributes = True
             

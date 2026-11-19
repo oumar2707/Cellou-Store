@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.core.config import settings
 from app.models.lead import QuoteRequest, ContactMessage, NewsletterSubscriber
 from app.models.product import Product
 from app.models.service import Service
@@ -13,13 +14,17 @@ from app.schemas.lead import (
 )
 from app.routers.deps import active_editor
 from app.services.recaptcha import verify_recaptcha
-from app.services.email import send_email
+from app.services.email import send_email, esc
+from app.core.rate_limit import public_form_limit
 
 router = APIRouter(prefix="/leads", tags=["leads"])
 
+QUOTE_STATUSES = {"nouveau", "pending", "en_cours", "traité", "traite", "completed", "annulé", "annule"}
+
 # --- QUOTE REQUESTS ---
 
-@router.post("/quotes", response_model=QuoteRequestSchema, status_code=status.HTTP_201_CREATED)
+@router.post("/quotes", response_model=QuoteRequestSchema, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(public_form_limit)])
 def create_quote_request(
     *,
     db: Session = Depends(get_db),
@@ -60,13 +65,13 @@ def create_quote_request(
 
     # 4. Send Transactional Emails
     client_html = f"""
-    <h2>Bonjour {quote.full_name},</h2>
+    <h2>Bonjour {esc(quote.full_name)},</h2>
     <p>Nous avons bien reçu votre demande de devis pour <strong>AOD Mobile Connect & Tech</strong>.</p>
     <p><strong>Détails du devis :</strong></p>
     <ul>
-        <li>{f"Produit : {product_name}" if product_name else ""}</li>
-        <li>{f"Service : {service_name}" if service_name else ""}</li>
-        <li>Message : {quote.message or 'Aucun message particulier'}</li>
+        <li>{f"Produit : {esc(product_name)}" if product_name else ""}</li>
+        <li>{f"Service : {esc(service_name)}" if service_name else ""}</li>
+        <li>Message : {esc(quote.message) or 'Aucun message particulier'}</li>
     </ul>
     <p>Un technicien va étudier votre demande et vous répondra dans les plus brefs délais (généralement sous 24h).</p>
     <br/>
@@ -79,14 +84,14 @@ def create_quote_request(
     admin_html = f"""
     <h2>Nouvelle demande de devis reçue !</h2>
     <ul>
-        <li>Client : {quote.full_name}</li>
-        <li>Téléphone : {quote.phone}</li>
-        <li>Email : {quote.email}</li>
-        <li>{f"Produit : {product_name}" if product_name else ""}</li>
-        <li>{f"Service : {service_name}" if service_name else ""}</li>
-        <li>Message : {quote.message}</li>
+        <li>Client : {esc(quote.full_name)}</li>
+        <li>Téléphone : {esc(quote.phone)}</li>
+        <li>Email : {esc(quote.email)}</li>
+        <li>{f"Produit : {esc(product_name)}" if product_name else ""}</li>
+        <li>{f"Service : {esc(service_name)}" if service_name else ""}</li>
+        <li>Message : {esc(quote.message)}</li>
     </ul>
-    <p><a href="http://localhost:3000/admin/leads">Accéder au tableau de bord Admin</a></p>
+    <p><a href="{settings.FRONTEND_URL}/admin/leads">Accéder au tableau de bord Admin</a></p>
     """
     # Send copy to support/admin email
     send_email(settings.DEFAULT_EMAIL, "ALERTE: Nouveau Devis Reçu", admin_html)
@@ -118,6 +123,8 @@ def update_quote_request_status(
     quote = db.query(QuoteRequest).filter(QuoteRequest.id == quote_id).first()
     if not quote:
         raise HTTPException(status_code=404, detail="Quote request not found")
+    if status_in.status not in QUOTE_STATUSES:
+        raise HTTPException(status_code=400, detail="Statut de devis invalide.")
     quote.status = status_in.status
     db.commit()
     db.refresh(quote)
@@ -134,6 +141,12 @@ def get_my_requests(
     """
     Retrieve quote requests and contact messages for the currently logged-in customer.
     """
+    # Les demandes sont associées par e-mail : on exige une adresse vérifiée,
+    # sinon n'importe qui pourrait lire les demandes d'un autre en s'inscrivant
+    # avec son e-mail.
+    if not current_user.email_verified:
+        return {"quotes": [], "contacts": [], "email_verified": False}
+
     user_quotes = db.query(QuoteRequest).filter(QuoteRequest.email == current_user.email).order_by(QuoteRequest.created_at.desc()).all()
     user_contacts = db.query(ContactMessage).filter(ContactMessage.email == current_user.email).order_by(ContactMessage.created_at.desc()).all()
 
@@ -166,7 +179,8 @@ def get_my_requests(
 
     return {
         "quotes": formatted_quotes,
-        "contacts": formatted_contacts
+        "contacts": formatted_contacts,
+        "email_verified": True
     }
 
 @router.patch("/quotes/{quote_id}/status", response_model=QuoteRequestSchema)
@@ -177,6 +191,8 @@ def patch_quote_request_status(
     status: str,
     current_user: Any = Depends(active_editor)
 ) -> Any:
+    if status not in QUOTE_STATUSES:
+        raise HTTPException(status_code=400, detail="Statut de devis invalide.")
     quote = db.query(QuoteRequest).filter(QuoteRequest.id == quote_id).first()
     if not quote:
         raise HTTPException(status_code=404, detail="Quote request not found")
@@ -189,9 +205,9 @@ def patch_quote_request_status(
     if status in ["traité", "completed"]:
         prod_title = quote.product.name if quote.product else (quote.service.name if quote.service else "votre demande")
         html_msg = f"""
-        <h2>Bonjour {quote.full_name},</h2>
-        <p>Votre demande de devis concernant <strong>"{prod_title}"</strong> a été traitée par notre équipe AOD Mobile Connect & Tech.</p>
-        <p>Notre équipe vous a adressé notre meilleure offre. Vous pouvez consulter vos messages sur votre <a href="http://localhost:3000/compte?tab=requests">Espace Client AOD MCT</a> ou répondre directement via WhatsApp au +224 629 19 52 03.</p>
+        <h2>Bonjour {esc(quote.full_name)},</h2>
+        <p>Votre demande de devis concernant <strong>"{esc(prod_title)}"</strong> a été traitée par notre équipe AOD Mobile Connect & Tech.</p>
+        <p>Notre équipe vous a adressé notre meilleure offre. Vous pouvez consulter vos messages sur votre <a href="{settings.FRONTEND_URL}/compte?tab=requests">Espace Client AOD MCT</a> ou répondre directement via WhatsApp au +224 629 19 52 03.</p>
         <br/>
         <p>Cordialement,<br/><strong>L'équipe AOD Mobile Connect & Tech</strong></p>
         """
@@ -203,7 +219,8 @@ def patch_quote_request_status(
 
 # --- CONTACT MESSAGES ---
 
-@router.post("/contact", response_model=ContactMessageSchema, status_code=status.HTTP_201_CREATED)
+@router.post("/contact", response_model=ContactMessageSchema, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(public_form_limit)])
 def create_contact_message(
     *,
     db: Session = Depends(get_db),
@@ -228,15 +245,15 @@ def create_contact_message(
     admin_html = f"""
     <h2>Nouveau message de contact reçu !</h2>
     <ul>
-        <li>Nom : {message.full_name}</li>
-        <li>Email : {message.email}</li>
-        <li>Téléphone : {message.phone or 'Non spécifié'}</li>
-        <li>Sujet : {message.subject}</li>
+        <li>Nom : {esc(message.full_name)}</li>
+        <li>Email : {esc(message.email)}</li>
+        <li>Téléphone : {esc(message.phone) or 'Non spécifié'}</li>
+        <li>Sujet : {esc(message.subject)}</li>
     </ul>
     <p><strong>Message :</strong></p>
-    <p>{message.message}</p>
+    <p style="white-space:pre-wrap">{esc(message.message)}</p>
     """
-    send_email(settings.DEFAULT_EMAIL, f"Contact: {message.subject}", admin_html)
+    send_email(settings.DEFAULT_EMAIL, f"Contact: {esc(message.subject)}", admin_html)
 
 
     return message
@@ -287,13 +304,13 @@ def patch_contact_message_status(
 
     if is_read:
         html_msg = f"""
-        <h2>Bonjour {message.full_name},</h2>
-        <p>Notre équipe AOD Mobile Connect & Tech a traité votre message concernant : <strong>"{message.subject}"</strong>.</p>
-        <p>Vous pouvez consulter le suivi de vos messages dans votre <a href="http://localhost:3000/compte?tab=requests">Espace Client AOD MCT</a>.</p>
+        <h2>Bonjour {esc(message.full_name)},</h2>
+        <p>Notre équipe AOD Mobile Connect & Tech a traité votre message concernant : <strong>"{esc(message.subject)}"</strong>.</p>
+        <p>Vous pouvez consulter le suivi de vos messages dans votre <a href="{settings.FRONTEND_URL}/compte?tab=requests">Espace Client AOD MCT</a>.</p>
         <br/>
         <p>Cordialement,<br/><strong>L'équipe AOD Mobile Connect & Tech</strong></p>
         """
-        send_email(message.email, f"Message Traité - {message.subject}", html_msg)
+        send_email(message.email, f"Message Traité - {esc(message.subject)}", html_msg)
 
     return message
 
@@ -301,7 +318,8 @@ def patch_contact_message_status(
 
 # --- NEWSLETTER ---
 
-@router.post("/newsletter", response_model=NewsletterSubscriberSchema, status_code=status.HTTP_201_CREATED)
+@router.post("/newsletter", response_model=NewsletterSubscriberSchema, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(public_form_limit)])
 def subscribe_newsletter(
     *,
     db: Session = Depends(get_db),
@@ -310,7 +328,8 @@ def subscribe_newsletter(
     """
     Subscribe to newsletter (public).
     """
-    existing = db.query(NewsletterSubscriber).filter(NewsletterSubscriber.email == subscriber_in.email).first()
+    email = subscriber_in.email.lower()
+    existing = db.query(NewsletterSubscriber).filter(NewsletterSubscriber.email == email).first()
     if existing:
         if not existing.is_active:
             existing.is_active = True
@@ -318,7 +337,7 @@ def subscribe_newsletter(
             db.refresh(existing)
         return existing
         
-    subscriber = NewsletterSubscriber(email=subscriber_in.email)
+    subscriber = NewsletterSubscriber(email=email)
     db.add(subscriber)
     db.commit()
     db.refresh(subscriber)

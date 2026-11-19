@@ -1,18 +1,18 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 from datetime import datetime
 
 # Quote Request
 class QuoteRequestBase(BaseModel):
-    full_name: str
-    phone: str
+    full_name: str = Field(min_length=2, max_length=120)
+    phone: str = Field(min_length=6, max_length=30)
     email: EmailStr
     product_id: Optional[int] = None
     service_id: Optional[int] = None
-    message: Optional[str] = None
+    message: Optional[str] = Field(default=None, max_length=5000)
 
 class QuoteRequestCreate(QuoteRequestBase):
-    recaptcha_token: Optional[str] = None  # Anti-spam token
+    recaptcha_token: Optional[str] = Field(default=None, max_length=4000)  # Anti-spam token
 
 class QuoteRequestUpdate(BaseModel):
     status: str  # e.g., "nouveau", "en_cours", "traité", "annulé"
@@ -47,14 +47,14 @@ class QuoteRequest(QuoteRequestInDBBase):
 
 # Contact Message
 class ContactMessageBase(BaseModel):
-    full_name: str
+    full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
-    phone: Optional[str] = None
-    subject: str
-    message: str
+    phone: Optional[str] = Field(default=None, max_length=30)
+    subject: str = Field(min_length=2, max_length=200)
+    message: str = Field(min_length=2, max_length=5000)
 
 class ContactMessageCreate(ContactMessageBase):
-    recaptcha_token: Optional[str] = None
+    recaptcha_token: Optional[str] = Field(default=None, max_length=4000)
 
 class ContactMessageUpdate(BaseModel):
     is_read: bool

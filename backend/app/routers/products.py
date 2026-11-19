@@ -6,29 +6,18 @@ from sqlalchemy import or_
 from app.db.session import get_db
 from app.models.product import Product, ProductImage, ProductVariant
 from app.models.category import Category
-from app.schemas.product import Product as ProductSchema, ProductCreate, ProductUpdate
+from app.schemas.product import Product as ProductSchema, ProductPublic, ProductCreate, ProductUpdate
 from app.routers.deps import active_editor
 
 router = APIRouter(prefix="/products", tags=["products"])
 
-@router.get("/", response_model=List[ProductSchema])
-def read_products(
-    db: Session = Depends(get_db),
-    skip: int = 0,
-    limit: int = 100,
-    search: Optional[str] = None,
-    category_slug: Optional[str] = None,
-    featured: Optional[bool] = None,
-    active_only: bool = True
-) -> Any:
-    """
-    Retrieve all products with optional filters (public).
-    """
+def _filtered_products(db: Session, search: Optional[str], category_slug: Optional[str],
+                       featured: Optional[bool], active_only: bool):
     query = db.query(Product)
-    
+
     if active_only:
         query = query.filter(Product.is_active == True)
-        
+
     if featured is not None:
         query = query.filter(Product.is_featured == featured)
         
@@ -48,12 +37,36 @@ def read_products(
                 Product.brand.ilike(search_filter)
             )
         )
-        
-    products = query.offset(skip).limit(limit).all()
-    return products
+    return query
 
-@router.get("/featured", response_model=List[ProductSchema])
-def read_featured_products(db: Session = Depends(get_db), limit: int = 8) -> Any:
+
+@router.get("/", response_model=List[ProductPublic])
+def read_products(
+    db: Session = Depends(get_db),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=200),
+    search: Optional[str] = Query(None, max_length=100),
+    category_slug: Optional[str] = None,
+    featured: Optional[bool] = None,
+) -> Any:
+    """Retrieve active products with optional filters (public)."""
+    return _filtered_products(db, search, category_slug, featured, True).offset(skip).limit(limit).all()
+
+
+@router.get("/admin/all", response_model=List[ProductSchema])
+def read_products_admin(
+    db: Session = Depends(get_db),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(500, ge=1, le=1000),
+    search: Optional[str] = Query(None, max_length=100),
+    category_slug: Optional[str] = None,
+    current_user: Any = Depends(active_editor),
+) -> Any:
+    """All products including inactive ones and purchase prices (back-office)."""
+    return _filtered_products(db, search, category_slug, None, False).offset(skip).limit(limit).all()
+
+@router.get("/featured", response_model=List[ProductPublic])
+def read_featured_products(db: Session = Depends(get_db), limit: int = Query(8, ge=1, le=50)) -> Any:
     """
     Retrieve featured products (public).
     """
@@ -61,7 +74,7 @@ def read_featured_products(db: Session = Depends(get_db), limit: int = 8) -> Any
 
 @router.get("/search-instant")
 def instant_search(
-    q: str = Query("", min_length=1),
+    q: str = Query("", min_length=1, max_length=100),
     db: Session = Depends(get_db)
 ):
     """
@@ -74,15 +87,15 @@ def instant_search(
     ).limit(5).all()
     return [{"id": p.id, "name": p.name, "slug": p.slug, "price": p.price, "currency": p.currency, "type": "product"} for p in products]
 
-@router.get("/{slug}", response_model=ProductSchema)
+@router.get("/{slug}", response_model=ProductPublic)
 def read_product_by_slug(
     slug: str,
     db: Session = Depends(get_db)
 ) -> Any:
     """
-    Get detailed product by slug (public).
+    Get detailed active product by slug (public).
     """
-    product = db.query(Product).filter(Product.slug == slug).first()
+    product = db.query(Product).filter(Product.slug == slug, Product.is_active == True).first()
     if not product:
         raise HTTPException(
             status_code=404,
@@ -153,6 +166,10 @@ def update_product(
         )
     update_data = product_in.model_dump(exclude_unset=True)
     images_data = update_data.pop("images", None)
+
+    new_slug = update_data.get("slug")
+    if new_slug and db.query(Product).filter(Product.slug == new_slug, Product.id != product_id).first():
+        raise HTTPException(status_code=400, detail="A product with this slug already exists.")
 
     for field, value in update_data.items():
         if field != "variants":

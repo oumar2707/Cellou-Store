@@ -23,6 +23,14 @@ from app.core import security
 
 router = APIRouter(prefix="/account", tags=["account"])
 
+
+def _first_image_url(prod: Product):
+    return prod.images[0].url if prod.images else None
+
+
+def _variant_label(variant: ProductVariant) -> str:
+    return f"{variant.attribute_name} : {variant.value}"
+
 # --------------------------------------------------------------------------
 # PROFIL CLIENT
 # --------------------------------------------------------------------------
@@ -47,6 +55,7 @@ def get_my_account(
         "city": customer.city,
         "avatar_url": customer.avatar_url,
         "role": current_user.role,
+        "email_verified": current_user.email_verified,
         "created_at": customer.created_at
     }
 
@@ -57,6 +66,7 @@ def update_my_account(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ) -> Any:
+    email_changed = False
     # Handle password change if requested
     if data.new_password:
         if not data.current_password or not security.verify_password(data.current_password, current_user.hashed_password):
@@ -67,15 +77,30 @@ def update_my_account(
         current_user.hashed_password = security.get_password_hash(data.new_password)
 
     # Handle email change
-    if data.email and data.email != current_user.email:
-        existing = db.query(User).filter(User.email == data.email).first()
+    if data.email and data.email.lower() != current_user.email.lower():
+        existing = db.query(User).filter(User.email == data.email.lower()).first()
         if existing and existing.id != current_user.id:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Un compte avec cet email existe déjà."
             )
-        current_user.email = data.email
-        customer.email = data.email
+        new_email = data.email.lower()
+        other_customer = db.query(Customer).filter(Customer.email == new_email, Customer.id != customer.id).first()
+        if other_customer:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Un compte avec cet email existe déjà."
+            )
+        # Changer d'e-mail exige le mot de passe et une nouvelle confirmation
+        if not data.current_password or not security.verify_password(data.current_password, current_user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Le mot de passe actuel est requis pour changer d'adresse e-mail."
+            )
+        current_user.email = new_email
+        current_user.email_verified = False
+        customer.email = new_email
+        email_changed = True
 
     if data.full_name:
         current_user.full_name = data.full_name
@@ -91,6 +116,10 @@ def update_my_account(
 
     db.commit()
     db.refresh(customer)
+
+    if email_changed:
+        from app.routers.auth import send_verification_email
+        send_verification_email(current_user)
 
     return get_my_account(customer=customer, current_user=current_user)
 
@@ -147,7 +176,7 @@ def update_address(
     if address_in.is_default:
         db.query(CustomerAddress).filter(CustomerAddress.customer_id == customer.id).update({"is_default": False})
 
-    for field, val in address_in.dict(exclude_unset=True).items():
+    for field, val in address_in.model_dump(exclude_unset=True).items():
         setattr(addr, field, val)
 
     db.commit()
@@ -198,8 +227,7 @@ def list_wishlist(
     for item in items:
         prod = db.query(Product).filter(Product.id == item.product_id).first()
         if prod:
-            images = prod.images if hasattr(prod, 'images') else []
-            img_url = images[0].image_url if images else None
+            img_url = _first_image_url(prod)
             result.append({
                 "id": item.id,
                 "product_id": prod.id,
@@ -211,7 +239,8 @@ def list_wishlist(
                     "price": prod.price,
                     "currency": prod.currency,
                     "brand": prod.brand,
-                    "stock": prod.stock,
+                    "stock": prod.stock_quantity,
+                    "stock_quantity": prod.stock_quantity,
                     "image_url": img_url
                 }
             })
@@ -270,9 +299,8 @@ def get_cart(
         prod = db.query(Product).filter(Product.id == item.product_id).first()
         variant = db.query(ProductVariant).filter(ProductVariant.id == item.variant_id).first() if item.variant_id else None
         if prod:
-            images = prod.images if hasattr(prod, 'images') else []
-            img_url = images[0].image_url if images else None
-            price = prod.price + (variant.price_modifier if variant else 0)
+            img_url = _first_image_url(prod)
+            price = prod.price + ((variant.price_modifier or 0) if variant else 0)
             result.append({
                 "id": item.id,
                 "product_id": prod.id,
@@ -290,8 +318,9 @@ def get_cart(
                 },
                 "variant": {
                     "id": variant.id,
-                    "name": variant.name,
-                    "sku": variant.sku
+                    "name": _variant_label(variant),
+                    "attribute_name": variant.attribute_name,
+                    "value": variant.value,
                 } if variant else None
             })
     return result
@@ -302,14 +331,24 @@ def add_to_cart(
     customer: Customer = Depends(get_current_customer),
     db: Session = Depends(get_db)
 ) -> Any:
+    prod = db.query(Product).filter(Product.id == item_in.product_id, Product.is_active == True).first()
+    if not prod:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Produit non trouvé.")
+    if item_in.variant_id is not None and not db.query(ProductVariant).filter(
+        ProductVariant.id == item_in.variant_id, ProductVariant.product_id == prod.id
+    ).first():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Variante invalide.")
+
+    variant_filter = (CartItem.variant_id.is_(None) if item_in.variant_id is None
+                      else CartItem.variant_id == item_in.variant_id)
     existing = db.query(CartItem).filter(
         CartItem.customer_id == customer.id,
         CartItem.product_id == item_in.product_id,
-        CartItem.variant_id == item_in.variant_id
+        variant_filter
     ).first()
 
     if existing:
-        existing.quantity += item_in.quantity
+        existing.quantity = min(existing.quantity + item_in.quantity, 100)
         db.commit()
         db.refresh(existing)
         return {"message": "Quantité mise à jour dans le panier.", "id": existing.id}

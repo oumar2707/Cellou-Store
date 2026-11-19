@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -9,13 +9,38 @@ from app.routers.deps import active_admin
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
-@router.get("/", response_model=Dict[str, str])
+@router.get("/", response_model=Dict[str, Optional[str]])
 def read_all_settings(db: Session = Depends(get_db)) -> Any:
     """
     Get all site settings as a key-value dictionary (public).
     """
     settings = db.query(SiteSetting).all()
     return {s.key: s.value for s in settings}
+
+@router.put("/", response_model=Dict[str, Optional[str]])
+def upsert_settings(
+    *,
+    db: Session = Depends(get_db),
+    values: Dict[str, Optional[str]],
+    current_user: Any = Depends(active_admin)
+) -> Any:
+    """
+    Crée ou met à jour plusieurs paramètres d'un coup (formulaire admin).
+    """
+    if len(values) > 50:
+        raise HTTPException(status_code=400, detail="Trop de paramètres envoyés.")
+    for key, value in values.items():
+        if not key or len(key) > 100 or not key.replace("_", "").isalnum():
+            raise HTTPException(status_code=400, detail=f"Clé de paramètre invalide : {key!r}")
+        if value is not None and len(value) > 2000:
+            raise HTTPException(status_code=400, detail=f"Valeur trop longue pour {key}.")
+        setting = db.query(SiteSetting).filter(SiteSetting.key == key).first()
+        if setting:
+            setting.value = value
+        else:
+            db.add(SiteSetting(key=key, value=value))
+    db.commit()
+    return {s.key: s.value for s in db.query(SiteSetting).all()}
 
 @router.post("/", response_model=SiteSettingSchema, status_code=status.HTTP_201_CREATED)
 def create_setting(

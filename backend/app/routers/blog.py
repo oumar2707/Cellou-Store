@@ -10,7 +10,7 @@ from app.schemas.blog import (
     BlogCategory as BlogCategorySchema, BlogCategoryCreate, BlogCategoryUpdate,
     BlogPost as BlogPostSchema, BlogPostCreate, BlogPostUpdate
 )
-from app.routers.deps import active_editor, get_current_user
+from app.routers.deps import active_editor
 
 router = APIRouter(prefix="/blog", tags=["blog"])
 
@@ -80,7 +80,7 @@ def read_blog_post_by_slug(slug: str, db: Session = Depends(get_db)) -> Any:
     """
     Get published blog post details by slug (public).
     """
-    post = db.query(BlogPost).filter(BlogPost.slug == slug).first()
+    post = db.query(BlogPost).filter(BlogPost.slug == slug, BlogPost.is_published == True).first()
     if not post:
         raise HTTPException(status_code=404, detail="Blog post not found")
     return post
@@ -90,7 +90,7 @@ def create_blog_post(
     *,
     db: Session = Depends(get_db),
     post_in: BlogPostCreate,
-    current_user: User = Depends(get_current_user) # Needs specific user ID for author field
+    current_user: User = Depends(active_editor)
 ) -> Any:
     """
     Create a new blog post (admin/editor).
@@ -129,6 +129,11 @@ def update_blog_post(
         raise HTTPException(status_code=404, detail="Blog post not found")
         
     update_data = post_in.model_dump(exclude_unset=True)
+
+    if update_data.get("slug") and db.query(BlogPost).filter(
+        BlogPost.slug == update_data["slug"], BlogPost.id != post_id
+    ).first():
+        raise HTTPException(status_code=400, detail="A blog post with this slug already exists.")
     
     # If publishing status changed, record timestamp
     if "is_published" in update_data:
