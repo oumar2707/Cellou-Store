@@ -184,7 +184,10 @@ cd AOD-MCT
    Créer un fichier `.env` dans le dossier `backend` :
    ```env
    PROJECT_NAME="AOD Mobile Connect & Tech"
+   ENVIRONMENT=development
    SECRET_KEY="votre_cle_secrete_ultra_securisee"
+   FRONTEND_URL=http://localhost:3000
+   BACKEND_PUBLIC_URL=http://localhost:8000
    POSTGRES_SERVER=localhost
    POSTGRES_USER=postgres
    POSTGRES_PASSWORD=votre_mot_de_passe
@@ -207,10 +210,18 @@ cd AOD-MCT
 
 6. **(Optionnel) Alimenter la base de données avec des données initiales** :
    ```bash
-   python seed.py
+   # Le compte super admin est créé à partir de variables d'environnement (jamais dans le code)
+   SEED_ADMIN_EMAIL="vous@exemple.com" SEED_ADMIN_PASSWORD="un-mot-de-passe-long" python seed.py
+   ```
+   Le catalogue de démonstration n'est injecté que si la table des produits est vide.
+
+7. **Lancer les tests automatisés** :
+   ```bash
+   pip install -r requirements-dev.txt
+   python -m pytest
    ```
 
-7. **Lancer le serveur de développement FastAPI** :
+8. **Lancer le serveur de développement FastAPI** :
    ```bash
    python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
    ```
@@ -261,6 +272,9 @@ La documentation interactive de l'API REST est générée automatiquement par Fa
 
 ## 🐳 Déploiement Docker (Production)
 
+> 📋 Suivez d'abord la checklist complète : [`infra/DEPLOIEMENT.md`](infra/DEPLOIEMENT.md)
+> (secrets, e-mails, HTTPS, sauvegardes).
+
 L'infrastructure du projet supporte un déploiement entièrement conteneurisé avec **Docker Compose** et **Nginx** :
 
 1. **Se positionner dans le dossier d'infrastructure** :
@@ -268,14 +282,18 @@ L'infrastructure du projet supporte un déploiement entièrement conteneurisé a
    cd infra
    ```
 
-2. **Lancer tous les services (PostgreSQL, Backend, Frontend, Nginx)** :
+2. **Créer le fichier de configuration puis lancer les services** :
    ```bash
-   docker-compose up -d --build
+   cp .env.example .env      # puis remplissez toutes les valeurs
+   docker compose up -d --build
+   docker compose exec backend python seed.py
    ```
+   Pour le développement avec rechargement automatique :
+   `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build`
 
 3. **Vérifier l'état des conteneurs** :
    ```bash
-   docker-compose ps
+   docker compose ps
    ```
 
 ---

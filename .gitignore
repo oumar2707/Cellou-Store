@@ -18,6 +18,10 @@ __pycache__/
 .Python
 backend/__pycache__/
 backend/app/__pycache__/
+.pytest_cache/
+
+# Fichiers téléversés (données, pas du code)
+backend/uploads/
 
 # Environment variables
 .env
@@ -25,6 +29,8 @@ backend/app/__pycache__/
 .env.*.local
 backend/.env
 frontend/.env
+!.env.example
+!**/.env.example
 
 # IDE / OS
 .vscode/

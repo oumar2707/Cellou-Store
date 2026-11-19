@@ -1,18 +1,27 @@
-version: '3.8'
+# Déploiement de PRODUCTION
+#   cd infra && cp .env.example .env   (puis remplissez les valeurs)
+#   docker compose up -d --build
+#
+# Pour le développement local avec rechargement automatique :
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
 services:
   db:
     image: postgres:16-alpine
     container_name: aod_mct_db
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: aod_mct_db
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans infra/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-aod_mct_db}
+    # Aucun port publié : la base n'est accessible que depuis le réseau Docker interne
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-aod_mct_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - aod_net
 
@@ -21,17 +30,19 @@ services:
       context: ../backend
       dockerfile: Dockerfile
     container_name: aod_mct_backend
-    restart: always
+    restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      - POSTGRES_SERVER=db
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=aod_mct_db
-      - SECRET_KEY=change_this_in_production_secret
+      ENVIRONMENT: production
+      POSTGRES_SERVER: db
+      POSTGRES_PORT: "5432"
+      SECRET_KEY: ${SECRET_KEY:?Définissez SECRET_KEY dans infra/.env}
+    volumes:
+      - uploads:/app/uploads
     depends_on:
-      - db
-    ports:
-      - "8000:8000"
+      db:
+        condition: service_healthy
     networks:
       - aod_net
 
@@ -39,23 +50,29 @@ services:
     build:
       context: ../frontend
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: /api/v1
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost}
+        NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
     container_name: aod_mct_frontend
-    restart: always
-    ports:
-      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      INTERNAL_API_URL: http://backend:8000/api/v1
     depends_on:
       - backend
     networks:
       - aod_net
 
   nginx:
-    image: nginx:alpine
+    image: nginx:1.27-alpine
     container_name: aod_mct_nginx
-    restart: always
+    restart: unless-stopped
     ports:
       - "80:80"
+      # - "443:443"   # à activer avec HTTPS (voir infra/DEPLOIEMENT.md)
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      # - ./certs:/etc/nginx/certs:ro
     depends_on:
       - frontend
       - backend
@@ -64,6 +81,7 @@ services:
 
 volumes:
   pgdata:
+  uploads:
 
 networks:
   aod_net:
