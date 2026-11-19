@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Plus, Award, Edit, Trash2, CheckCircle2, XCircle } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -45,7 +46,7 @@ export default function AdminBrandsPage() {
   const fetchBrands = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/brands/");
+      const res = await fetch(`${API_BASE_URL}/brands/`);
       if (res.ok) {
         const data = await res.json();
         setBrands(data);
@@ -90,8 +91,8 @@ export default function AdminBrandsPage() {
     if (!token) return;
 
     const url = editingBrand
-      ? `http://localhost:8000/api/v1/brands/${editingBrand.id}`
-      : "http://localhost:8000/api/v1/brands/";
+      ? `${API_BASE_URL}/brands/${editingBrand.id}`
+      : `${API_BASE_URL}/brands/`;
     const method = editingBrand ? "PUT" : "POST";
 
     try {
@@ -126,7 +127,7 @@ export default function AdminBrandsPage() {
     if (!token || !confirm(`Supprimer définitivement la marque '${brand.name}' ?`)) return;
 
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/brands/${brand.id}`, {
+      const res = await fetch(`${API_BASE_URL}/brands/${brand.id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });

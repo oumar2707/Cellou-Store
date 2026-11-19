@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Settings, CheckCircle2, AlertCircle, Save } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -23,7 +24,7 @@ export default function AdminSettings() {
       if (!token) return;
       setLoading(true);
       try {
-        const res = await fetch("http://localhost:8000/api/v1/settings/");
+        const res = await fetch(`${API_BASE_URL}/settings/`);
         if (res.ok) {
           const data = await res.json();
           setForm({
@@ -49,7 +50,7 @@ export default function AdminSettings() {
     setSuccess("");
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/settings/", {
+      const res = await fetch(`${API_BASE_URL}/settings/`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

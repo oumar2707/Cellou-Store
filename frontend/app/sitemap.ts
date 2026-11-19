@@ -1,8 +1,9 @@
+import { SITE_URL } from "../utils/config";
 import { MetadataRoute } from "next";
 import { getProducts, getServices, getBlogPosts } from "../utils/api";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "http://localhost:3000";
+  const baseUrl = SITE_URL;
 
   // Static routes
   const staticRoutes = [

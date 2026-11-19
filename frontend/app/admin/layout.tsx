@@ -7,9 +7,10 @@ import {
   LayoutDashboard, ShoppingBag, Wrench, FileText, HelpCircle,
   Inbox, Settings, Users, Tag, LogOut, Menu, X,
   Smartphone, ChevronRight, Bell, ShoppingCart, Award, UserCheck,
-  PackageCheck, Ticket, Star, Image, FileSpreadsheet, ShieldAlert
+  PackageCheck, Ticket, Star, Image, FileSpreadsheet, ShieldAlert, Sun, Moon
 } from "lucide-react";
 import { AuthProvider, useAuth } from "../../components/AuthContext";
+import { ThemeProvider, useTheme } from "../../components/ThemeContext";
 
 const navItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -34,6 +35,7 @@ const navItems = [
 function AdminSidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const router = useRouter();
 
   const handleLogout = () => {
@@ -51,9 +53,9 @@ function AdminSidebar({ onClose }: { onClose?: () => void }) {
   );
 
   return (
-    <aside className="flex flex-col h-full bg-[#090d16] border-r border-white/5 w-64 shrink-0">
+    <aside className="flex flex-col h-full bg-card dark:bg-[#090d16] border-r border-border dark:border-white/5 w-64 shrink-0">
       {/* Logo */}
-      <div className="p-5 border-b border-white/5 flex items-center justify-between">
+      <div className="p-5 border-b border-border dark:border-white/5 flex items-center justify-between">
         <Link href="/admin" className="flex items-center space-x-2.5">
           <div className="w-8 h-8 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
             <Smartphone className="w-4 h-4 text-primary" />
@@ -65,7 +67,7 @@ function AdminSidebar({ onClose }: { onClose?: () => void }) {
           </div>
         </Link>
         {onClose && (
-          <button onClick={onClose} className="text-slate-400 hover:text-white lg:hidden">
+          <button onClick={onClose} className="text-muted dark:text-slate-400 hover:text-foreground dark:hover:text-white lg:hidden">
             <X className="w-5 h-5" />
           </button>
         )}
@@ -84,7 +86,7 @@ function AdminSidebar({ onClose }: { onClose?: () => void }) {
               className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all group ${
                 active
                   ? "bg-primary text-white shadow-md shadow-primary/20"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  : "text-muted dark:text-slate-400 hover:text-primary dark:hover:text-white hover:bg-primary/5 dark:hover:bg-white/5"
               }`}
             >
               <span className="flex items-center space-x-3">
@@ -98,19 +100,19 @@ function AdminSidebar({ onClose }: { onClose?: () => void }) {
       </nav>
 
       {/* User info + Logout */}
-      <div className="p-4 border-t border-white/5">
+      <div className="p-4 border-t border-border dark:border-white/5">
         <div className="flex items-center space-x-3 mb-3">
           <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary font-bold text-xs">
             {user?.full_name?.charAt(0) || "A"}
           </div>
           <div className="overflow-hidden">
-            <p className="text-xs font-bold text-white truncate">{user?.full_name || "Admin"}</p>
-            <p className="text-xs text-slate-500 truncate">{user?.role}</p>
+            <p className="text-xs font-bold text-foreground dark:text-white truncate">{user?.full_name || "Admin"}</p>
+            <p className="text-xs text-muted dark:text-slate-500 truncate">{user?.role}</p>
           </div>
         </div>
         <button
           onClick={handleLogout}
-          className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
+          className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-semibold text-muted dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10 transition-all"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Se déconnecter</span>
@@ -122,6 +124,7 @@ function AdminSidebar({ onClose }: { onClose?: () => void }) {
 
 function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -146,19 +149,20 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#090d16] flex items-center justify-center">
+      <div className="min-h-screen bg-background dark:bg-[#090d16] flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-slate-400 text-sm">Vérification de la session...</p>
+          <p className="text-muted dark:text-slate-400 text-sm">Vérification de la session...</p>
         </div>
       </div>
     );
   }
 
-  if (!user) return null;
+  // Un client connecté ne doit jamais voir le back-office (même brièvement)
+  if (!user || user.role === "customer") return null;
 
   return (
-    <div className="min-h-screen bg-[#0c1120] flex">
+    <div className="min-h-screen bg-background dark:bg-[#0c1120] flex">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex">
         <AdminSidebar />
@@ -177,19 +181,30 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
       {/* Main content */}
       <div className="flex-grow flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="bg-[#090d16] border-b border-white/5 px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
+        <header className="bg-card dark:bg-[#090d16] border-b border-border dark:border-white/5 px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="lg:hidden text-slate-400 hover:text-white p-1"
+            className="lg:hidden text-muted dark:text-slate-400 hover:text-foreground dark:hover:text-white p-1"
           >
             <Menu className="w-5 h-5" />
           </button>
-          <div className="flex-grow" />
           <div className="flex items-center space-x-3">
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg bg-foreground/5 dark:bg-white/5 text-foreground dark:text-slate-400 hover:bg-foreground/10 dark:hover:bg-white/10 transition-colors"
+              aria-label="Toggle theme"
+            >
+              {theme === "light" ? (
+                <Moon className="w-4 h-4" />
+              ) : (
+                <Sun className="w-4 h-4 text-yellow-400" />
+              )}
+            </button>
             <Link
               href="/"
               target="_blank"
-              className="text-xs text-slate-500 hover:text-slate-300 transition-colors border border-white/10 px-3 py-1.5 rounded-lg"
+              className="text-xs text-muted dark:text-slate-500 hover:text-foreground dark:hover:text-slate-300 transition-colors border border-border dark:border-white/10 px-3 py-1.5 rounded-lg"
             >
               Voir le site →
             </Link>
@@ -210,9 +225,11 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AuthProvider>
-      <AdminLayoutInner>{children}</AdminLayoutInner>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AdminLayoutInner>{children}</AdminLayoutInner>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

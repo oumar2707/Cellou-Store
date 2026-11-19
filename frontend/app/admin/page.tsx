@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../utils/config";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { 
@@ -21,7 +22,7 @@ export default function AdminDashboard() {
       setLoading(true);
       setError("");
       try {
-        const res = await fetch("http://localhost:8000/api/v1/stats/", {
+        const res = await fetch(`${API_BASE_URL}/stats/`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.ok) {

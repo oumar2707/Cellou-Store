@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, Wrench, X } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -31,7 +32,7 @@ export default function AdminServices() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/services/");
+      const res = await fetch(`${API_BASE_URL}/services/`);
       if (res.ok) setServices(await res.json());
     } catch (err) {
       console.error(err);
@@ -98,8 +99,8 @@ export default function AdminServices() {
 
     try {
       const url = editingService
-        ? `http://localhost:8000/api/v1/services/${editingService.id}`
-        : "http://localhost:8000/api/v1/services/";
+        ? `${API_BASE_URL}/services/${editingService.id}`
+        : `${API_BASE_URL}/services/`;
       const method = editingService ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -129,7 +130,7 @@ export default function AdminServices() {
     setError("");
     setSuccess("");
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/services/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/services/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

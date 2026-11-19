@@ -33,8 +33,8 @@ function ReinitialiserMotDePasseContent() {
       setError("Les mots de passe ne correspondent pas.");
       return;
     }
-    if (newPassword.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères.");
+    if (newPassword.length < 8) {
+      setError("Le mot de passe doit contenir au moins 8 caractères.");
       return;
     }
 
@@ -53,7 +53,7 @@ function ReinitialiserMotDePasseContent() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.detail || "Le jeton est invalide ou expiré.");
+        throw new Error(typeof data.detail === "string" ? data.detail : "Le jeton est invalide ou expiré.");
       }
 
       setSuccess(true);

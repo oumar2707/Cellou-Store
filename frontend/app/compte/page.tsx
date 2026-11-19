@@ -160,6 +160,28 @@ function CompteContent() {
   }, [activeTab, user, token, fetchOrders, fetchAddresses, fetchMyRequests]);
 
 
+  // E-mail verification
+  const [verifySending, setVerifySending] = useState(false);
+  const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
+
+  const handleResendVerification = async () => {
+    if (!token) return;
+    setVerifySending(true);
+    setVerifyMsg(null);
+    try {
+      const res = await fetch(`${API_BASE}/auth/resend-verification`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json().catch(() => ({}));
+      setVerifyMsg(typeof data.detail === "string" ? data.detail : data.message || "E-mail envoyé.");
+    } catch {
+      setVerifyMsg("Impossible d'envoyer l'e-mail pour le moment.");
+    } finally {
+      setVerifySending(false);
+    }
+  };
+
   // Handlers
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,8 +225,8 @@ function CompteContent() {
       setPwdMsg({ type: "error", text: "Les nouveaux mots de passe ne correspondent pas." });
       return;
     }
-    if (pwdData.new_password.length < 6) {
-      setPwdMsg({ type: "error", text: "Le nouveau mot de passe doit faire au moins 6 caractères." });
+    if (pwdData.new_password.length < 8) {
+      setPwdMsg({ type: "error", text: "Le nouveau mot de passe doit faire au moins 8 caractères." });
       return;
     }
 
@@ -383,6 +405,27 @@ function CompteContent() {
               </Link>
             </div>
           </div>
+
+          {/* Bandeau : adresse e-mail non confirmée */}
+          {user.email_verified === false && (
+            <div className="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-semibold flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-center space-x-3">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>
+                  Confirmez votre adresse e-mail via le lien reçu pour accéder à l&apos;historique de vos commandes et demandes.
+                  {verifyMsg && <span className="block mt-1 text-foreground">{verifyMsg}</span>}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleResendVerification}
+                disabled={verifySending}
+                className="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 text-white font-bold disabled:opacity-60"
+              >
+                {verifySending ? "Envoi..." : "Renvoyer l'e-mail"}
+              </button>
+            </div>
+          )}
 
           {/* Main Layout: Left Sidebar + Right Content */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

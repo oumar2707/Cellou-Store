@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Star, CheckCircle, EyeOff, Trash2, MessageSquare } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -36,7 +37,7 @@ export default function AdminReviewsPage() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/reviews/", {
+      const res = await fetch(`${API_BASE_URL}/reviews/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -59,7 +60,7 @@ export default function AdminReviewsPage() {
     const newStatus = !review.is_approved;
 
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/reviews/${review.id}/status`, {
+      const res = await fetch(`${API_BASE_URL}/reviews/${review.id}/status`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -88,7 +89,7 @@ export default function AdminReviewsPage() {
     if (!token || !confirm(`Supprimer définitivement l'avis de '${review.client_name}' ?`)) return;
 
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/reviews/${review.id}`, {
+      const res = await fetch(`${API_BASE_URL}/reviews/${review.id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

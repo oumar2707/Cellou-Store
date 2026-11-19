@@ -13,7 +13,6 @@ export default function MotDePasseOubliePage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [resetToken, setResetToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,15 +28,17 @@ export default function MotDePasseOubliePage() {
         body: JSON.stringify({ email })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.detail || "Erreur lors de la demande de réinitialisation.");
+        throw new Error(
+          typeof data.detail === "string" ? data.detail : "Erreur lors de la demande de réinitialisation."
+        );
       }
 
-      setSuccessMsg(data.message || "Un lien de réinitialisation vous a été envoyé.");
-      if (data.reset_token) {
-        setResetToken(data.reset_token);
-      }
+      setSuccessMsg(
+        data.message ||
+          "Si un compte existe avec cette adresse, un e-mail contenant un lien de réinitialisation vient d'être envoyé."
+      );
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -77,17 +78,9 @@ export default function MotDePasseOubliePage() {
                 </div>
                 <p className="text-sm font-semibold text-foreground">{successMsg}</p>
                 
-                {resetToken && (
-                  <div className="p-4 bg-background border border-border rounded-xl text-left space-y-2 mt-4">
-                    <p className="text-xs text-muted font-bold">Lien de réinitialisation rapide :</p>
-                    <Link
-                      href={`/compte/reinitialiser-mot-de-passe?token=${resetToken}`}
-                      className="text-xs text-primary font-bold hover:underline block break-all"
-                    >
-                      Cliquer ici pour réinitialiser votre mot de passe →
-                    </Link>
-                  </div>
-                )}
+                <p className="text-xs text-muted">
+                  Pensez à vérifier vos courriers indésirables. Le lien est valable 2 heures.
+                </p>
 
                 <Link
                   href="/compte/connexion"

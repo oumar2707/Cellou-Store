@@ -30,6 +30,7 @@ export type CouponType = {
   code: string;
   discount_type: "fixed" | "percent";
   discount_value: number;
+  min_order_amount?: number;
 };
 
 export type ToastNotification = {
@@ -170,7 +171,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             brand: product.brand,
             image_url: imageUrl
           },
-          variant: variant ? { id: variantId!, name: variant.name, sku: variant.sku } : null
+          variant: variant
+            ? {
+                id: variantId!,
+                name: variant.name || [variant.attribute_name, variant.value].filter(Boolean).join(" : "),
+                sku: variant.sku
+              }
+            : null
         });
       }
       try {
@@ -281,30 +288,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const applyCoupon = async (code: string) => {
     const formattedCode = code.trim().toUpperCase();
+    if (!formattedCode) return { success: false, message: "Veuillez saisir un code." };
     try {
-      const res = await fetch(`${API_BASE}/coupons/validate?code=${formattedCode}`);
+      const params = new URLSearchParams({ code: formattedCode, amount: String(totalAmount) });
+      const res = await fetch(`${API_BASE}/coupons/validate?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         setCoupon({
           code: data.code,
           discount_type: data.discount_type || "percent",
-          discount_value: data.discount_value
+          discount_value: data.discount_value,
+          min_order_amount: data.min_order_amount || 0
         });
         return { success: true, message: `Coupon ${data.code} appliqué avec succès !` };
       } else {
-        const err = await res.json();
-        return { success: false, message: err.detail || "Code coupon invalide ou expiré." };
+        const err = await res.json().catch(() => ({}));
+        return {
+          success: false,
+          message: typeof err.detail === "string" ? err.detail : "Code coupon invalide ou expiré."
+        };
       }
     } catch {
-      if (formattedCode === "AOD10") {
-        setCoupon({ code: "AOD10", discount_type: "percent", discount_value: 10 });
-        return { success: true, message: "Coupon AOD10 (-10%) appliqué !" };
-      }
-      if (formattedCode === "WELCOME50") {
-        setCoupon({ code: "WELCOME50", discount_type: "fixed", discount_value: 50000 });
-        return { success: true, message: "Coupon WELCOME50 (-50 000 GNF) appliqué !" };
-      }
-      return { success: false, message: "Code coupon non reconnu." };
+      // Le coupon est toujours vérifié par le serveur : pas de code de secours hors ligne
+      return { success: false, message: "Impossible de vérifier le code pour le moment. Réessayez." };
     }
   };
 
@@ -315,12 +321,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const totalAmount = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
 
+  // Estimation affichée au client ; le montant définitif est recalculé par le serveur
   let discountAmount = 0;
-  if (coupon) {
+  if (coupon && totalAmount >= (coupon.min_order_amount || 0)) {
     if (coupon.discount_type === "percent") {
-      discountAmount = Math.round((totalAmount * coupon.discount_value) / 100);
+      discountAmount = Math.round((totalAmount * Math.min(coupon.discount_value, 100)) / 100);
     } else {
-      discountAmount = coupon.discount_value;
+      discountAmount = Math.min(coupon.discount_value, totalAmount);
     }
   }
 

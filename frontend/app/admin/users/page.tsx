@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Plus, Users, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -21,7 +22,7 @@ export default function AdminUsers() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/users/", {
+      const res = await fetch(`${API_BASE_URL}/users/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) setUsers(await res.json());
@@ -41,7 +42,7 @@ export default function AdminUsers() {
     setError("");
     setSuccess("");
     try {
-      const res = await fetch("http://localhost:8000/api/v1/users/", {
+      const res = await fetch(`${API_BASE_URL}/users/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -77,7 +78,7 @@ export default function AdminUsers() {
     setError("");
     setSuccess("");
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/users/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/users/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

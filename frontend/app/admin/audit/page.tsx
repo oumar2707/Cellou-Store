@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { ShieldCheck, History, Filter, User, Calendar, Activity } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -37,7 +38,7 @@ export default function AdminAuditLogsPage() {
     if (!token) return;
     setLoading(true);
     try {
-      let url = "http://localhost:8000/api/v1/audit-logs/?limit=100";
+      let url = `${API_BASE_URL}/audit-logs/?limit=100`;
       if (actionFilter) {
         url += `&action=${actionFilter}`;
       }

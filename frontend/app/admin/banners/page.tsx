@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Image as ImageIcon, Plus, Edit, Trash2, CheckCircle2, XCircle, ExternalLink } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -43,7 +44,7 @@ export default function AdminBannersPage() {
   const fetchBanners = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/banners/");
+      const res = await fetch(`${API_BASE_URL}/banners/`);
       if (res.ok) {
         setBanners(await res.json());
       }
@@ -87,8 +88,8 @@ export default function AdminBannersPage() {
     if (!token) return;
 
     const url = editingBanner
-      ? `http://localhost:8000/api/v1/banners/${editingBanner.id}`
-      : "http://localhost:8000/api/v1/banners/";
+      ? `${API_BASE_URL}/banners/${editingBanner.id}`
+      : `${API_BASE_URL}/banners/`;
     const method = editingBanner ? "PUT" : "POST";
 
     try {
@@ -123,7 +124,7 @@ export default function AdminBannersPage() {
     if (!token || !confirm(`Supprimer la bannière '${banner.title}' ?`)) return;
 
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/banners/${banner.id}`, {
+      const res = await fetch(`${API_BASE_URL}/banners/${banner.id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

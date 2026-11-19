@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, FileText, X } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -29,7 +30,9 @@ export default function AdminBlog() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/blog/posts");
+      const res = await fetch(`${API_BASE_URL}/blog/posts/all`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       if (res.ok) setPosts(await res.json());
     } catch (err) {
       console.error(err);
@@ -85,8 +88,8 @@ export default function AdminBlog() {
 
     try {
       const url = editingPost
-        ? `http://localhost:8000/api/v1/blog/posts/${editingPost.id}`
-        : "http://localhost:8000/api/v1/blog/posts/";
+        ? `${API_BASE_URL}/blog/posts/${editingPost.id}`
+        : `${API_BASE_URL}/blog/posts/`;
       const method = editingPost ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -116,7 +119,7 @@ export default function AdminBlog() {
     setError("");
     setSuccess("");
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/blog/posts/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/blog/posts/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

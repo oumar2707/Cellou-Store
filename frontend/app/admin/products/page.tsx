@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, ShoppingBag, X, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -39,7 +40,9 @@ export default function AdminProducts() {
     if (!token) return;
     setLoading(true);
     try {
-      const pRes = await fetch("http://localhost:8000/api/v1/products/?active_only=false");
+      const pRes = await fetch(`${API_BASE_URL}/products/admin/all`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       if (pRes.ok) setProducts(await pRes.json());
       const cats = await getCategories();
       setCategories(cats);
@@ -106,7 +109,7 @@ export default function AdminProducts() {
     formData.append("file", file);
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/upload/image", {
+      const res = await fetch(`${API_BASE_URL}/upload/image`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData
@@ -132,7 +135,7 @@ export default function AdminProducts() {
     setError("");
     setSuccess("");
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/products/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/products/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -174,8 +177,8 @@ export default function AdminProducts() {
 
     try {
       const url = editingProduct
-        ? `http://localhost:8000/api/v1/products/${editingProduct.id}`
-        : "http://localhost:8000/api/v1/products/";
+        ? `${API_BASE_URL}/products/${editingProduct.id}`
+        : `${API_BASE_URL}/products/`;
       const method = editingProduct ? "PUT" : "POST";
 
       const res = await fetch(url, {

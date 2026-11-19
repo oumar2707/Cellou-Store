@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Plus, Tag, Trash2, CheckCircle2, AlertCircle, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -23,7 +24,7 @@ export default function AdminCategories() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/categories/");
+      const res = await fetch(`${API_BASE_URL}/categories/`);
       if (res.ok) {
         setCategories(await res.json());
       }
@@ -59,7 +60,7 @@ export default function AdminCategories() {
     formData.append("file", file);
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/upload/image", {
+      const res = await fetch(`${API_BASE_URL}/upload/image`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData
@@ -86,7 +87,7 @@ export default function AdminCategories() {
     setSuccess("");
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/categories/", {
+      const res = await fetch(`${API_BASE_URL}/categories/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -117,7 +118,7 @@ export default function AdminCategories() {
     setSuccess("");
 
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/categories/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/categories/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

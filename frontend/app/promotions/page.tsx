@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../utils/config";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Tag, Calendar, ArrowRight, MessageCircle, FileText, Sparkles, Copy, Check, Clock, ShieldCheck, Flame } from "lucide-react";
@@ -21,7 +22,7 @@ export default function PromotionsPage() {
     async function loadData() {
       setLoading(true);
       try {
-        const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+        const API_BASE = API_BASE_URL;
         
         // Load Promos
         const resPromo = await fetch(`${API_BASE}/promotions/`);
@@ -99,7 +100,7 @@ export default function PromotionsPage() {
         </section>
 
         {/* SECTION 1: CLAIMABLE COUPONS */}
-        <section className="py-12 bg-slate-50 dark:bg-slate-900/40 border-b border-border">
+        <section className="py-12 bg-background dark:bg-slate-900/40 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-xl mx-auto mb-8">
               <h2 className="text-xl md:text-2xl font-display font-extrabold flex items-center justify-center">
@@ -266,7 +267,7 @@ export default function PromotionsPage() {
 
         {/* SECTION 3: DISCOUNTED PRODUCTS GRID */}
         {discountedProducts.length > 0 && (
-          <section className="py-16 bg-slate-50 dark:bg-slate-900/40 border-t border-border">
+          <section className="py-16 bg-background dark:bg-slate-900/40 border-t border-border">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-xl mx-auto mb-12">
                 <span className="text-primary text-xs font-bold tracking-wider uppercase">En Promo Directe</span>
@@ -285,7 +286,7 @@ export default function PromotionsPage() {
                       key={prod.id}
                       className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group"
                     >
-                      <div className="relative overflow-hidden aspect-square bg-slate-100 dark:bg-slate-800">
+                      <div className="relative overflow-hidden aspect-square bg-background dark:bg-slate-800">
                         <img src={imageUrl} alt={prod.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                         <span className="absolute top-3 left-3 bg-red-500 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-md">
                           Économisez {savings.toLocaleString()} GNF

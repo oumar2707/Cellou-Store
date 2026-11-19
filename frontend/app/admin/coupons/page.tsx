@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Ticket, Plus, Edit, Trash2, CheckCircle2, XCircle, Percent, DollarSign } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -49,7 +50,7 @@ export default function AdminCouponsPage() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/coupons/", {
+      const res = await fetch(`${API_BASE_URL}/coupons/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -97,8 +98,8 @@ export default function AdminCouponsPage() {
     if (!token) return;
 
     const url = editingCoupon
-      ? `http://localhost:8000/api/v1/coupons/${editingCoupon.id}`
-      : "http://localhost:8000/api/v1/coupons/";
+      ? `${API_BASE_URL}/coupons/${editingCoupon.id}`
+      : `${API_BASE_URL}/coupons/`;
     const method = editingCoupon ? "PUT" : "POST";
 
     try {
@@ -133,7 +134,7 @@ export default function AdminCouponsPage() {
     if (!token || !confirm(`Supprimer le code promo '${coupon.code}' ?`)) return;
 
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/coupons/${coupon.id}`, {
+      const res = await fetch(`${API_BASE_URL}/coupons/${coupon.id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

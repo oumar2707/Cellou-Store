@@ -1,5 +1,8 @@
 "use client";
 
+import { API_BASE_URL } from "../../utils/config";
+import { getRecaptchaToken } from "../../utils/recaptcha";
+import { apiErrorMessage } from "../../utils/errors";
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, CheckCircle2, AlertCircle, Phone, Mail, MapPin, Clock, MessageCircle } from "lucide-react";
@@ -53,12 +56,16 @@ function ContactContent() {
     setStatus("loading");
     setErrorMessage("");
     try {
-      const res = await fetch("http://localhost:8000/api/v1/leads/quotes", {
+      const recaptcha_token = await getRecaptchaToken("quote");
+      const res = await fetch(`${API_BASE_URL}/leads/quotes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...quoteForm, recaptcha_token: "dev_bypass" }),
+        body: JSON.stringify({ ...quoteForm, recaptcha_token }),
       });
-      if (!res.ok) throw new Error("Erreur lors de l'envoi de la demande de devis.");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(apiErrorMessage(err.detail, "Erreur lors de l'envoi de la demande de devis."));
+      }
       setStatus("success");
       setQuoteForm({ full_name: "", email: "", phone: "", message: "", product_id: null, service_id: null });
     } catch (err: any) {
@@ -72,12 +79,16 @@ function ContactContent() {
     setStatus("loading");
     setErrorMessage("");
     try {
-      const res = await fetch("http://localhost:8000/api/v1/leads/contact", {
+      const recaptcha_token = await getRecaptchaToken("contact");
+      const res = await fetch(`${API_BASE_URL}/leads/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...contactForm, recaptcha_token: "dev_bypass" }),
+        body: JSON.stringify({ ...contactForm, recaptcha_token }),
       });
-      if (!res.ok) throw new Error("Erreur lors de l'envoi de votre message.");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(apiErrorMessage(err.detail, "Erreur lors de l'envoi de votre message."));
+      }
       setStatus("success");
       setContactForm({ full_name: "", email: "", phone: "", subject: "", message: "" });
     } catch (err: any) {
@@ -91,7 +102,7 @@ function ContactContent() {
       <Header />
       <main className="flex-grow pt-24 pb-20 bg-background text-foreground">
         {/* Banner */}
-        <section className="bg-slate-50 dark:bg-slate-900/50 py-14 border-b border-border">
+        <section className="bg-background dark:bg-slate-900/50 py-14 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <span className="text-primary text-sm font-bold tracking-wider uppercase">Nous Joindre</span>
             <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-2">

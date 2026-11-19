@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../utils/config";
 import React, { useState, useRef, useEffect } from "react";
 import { Bot, X, Send, Sparkles, ShoppingBag, ChevronRight, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -60,7 +61,7 @@ export default function AIChatbot() {
     setLoading(true);
 
     try {
-      const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+      const API_BASE = API_BASE_URL;
       const res = await fetch(`${API_BASE}/ai-chat/query`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

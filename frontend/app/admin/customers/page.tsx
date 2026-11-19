@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { UserCheck, ShieldAlert, Lock, Unlock, Mail, Phone, MapPin } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -42,7 +43,7 @@ export default function AdminCustomersPage() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/customers/", {
+      const res = await fetch(`${API_BASE_URL}/customers/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -68,7 +69,7 @@ export default function AdminCustomersPage() {
     const newBlockedState = !selectedCustomer.is_blocked;
 
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/customers/${selectedCustomer.id}/block`, {
+      const res = await fetch(`${API_BASE_URL}/customers/${selectedCustomer.id}/block`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

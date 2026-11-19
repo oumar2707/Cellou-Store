@@ -13,10 +13,11 @@ import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
 import { useAuth, API_BASE } from "../../components/AuthContext";
 import { useCart } from "../../components/CartContext";
+import { apiErrorMessage } from "../../utils/errors";
 
 export default function CommanderPage() {
   const { user, token } = useAuth();
-  const { cart, finalAmount, discountAmount, clearCart, coupon } = useCart();
+  const { cart, finalAmount, clearCart, coupon } = useCart();
   const router = useRouter();
 
   const [step, setStep] = useState<number>(1);
@@ -92,18 +93,26 @@ export default function CommanderPage() {
     fetchAddresses();
   }, [fetchAddresses]);
 
+  // Auto-redirect to account page after 5 seconds when order is confirmed
+  useEffect(() => {
+    if (step === 4 && completedOrder) {
+      const timer = setTimeout(() => {
+        router.push('/compte?tab=orders');
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [step, completedOrder, router]);
+
   // Handle Order Submit
   const handleFinalizeOrder = async () => {
     setLoading(true);
     setError(null);
 
+    // Seuls produit, variante et quantité sont envoyés : le serveur recalcule les prix
     const formattedItems = cart.map((item) => ({
       product_id: item.product_id,
       variant_id: item.variant_id || null,
-      product_name: item.product.name + (item.variant ? ` (${item.variant.name})` : ""),
-      unit_price: item.product.price,
-      quantity: item.quantity,
-      subtotal: item.product.price * item.quantity
+      quantity: item.quantity
     }));
 
     const fullShippingString = `${shippingAddress.address}, ${shippingAddress.city}${shippingAddress.additional_info ? ` (${shippingAddress.additional_info})` : ""}`;
@@ -114,8 +123,7 @@ export default function CommanderPage() {
       customer_phone: customerInfo.phone,
       shipping_address: fullShippingString,
       payment_method: paymentMethod,
-      total_amount: finalAmount,
-      discount_amount: discountAmount,
+      coupon_code: coupon?.code || null,
       items: formattedItems
     };
 
@@ -132,8 +140,8 @@ export default function CommanderPage() {
       });
 
       if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.detail || "Erreur lors de la validation de la commande.");
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(apiErrorMessage(errData.detail, "Erreur lors de la validation de la commande."));
       }
 
       const orderData = await res.json();

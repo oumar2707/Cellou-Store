@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { PackageCheck, AlertTriangle, PlusCircle, MinusCircle, RefreshCw, History } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -56,9 +57,9 @@ export default function AdminStocksPage() {
     setLoading(true);
     try {
       const [alertsRes, movRes, prodRes] = await Promise.all([
-        fetch("http://localhost:8000/api/v1/stocks/alerts", { headers: { Authorization: `Bearer ${token}` } }),
-        fetch("http://localhost:8000/api/v1/stocks/movements", { headers: { Authorization: `Bearer ${token}` } }),
-        fetch("http://localhost:8000/api/v1/products/")
+        fetch(`${API_BASE_URL}/stocks/alerts`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_BASE_URL}/stocks/movements`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_BASE_URL}/products/admin/all`, { headers: { Authorization: `Bearer ${token}` } })
       ]);
 
       if (alertsRes.ok) setAlerts(await alertsRes.json());
@@ -87,7 +88,7 @@ export default function AdminStocksPage() {
     if (!token) return;
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/stocks/adjust", {
+      const res = await fetch(`${API_BASE_URL}/stocks/adjust`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

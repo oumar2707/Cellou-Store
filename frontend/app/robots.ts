@@ -1,3 +1,4 @@
+import { SITE_URL } from "../utils/config";
 import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin/", "/api/"],
     },
-    sitemap: "http://localhost:3000/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

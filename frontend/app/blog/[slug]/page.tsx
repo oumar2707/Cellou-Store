@@ -1,5 +1,7 @@
 "use client";
 
+import { SITE_URL } from "../../../utils/config";
+
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
 import { ArrowLeft, Calendar, User, MessageCircle, BookOpen } from "lucide-react";
@@ -70,7 +72,7 @@ export default function BlogPostDetail({ params }: PageProps) {
 
   const imageUrl = post.cover_image || post.image_url || "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&auto=format&fit=crop&q=80";
 
-  const waShareMessage = `J'ai lu cet article très intéressant sur le blog d'AOD Mobile Connect & Tech :\n"${post.title}"\n\nDécouvrez-le ici : http://localhost:3000/blog/${post.slug}`;
+  const waShareMessage = `J'ai lu cet article très intéressant sur le blog d'AOD Mobile Connect & Tech :\n"${post.title}"\n\nDécouvrez-le ici : ${SITE_URL}/blog/${post.slug}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(waShareMessage)}`;
 
   return (

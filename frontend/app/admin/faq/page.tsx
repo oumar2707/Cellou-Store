@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, HelpCircle, X } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -26,7 +27,7 @@ export default function AdminFAQ() {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/v1/faq/");
+      const res = await fetch(`${API_BASE_URL}/faq/`);
       if (res.ok) setFaqs(await res.json());
     } catch (err) {
       console.error(err);
@@ -71,8 +72,8 @@ export default function AdminFAQ() {
 
     try {
       const url = editingFaq
-        ? `http://localhost:8000/api/v1/faq/${editingFaq.id}`
-        : "http://localhost:8000/api/v1/faq/";
+        ? `${API_BASE_URL}/faq/${editingFaq.id}`
+        : `${API_BASE_URL}/faq/`;
       const method = editingFaq ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -102,7 +103,7 @@ export default function AdminFAQ() {
     setError("");
     setSuccess("");
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/faq/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/faq/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });

@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { 
@@ -52,9 +53,9 @@ export default function LeadsInbox() {
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const [qRes, cRes, nRes] = await Promise.all([
-        fetch("http://localhost:8000/api/v1/leads/quotes", { headers }),
-        fetch("http://localhost:8000/api/v1/leads/contact", { headers }),
-        fetch("http://localhost:8000/api/v1/leads/newsletter", { headers })
+        fetch(`${API_BASE_URL}/leads/quotes`, { headers }),
+        fetch(`${API_BASE_URL}/leads/contact`, { headers }),
+        fetch(`${API_BASE_URL}/leads/newsletter`, { headers })
       ]);
 
       if (qRes.ok) setQuotes(await qRes.json());
@@ -74,7 +75,7 @@ export default function LeadsInbox() {
     if (!token) return;
     setUpdatingId(id);
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/leads/quotes/${id}/status?status=${newStatus}`, {
+      const res = await fetch(`${API_BASE_URL}/leads/quotes/${id}/status?status=${newStatus}`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -92,7 +93,7 @@ export default function LeadsInbox() {
     if (!token) return;
     setUpdatingId(id);
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/leads/contact/${id}/status?is_read=${isRead}`, {
+      const res = await fetch(`${API_BASE_URL}/leads/contact/${id}/status?is_read=${isRead}`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` }
       });

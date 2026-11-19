@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "../utils/config";
 import React, { useState } from "react";
 import Link from "next/link";
 import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle } from "lucide-react";
@@ -17,7 +18,7 @@ export default function Footer() {
     setErrorMessage("");
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/leads/newsletter", {
+      const res = await fetch(`${API_BASE_URL}/leads/newsletter`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),

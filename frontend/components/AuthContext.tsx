@@ -1,8 +1,10 @@
 "use client";
 
+import { API_BASE_URL } from "../utils/config";
+import { apiErrorMessage } from "../utils/errors";
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 
-const API_BASE = "http://localhost:8000/api/v1";
+const API_BASE = API_BASE_URL;
 
 export type CustomerProfile = {
   id?: number;
@@ -18,6 +20,7 @@ export type User = {
   full_name: string;
   role: string;
   is_active: boolean;
+  email_verified?: boolean;
   customer?: CustomerProfile;
 };
 
@@ -107,15 +110,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Email ou mot de passe incorrect.");
+      const err = await res.json().catch(() => ({}));
+      throw new Error(apiErrorMessage(err.detail, "Email ou mot de passe incorrect."));
     }
 
     const data = await res.json();
     const jwt = data.access_token;
 
     localStorage.setItem("aod_token", jwt);
-    if (data.role === "admin" || data.role === "super_admin") {
+    if (data.role !== "customer") {
       localStorage.setItem("aod_admin_token", jwt);
     }
     setToken(jwt);
@@ -144,8 +147,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Erreur lors de l'inscription.");
+      const err = await res.json().catch(() => ({}));
+      throw new Error(apiErrorMessage(err.detail, "Erreur lors de l'inscription."));
     }
 
     const resData = await res.json();
