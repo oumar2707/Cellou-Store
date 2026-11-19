@@ -1,5 +1,5 @@
-import psycopg2
-from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
+import psycopg
+from psycopg import sql
 from app.core.config import settings
 
 def setup_database():
@@ -11,22 +11,22 @@ def setup_database():
 
     print(f"Connecting to host={db_host}, user={db_user}, db=postgres to verify '{db_name}' exists...")
     try:
-        conn = psycopg2.connect(
+        conn = psycopg.connect(
             user=db_user,
             password=db_pass,
             host=db_host,
             port=db_port,
-            database="postgres"
+            dbname="postgres",
+            autocommit=True,
         )
-        conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
         cursor = conn.cursor()
         
-        cursor.execute(f"SELECT 1 FROM pg_catalog.pg_database WHERE datname = '{db_name}'")
+        cursor.execute("SELECT 1 FROM pg_catalog.pg_database WHERE datname = %s", (db_name,))
         exists = cursor.fetchone()
         
         if not exists:
             print(f"Database '{db_name}' does not exist. Creating...")
-            cursor.execute(f"CREATE DATABASE {db_name}")
+            cursor.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(db_name)))
             print(f"Database '{db_name}' created successfully!")
         else:
             print(f"Database '{db_name}' already exists.")
@@ -35,12 +35,12 @@ def setup_database():
         conn.close()
         
         print(f"Verifying connection directly to database '{db_name}'...")
-        conn_target = psycopg2.connect(
+        conn_target = psycopg.connect(
             user=db_user,
             password=db_pass,
             host=db_host,
             port=db_port,
-            database=db_name
+            dbname=db_name
         )
         print(f"SUCCESS: Connected to '{db_name}' database successfully!")
         conn_target.close()

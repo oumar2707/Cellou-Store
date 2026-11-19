@@ -1,3 +1,5 @@
+import os
+import sys
 from sqlalchemy.orm import Session
 from app.db.session import SessionLocal
 from app.models.user import User
@@ -16,19 +18,29 @@ def seed_db():
     try:
         print("Seeding database with full 22-product catalog & blog articles...")
 
-        # 1. Super Admin
-        admin_email = "admin@aodmobileconnect.com"
-        admin = db.query(User).filter(User.email == admin_email).first()
-        if not admin:
-            admin = User(
-                email=admin_email,
-                hashed_password=get_password_hash("***SUPPRIME***"),
-                full_name="Alpha Oumar Diallo",
-                role="super_admin",
-                is_active=True
-            )
-            db.add(admin)
-            db.commit()
+        # 1. Super Admin : identifiants lus dans l'environnement (jamais dans le code)
+        admin_email = os.getenv("SEED_ADMIN_EMAIL", "").strip().lower()
+        admin_password = os.getenv("SEED_ADMIN_PASSWORD", "")
+        admin_name = os.getenv("SEED_ADMIN_NAME", "Super Admin")
+        if admin_email:
+            admin = db.query(User).filter(User.email == admin_email).first()
+            if not admin:
+                if len(admin_password) < 12:
+                    print("ERREUR : SEED_ADMIN_PASSWORD doit contenir au moins 12 caractères.")
+                    sys.exit(1)
+                admin = User(
+                    email=admin_email,
+                    hashed_password=get_password_hash(admin_password),
+                    full_name=admin_name,
+                    role="super_admin",
+                    is_active=True,
+                    email_verified=True
+                )
+                db.add(admin)
+                db.commit()
+                print(f"Super admin créé : {admin_email}")
+        else:
+            print("SEED_ADMIN_EMAIL non défini : aucun super admin créé.")
 
         # 2. Site Settings
         settings_to_seed = {
@@ -73,7 +85,16 @@ def seed_db():
                 db.refresh(cat)
             categories_map[cat_data["slug"]] = cat
 
-        # Clear existing products to re-seed cleanest catalog
+        # Le catalogue de démonstration n'est (ré)injecté que si la table est vide,
+        # ou si SEED_RESET_PRODUCTS=1 est explicitement demandé (hors production).
+        reset = os.getenv("SEED_RESET_PRODUCTS") == "1"
+        if reset and os.getenv("ENVIRONMENT", "development").lower() == "production":
+            print("ERREUR : SEED_RESET_PRODUCTS est interdit en production.")
+            sys.exit(1)
+        if db.query(Product).count() > 0 and not reset:
+            print("Des produits existent déjà : catalogue de démonstration ignoré.")
+            print("Seeding terminé (paramètres et compte admin uniquement).")
+            return
         db.query(ProductImage).delete()
         db.query(ProductVariant).delete()
         db.query(Product).delete()
