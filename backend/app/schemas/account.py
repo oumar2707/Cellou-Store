@@ -1,26 +1,28 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
 
 # Register
+Password = Field(min_length=8, max_length=128)
+
 class CustomerRegister(BaseModel):
     email: EmailStr
-    password: str
-    full_name: str
-    phone: Optional[str] = None
-    address: Optional[str] = None
-    city: Optional[str] = "Conakry"
+    password: str = Password
+    full_name: str = Field(min_length=2, max_length=120)
+    phone: Optional[str] = Field(default=None, max_length=30)
+    address: Optional[str] = Field(default=None, max_length=300)
+    city: Optional[str] = Field(default="Conakry", max_length=80)
 
 # Profile update
 class CustomerProfileUpdate(BaseModel):
-    full_name: Optional[str] = None
-    phone: Optional[str] = None
+    full_name: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    phone: Optional[str] = Field(default=None, max_length=30)
     email: Optional[EmailStr] = None
-    address: Optional[str] = None
-    city: Optional[str] = None
-    avatar_url: Optional[str] = None
+    address: Optional[str] = Field(default=None, max_length=300)
+    city: Optional[str] = Field(default=None, max_length=80)
+    avatar_url: Optional[str] = Field(default=None, max_length=500)
     current_password: Optional[str] = None
-    new_password: Optional[str] = None
+    new_password: Optional[str] = Field(default=None, min_length=8, max_length=128)
 
 class CustomerProfileOut(BaseModel):
     id: int
@@ -82,10 +84,10 @@ class WishlistItemOut(BaseModel):
 class CartItemCreate(BaseModel):
     product_id: int
     variant_id: Optional[int] = None
-    quantity: int = 1
+    quantity: int = Field(default=1, ge=1, le=100)
 
 class CartItemUpdate(BaseModel):
-    quantity: int
+    quantity: int = Field(ge=0, le=100)
 
 class CartItemOut(BaseModel):
     id: int
@@ -104,5 +106,8 @@ class PasswordResetRequest(BaseModel):
     email: EmailStr
 
 class PasswordResetConfirm(BaseModel):
-    token: str
-    new_password: str
+    token: str = Field(min_length=10, max_length=200)
+    new_password: str = Password
+
+class EmailVerifyConfirm(BaseModel):
+    token: str = Field(min_length=10, max_length=1000)
