@@ -188,7 +188,7 @@ function BoutiqueContent() {
                         className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all group flex flex-col justify-between"
                       >
                         {/* Image Frame */}
-                        <div className="relative overflow-hidden aspect-square bg-slate-100 dark:bg-slate-800">
+                        <div className="relative overflow-hidden aspect-square bg-background dark:bg-slate-800">
                           <img
                             src={imageUrl}
                             alt={prod.name}
@@ -197,8 +197,11 @@ function BoutiqueContent() {
                           
                           {/* Heart Wishlist Button */}
                           <button
-                            onClick={() => toggleWishlist(prod)}
-                            className={`absolute top-3 right-3 p-2.5 rounded-full backdrop-blur-md shadow-md transition-all ${
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleWishlist(prod);
+                            }}
+                            className={`absolute top-3 right-3 p-2.5 rounded-full backdrop-blur-md shadow-md transition-all z-20 ${
                               isFav
                                 ? "bg-red-500 text-white"
                                 : "bg-black/30 text-white hover:bg-red-500 hover:text-white"

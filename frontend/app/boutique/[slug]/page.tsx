@@ -331,7 +331,7 @@ export default function ProductDetail({ params }: PageProps) {
                       key={prod.id}
                       className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all group flex flex-col justify-between"
                     >
-                      <div className="relative overflow-hidden aspect-square bg-slate-100 dark:bg-slate-800">
+                      <div className="relative overflow-hidden aspect-square bg-background dark:bg-slate-800">
                         <img
                           src={sImageUrl}
                           alt={prod.name}

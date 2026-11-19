@@ -49,7 +49,7 @@ export default function FAQPage() {
       <Header />
       <main className="flex-grow pt-24 pb-20 bg-background text-foreground">
         {/* Banner */}
-        <section className="bg-slate-50 dark:bg-slate-900/50 py-16 border-b border-border">
+        <section className="bg-background dark:bg-slate-900/50 py-16 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
             <span className="text-primary text-sm font-bold tracking-wider uppercase">Support</span>
             <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-2 flex items-center justify-center">
@@ -111,7 +111,7 @@ export default function FAQPage() {
                       </button>
 
                       {isOpen && (
-                        <div className="px-6 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-border/5 bg-slate-50/50 dark:bg-slate-900/30">
+                        <div className="px-6 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-border/5 bg-background/50 dark:bg-slate-900/30">
                           {faq.answer}
                         </div>
                       )}

@@ -39,7 +39,7 @@ export default function ServicesPage() {
       <Header />
       <main className="flex-grow pt-24 pb-20 bg-background text-foreground">
         {/* Banner */}
-        <section className="bg-slate-50 dark:bg-slate-900/50 py-16 border-b border-border">
+        <section className="bg-background dark:bg-slate-900/50 py-16 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
             <span className="text-primary text-sm font-bold tracking-wider uppercase">Notre Expertise</span>
             <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-2">
@@ -107,7 +107,7 @@ export default function ServicesPage() {
         </section>
 
         {/* METHODOLOGY SECTION */}
-        <section className="py-20 bg-slate-50 dark:bg-slate-900/50 border-y border-border">
+        <section className="py-20 bg-background dark:bg-slate-900/50 border-y border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <span className="text-primary text-sm font-bold tracking-wider uppercase">Processus</span>

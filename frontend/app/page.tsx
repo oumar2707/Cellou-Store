@@ -116,6 +116,11 @@ export default function Home() {
       <main className="flex-grow pt-20">
         {/* HERO SECTION */}
         <section className="relative overflow-hidden py-24 md:py-32 bg-gradient-to-br from-secondary via-secondary to-blue-950 text-white">
+          {/* Tech background images grid */}
+          <div className="absolute inset-0 opacity-20">
+            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1920&auto=format&fit=crop&q=80')` }}></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-secondary/90 via-secondary/80 to-blue-950/90"></div>
+          </div>
           {/* Decorative blur circles */}
           <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-primary/20 rounded-full blur-3xl"></div>
           <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl"></div>
@@ -281,7 +286,7 @@ export default function Home() {
         </section>
 
         {/* FEATURED SERVICES */}
-        <section className="py-20 bg-slate-50 dark:bg-slate-900/50">
+        <section className="py-20 bg-background dark:bg-slate-900/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row items-end justify-between mb-12">
               <div>
@@ -371,7 +376,7 @@ export default function Home() {
                     className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all group flex flex-col"
                   >
                     {/* Image frame */}
-                    <div className="relative overflow-hidden aspect-square bg-slate-100 dark:bg-slate-800">
+                    <div className="relative overflow-hidden aspect-square bg-background dark:bg-slate-800">
                       <img
                         src={imageUrl}
                         alt={prod.name}
@@ -424,7 +429,7 @@ export default function Home() {
         </section>
 
         {/* TESTIMONIALS */}
-        <section className="py-20 bg-slate-50 dark:bg-slate-900/50">
+        <section className="py-20 bg-background dark:bg-slate-900/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <span className="text-primary text-sm font-bold tracking-wider uppercase">Témoignages</span>

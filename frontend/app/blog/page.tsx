@@ -70,7 +70,7 @@ export default function BlogPage() {
       <main className="flex-grow pt-24 pb-20 bg-background text-foreground">
         
         {/* HERO BANNER */}
-        <section className="bg-slate-50 dark:bg-slate-900/50 py-16 border-b border-border">
+        <section className="bg-background dark:bg-slate-900/50 py-16 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
             <span className="inline-flex items-center space-x-1.5 bg-primary/10 text-primary text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
               <Compass className="w-3.5 h-3.5" />
@@ -108,7 +108,7 @@ export default function BlogPage() {
                       className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col group"
                     >
                       {/* Image frame */}
-                      <div className="relative aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
+                      <div className="relative aspect-video overflow-hidden bg-background dark:bg-slate-800">
                         <img
                           src={imageUrl}
                           alt={post.title}
