@@ -109,21 +109,21 @@ export default function AdminCustomersPage() {
             {c.full_name.charAt(0)}
           </div>
           <div>
-            <span className="font-bold text-white block">{c.full_name}</span>
-            <span className="text-[11px] text-slate-400">{c.email}</span>
+            <span className="font-bold text-foreground block">{c.full_name}</span>
+            <span className="text-[11px] text-muted">{c.email}</span>
           </div>
         </div>
       )
     },
     {
       header: "Téléphone",
-      cell: (c) => <span className="text-slate-300 font-mono">{c.phone || "-"}</span>
+      cell: (c) => <span className="text-foreground/80 font-mono">{c.phone || "-"}</span>
     },
     {
       header: "Commandes",
       cell: (c) => (
         <div>
-          <span className="font-bold text-white block">{c.orders_count} commande(s)</span>
+          <span className="font-bold text-foreground block">{c.orders_count} commande(s)</span>
           <span className="text-[11px] text-emerald-400 font-extrabold">
             {Number(c.total_spent).toLocaleString("fr-FR")} GNF
           </span>
@@ -168,7 +168,7 @@ export default function AdminCustomersPage() {
   ];
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <AdminToast toasts={toasts} onDismiss={removeToast} />
 
       {/* Header */}
@@ -178,7 +178,7 @@ export default function AdminCustomersPage() {
             <UserCheck className="w-6 h-6 text-primary" />
             <span>Gestion des Clients</span>
           </h1>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-muted text-xs mt-1">
             Répertoire client, historique d'achats et contrôle des accès.
           </p>
         </div>
@@ -204,7 +204,7 @@ export default function AdminCustomersPage() {
           <form onSubmit={handleToggleBlock} className="space-y-4 text-xs">
             {!selectedCustomer.is_blocked ? (
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-foreground/80 font-semibold mb-1">
                   Motif du blocage (Obligatoire pour la sécurité) *
                 </label>
                 <textarea
@@ -213,21 +213,21 @@ export default function AdminCustomersPage() {
                   value={blockReason}
                   onChange={(e) => setBlockReason(e.target.value)}
                   placeholder="ex: Non respect des CGV, commandes intempestives non honorées..."
-                  className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-rose-500 resize-none"
+                  className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-rose-500 resize-none"
                 />
               </div>
             ) : (
-              <p className="text-slate-300">
+              <p className="text-foreground/80">
                 Êtes-vous sûr de vouloir débloquer l'accès de ce client ? Motif de blocage précédent :{" "}
                 <span className="text-rose-400 italic">"{selectedCustomer.block_reason || "Non spécifié"}"</span>
               </p>
             )}
 
-            <div className="flex justify-end space-x-3 pt-4 border-t border-white/5">
+            <div className="flex justify-end space-x-3 pt-4 border-t border-border dark:border-white/5">
               <button
                 type="button"
                 onClick={() => setIsBlockModalOpen(false)}
-                className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl font-semibold text-slate-300"
+                className="px-4 py-2 bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 border border-border dark:border-white/10 rounded-xl font-semibold text-foreground/80"
               >
                 Annuler
               </button>

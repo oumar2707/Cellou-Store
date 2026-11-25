@@ -135,11 +135,11 @@ export default function AdminCategories() {
   };
 
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-8 text-foreground">
       {/* Title */}
       <div>
         <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion des Catégories</h1>
-        <p className="text-slate-400 text-xs mt-1">Gérez les rayons et catégories du catalogue.</p>
+        <p className="text-muted text-xs mt-1">Gérez les rayons et catégories du catalogue.</p>
       </div>
 
       {success && (
@@ -158,46 +158,46 @@ export default function AdminCategories() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Form to create */}
-        <div className="bg-white/5 border border-white/5 rounded-2xl p-6 space-y-4">
-          <h3 className="font-bold text-sm flex items-center space-x-2 border-b border-white/5 pb-3">
+        <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl p-6 space-y-4">
+          <h3 className="font-bold text-sm flex items-center space-x-2 border-b border-border dark:border-white/5 pb-3">
             <Plus className="w-4 h-4 text-primary" />
             <span>Nouvelle Catégorie</span>
           </h3>
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs text-slate-200">
+          <form onSubmit={handleSubmit} className="space-y-4 text-xs text-foreground/90">
             <div>
-              <label className="block text-slate-400 mb-1.5 font-bold uppercase">Nom *</label>
+              <label className="block text-muted mb-1.5 font-bold uppercase">Nom *</label>
               <input
                 type="text" required
                 value={name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="Ex: Ordinateurs"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1.5 font-bold uppercase">Slug</label>
+              <label className="block text-muted mb-1.5 font-bold uppercase">Slug</label>
               <input
                 type="text" required
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1.5 font-bold uppercase">Description</label>
+              <label className="block text-muted mb-1.5 font-bold uppercase">Description</label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Description du rayon..."
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none text-white"
+                className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none text-foreground"
               />
             </div>
 
             {/* Category Image Upload */}
-            <div className="p-3 bg-white/5 border border-white/10 rounded-xl space-y-2">
-              <label className="block text-slate-400 font-bold uppercase text-[10px]">
+            <div className="p-3 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl space-y-2">
+              <label className="block text-muted font-bold uppercase text-[10px]">
                 Image de la Catégorie
               </label>
               <div className="flex items-center space-x-2">
@@ -211,12 +211,12 @@ export default function AdminCategories() {
                   placeholder="Ou URL image..."
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  className="flex-1 bg-slate-900 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                  className="flex-1 bg-card border border-border dark:border-white/10 rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none"
                 />
               </div>
               {imageUrl && (
                 <div className="flex items-center space-x-2 pt-1">
-                  <img src={imageUrl} alt="Catégorie" className="w-10 h-10 rounded-lg object-cover border border-white/10" />
+                  <img src={imageUrl} alt="Catégorie" className="w-10 h-10 rounded-lg object-cover border border-border dark:border-white/10" />
                   <span className="text-emerald-400 text-[10px] font-bold">✓ Image chargée</span>
                 </div>
               )}
@@ -236,40 +236,40 @@ export default function AdminCategories() {
           {loading ? (
             <div className="space-y-4">
               {Array(3).fill(0).map((_, i) => (
-                <div key={i} className="h-16 bg-white/5 rounded-2xl animate-pulse"></div>
+                <div key={i} className="h-16 bg-card dark:bg-white/5 rounded-2xl animate-pulse"></div>
               ))}
             </div>
           ) : categories.length === 0 ? (
-            <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/5 p-6">
-              <Tag className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-500 text-xs">Aucune catégorie créée.</p>
+            <div className="text-center py-16 bg-card dark:bg-white/5 rounded-2xl border border-border dark:border-white/5 p-6">
+              <Tag className="w-10 h-10 text-muted mx-auto mb-3" />
+              <p className="text-muted text-xs">Aucune catégorie créée.</p>
             </div>
           ) : (
-            <div className="bg-white/5 border border-white/5 rounded-2xl overflow-hidden">
+            <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl overflow-hidden">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-white/5 border-b border-white/10 text-slate-400">
+                  <tr className="bg-card dark:bg-white/5 border-b border-border dark:border-white/10 text-muted">
                     <th className="p-4 font-bold uppercase tracking-wider">Catégorie</th>
                     <th className="p-4 font-bold uppercase tracking-wider">Description</th>
                     <th className="p-4 font-bold uppercase tracking-wider text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-border dark:divide-white/5">
                   {categories.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-white/5">
-                      <td className="p-4 font-semibold text-slate-200">
+                    <tr key={cat.id} className="hover:bg-foreground/5 dark:hover:bg-white/5">
+                      <td className="p-4 font-semibold text-foreground/90">
                         <div className="flex items-center space-x-3">
                           {cat.image_url ? (
-                            <img src={cat.image_url} alt={cat.name} className="w-8 h-8 rounded-lg object-cover border border-white/10" />
+                            <img src={cat.image_url} alt={cat.name} className="w-8 h-8 rounded-lg object-cover border border-border dark:border-white/10" />
                           ) : (
-                            <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+                            <div className="w-8 h-8 rounded-lg bg-card dark:bg-white/5 border border-border dark:border-white/10 flex items-center justify-center">
                               <Tag className="w-4 h-4 text-primary" />
                             </div>
                           )}
                           <span>{cat.name}</span>
                         </div>
                       </td>
-                      <td className="p-4 text-slate-400 max-w-xs truncate">{cat.description || "—"}</td>
+                      <td className="p-4 text-muted max-w-xs truncate">{cat.description || "—"}</td>
                       <td className="p-4 text-right">
                         <button
                           onClick={() => handleDelete(cat.id)}

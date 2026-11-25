@@ -90,7 +90,7 @@ export default function ServiceDetail({ params }: PageProps) {
         "Contrôle qualité final et remise au client"
       ];
 
-  const waMessage = `Bonjour AOD Mobile, j'aimerais avoir plus de renseignements et commander le service suivant :\n\n- Prestation : ${service.name}\n- Tarif estimé : à partir de ${(service.price_from ?? service.base_price ?? 0).toLocaleString()} GNF\n\nMerci de me recontacter pour échanger sur mes besoins.`;
+  const waMessage = `Bonjour Cellou Store, j'aimerais avoir plus de renseignements et commander le service suivant :\n\n- Prestation : ${service.name}\n- Tarif estimé : à partir de ${(service.price_from ?? service.base_price ?? 0).toLocaleString()} GNF\n\nMerci de me recontacter pour échanger sur mes besoins.`;
   const waUrl = `https://wa.me/224629195203?text=${encodeURIComponent(waMessage)}`;
 
   return (
@@ -126,7 +126,7 @@ export default function ServiceDetail({ params }: PageProps) {
                   </span>
                   <span className="flex items-center">
                     <ShieldCheck className="w-4 h-4 mr-1.5 text-primary" />
-                    Prestation garantie AOD
+                    Prestation garantie Cellou Store
                   </span>
                 </div>
               </div>

@@ -110,7 +110,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     // Fallback to local storage
     try {
-      const saved = localStorage.getItem("aod_cart");
+      const saved = localStorage.getItem("cellou_cart");
       if (saved) {
         setCart(JSON.parse(saved));
       }
@@ -126,7 +126,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const saveLocalCart = (newCart: CartItemType[]) => {
     setCart(newCart);
     try {
-      localStorage.setItem("aod_cart", JSON.stringify(newCart));
+      localStorage.setItem("cellou_cart", JSON.stringify(newCart));
     } catch (e) {
       console.error("Erreur de sauvegarde locale du panier", e);
     }
@@ -140,7 +140,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     const numericProductId = Number(product.id);
     const variantId = variant?.id ? Number(variant.id) : null;
-    const imageUrl = product.images?.[0]?.url || product.images?.[0]?.image_url || product.image_url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80";
+    const imageUrl = product.images?.[0]?.url || product.image_url || "/brand/product-placeholder.svg";
     const unitPrice = (product.price || 0) + (variant ? (variant.price_modifier || 0) : 0);
 
 
@@ -181,7 +181,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         });
       }
       try {
-        localStorage.setItem("aod_cart", JSON.stringify(updated));
+        localStorage.setItem("cellou_cart", JSON.stringify(updated));
       } catch (e) {}
       return updated;
     });
@@ -225,7 +225,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart((prevCart) => {
       const updated = prevCart.map((item) => (item.id === itemId ? { ...item, quantity } : item));
       try {
-        localStorage.setItem("aod_cart", JSON.stringify(updated));
+        localStorage.setItem("cellou_cart", JSON.stringify(updated));
       } catch (e) {}
       return updated;
     });
@@ -250,7 +250,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart((prevCart) => {
       const updated = prevCart.filter((item) => item.id !== itemId);
       try {
-        localStorage.setItem("aod_cart", JSON.stringify(updated));
+        localStorage.setItem("cellou_cart", JSON.stringify(updated));
       } catch (e) {}
       return updated;
     });
@@ -270,7 +270,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const clearCart = async () => {
     setCart([]);
     try {
-      localStorage.removeItem("aod_cart");
+      localStorage.removeItem("cellou_cart");
     } catch (e) {}
     setCoupon(null);
 
@@ -356,10 +356,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       {/* Global Add to Cart Toast Notification */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-card border-2 border-primary/40 rounded-2xl p-4 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-300">
+        <div role="status" aria-live="polite" className="fixed bottom-24 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-96 z-50 bg-card border-2 border-primary/40 rounded-2xl p-4 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-300">
           <div className="flex items-start space-x-3">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 border border-border">
-              <img src={toast.image} alt="" className="w-full h-full object-cover" />
+            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-card overflow-hidden shrink-0 border border-border">
+              <img src={toast.image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             </div>
 
             <div className="flex-grow space-y-1">
@@ -379,6 +379,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
             <button
               onClick={() => setToast(null)}
+              aria-label="Fermer la notification"
               className="text-muted hover:text-foreground p-1 rounded-lg hover:bg-foreground/5 transition-colors"
             >
               <X className="w-4 h-4" />

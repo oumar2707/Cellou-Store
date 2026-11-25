@@ -151,22 +151,22 @@ export default function AdminBrandsPage() {
       cell: (b) => (
         <div className="flex items-center space-x-3">
           {b.logo_url ? (
-            <img src={b.logo_url} alt={b.name} className="w-8 h-8 rounded-lg object-contain bg-white/10 p-1" />
+            <img src={b.logo_url} alt={b.name} className="w-8 h-8 rounded-lg object-contain bg-foreground/5 dark:bg-white/10 p-1" />
           ) : (
             <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary font-bold text-xs">
               {b.name.charAt(0)}
             </div>
           )}
           <div>
-            <span className="font-bold text-white block">{b.name}</span>
-            <span className="text-[11px] text-slate-400 font-mono">{b.slug}</span>
+            <span className="font-bold text-foreground block">{b.name}</span>
+            <span className="text-[11px] text-muted font-mono">{b.slug}</span>
           </div>
         </div>
       ),
     },
     {
       header: "Description",
-      cell: (b) => <span className="text-slate-400 line-clamp-1">{b.description || "-"}</span>,
+      cell: (b) => <span className="text-muted line-clamp-1">{b.description || "-"}</span>,
     },
     {
       header: "Statut",
@@ -189,7 +189,7 @@ export default function AdminBrandsPage() {
         <div className="flex items-center space-x-2">
           <button
             onClick={() => handleOpenModal(b)}
-            className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 rounded-lg border border-border dark:border-white/10 hover:bg-foreground/10 dark:hover:bg-white/10 text-foreground/80 hover:text-foreground transition-colors"
           >
             <Edit className="w-3.5 h-3.5" />
           </button>
@@ -205,7 +205,7 @@ export default function AdminBrandsPage() {
   ];
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <AdminToast toasts={toasts} onDismiss={removeToast} />
 
       {/* Header */}
@@ -215,7 +215,7 @@ export default function AdminBrandsPage() {
             <Award className="w-6 h-6 text-primary" />
             <span>Gestion des Marques</span>
           </h1>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-muted text-xs mt-1">
             Gérez les constructeurs et marques partenaires de la boutique (Apple, Samsung, HP, TP-Link...).
           </p>
         </div>
@@ -246,7 +246,7 @@ export default function AdminBrandsPage() {
       >
         <form onSubmit={handleSave} className="space-y-4 text-xs">
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">Nom de la marque *</label>
+            <label className="block text-foreground/80 font-semibold mb-1">Nom de la marque *</label>
             <input
               type="text"
               required
@@ -260,41 +260,41 @@ export default function AdminBrandsPage() {
                 setFormData({ ...formData, name, slug: editingBrand ? formData.slug : slug });
               }}
               placeholder="ex: Apple, Samsung, Lenovo"
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
             />
           </div>
 
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">Slug URL *</label>
+            <label className="block text-foreground/80 font-semibold mb-1">Slug URL *</label>
             <input
               type="text"
               required
               value={formData.slug}
               onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
               placeholder="ex: apple"
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground font-mono focus:outline-none focus:border-primary"
             />
           </div>
 
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">URL du Logo</label>
+            <label className="block text-foreground/80 font-semibold mb-1">URL du Logo</label>
             <input
               type="url"
               value={formData.logo_url}
               onChange={(e) => setFormData({ ...formData, logo_url: e.target.value })}
               placeholder="https://..."
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
             />
           </div>
 
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">Description</label>
+            <label className="block text-foreground/80 font-semibold mb-1">Description</label>
             <textarea
               rows={3}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Courte présentation de la marque..."
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary resize-none"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary resize-none"
             />
           </div>
 
@@ -304,18 +304,18 @@ export default function AdminBrandsPage() {
               id="is_active_brand"
               checked={formData.is_active}
               onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-              className="rounded bg-white/5 border-white/10 text-primary focus:ring-0 w-4 h-4"
+              className="rounded bg-card dark:bg-white/5 border-border dark:border-white/10 text-primary focus:ring-0 w-4 h-4"
             />
-            <label htmlFor="is_active_brand" className="text-slate-300 font-semibold">
+            <label htmlFor="is_active_brand" className="text-foreground/80 font-semibold">
               Activer cette marque dans la boutique
             </label>
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-white/5">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-border dark:border-white/5">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl font-semibold text-slate-300"
+              className="px-4 py-2 bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 border border-border dark:border-white/10 rounded-xl font-semibold text-foreground/80"
             >
               Annuler
             </button>

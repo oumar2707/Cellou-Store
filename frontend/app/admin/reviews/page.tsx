@@ -112,9 +112,9 @@ export default function AdminReviewsPage() {
       accessorKey: "client_name",
       cell: (r) => (
         <div>
-          <span className="font-bold text-white block">{r.product_name}</span>
-          <span className="text-[11px] text-slate-400">
-            Par <strong className="text-slate-200">{r.client_name}</strong>
+          <span className="font-bold text-foreground block">{r.product_name}</span>
+          <span className="text-[11px] text-muted">
+            Par <strong className="text-foreground/90">{r.client_name}</strong>
           </span>
         </div>
       )
@@ -129,17 +129,17 @@ export default function AdminReviewsPage() {
               <Star
                 key={i}
                 className={`w-3.5 h-3.5 ${
-                  i < r.rating ? "text-amber-400 fill-amber-400" : "text-slate-600"
+                  i < r.rating ? "text-amber-400 fill-amber-400" : "text-muted"
                 }`}
               />
             ))}
-          <span className="text-xs font-bold text-slate-300 ml-1">({r.rating}/5)</span>
+          <span className="text-xs font-bold text-foreground/80 ml-1">({r.rating}/5)</span>
         </div>
       )
     },
     {
       header: "Commentaire",
-      cell: (r) => <p className="text-slate-300 line-clamp-2 italic text-xs">"{r.comment}"</p>
+      cell: (r) => <p className="text-foreground/80 line-clamp-2 italic text-xs">"{r.comment}"</p>
     },
     {
       header: "Statut Modération",
@@ -182,7 +182,7 @@ export default function AdminReviewsPage() {
   ];
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <AdminToast toasts={toasts} onDismiss={removeToast} />
 
       {/* Header */}
@@ -192,7 +192,7 @@ export default function AdminReviewsPage() {
             <Star className="w-6 h-6 text-primary" />
             <span>Modération des Avis Clients</span>
           </h1>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-muted text-xs mt-1">
             Validez ou masquez les avis et évaluations laissés par les clients sur les fiches produits.
           </p>
         </div>

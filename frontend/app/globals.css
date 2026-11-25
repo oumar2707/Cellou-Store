@@ -1,28 +1,37 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+/* Le mode sombre suit le bouton lune/soleil du site (classe .dark sur <html>),
+   et non le réglage de l'ordinateur : sans cela, un visiteur en mode sombre
+   système voyait un mélange des deux thèmes. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --primary: #0b5fff;
-  --primary-hover: #004bce;
-  --secondary: #0a1128;
-  --accent: #ff9f1c;
-  --muted: #64748b;
-  --border: #e2e8f0;
+:root {
+  color-scheme: light;
+  /* Palette Cellou Store : bleu marine, bleu électrique, blanc */
+  --background: #f5f8ff;
+  --foreground: #0a1f44;
+
+  --primary: #0057ff;        /* bleu électrique */
+  --primary-hover: #0046cc;
+  --secondary: #0a1f44;      /* bleu marine */
+  --accent: #00b4ff;         /* bleu électrique clair (badges, surbrillances) */
+  --muted: #5b6b8c;
+  --border: #dce4f5;
   --card: #ffffff;
 }
 
 .dark {
-  --background: #090d16;
-  --foreground: #f8fafc;
+  color-scheme: dark;
+  --background: #050f24;
+  --foreground: #f5f8ff;
 
-  --primary: #3b82f6;
-  --primary-hover: #60a5fa;
-  --secondary: #0f172a;
-  --muted: #94a3b8;
-  --border: #1e293b;
-  --card: #111827;
+  --primary: #3d82ff;
+  --primary-hover: #6ea1ff;
+  --secondary: #0a1f44;
+  --accent: #33c3ff;
+  --muted: #9aaacb;
+  --border: #16305c;
+  --card: #0b1b3a;
 }
 
 @theme {
@@ -63,4 +72,46 @@ body {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- Animations de l'accueil ---------- */
+@keyframes cs-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes cs-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes cs-kenburns {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.16); }
+}
+.animate-float { animation: cs-float 6s ease-in-out infinite; }
+.animate-float-slow { animation: cs-float 8s ease-in-out infinite; }
+.animate-marquee { animation: cs-marquee 40s linear infinite; }
+.animate-marquee-slow { animation: cs-marquee 70s linear infinite; }
+.pause-on-hover:hover .animate-marquee,
+.pause-on-hover:hover .animate-marquee-slow { animation-play-state: paused; }
+.animate-kenburns { animation: cs-kenburns 9s ease-out forwards; }
+
+/* Mobile : un champ de moins de 16 px déclenche un zoom automatique sur iPhone */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Respecte le réglage « réduire les animations » du téléphone */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

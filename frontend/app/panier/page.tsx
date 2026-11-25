@@ -73,7 +73,7 @@ export default function PanierPage() {
               </div>
               <h2 className="text-xl font-bold text-foreground">Votre panier est vide</h2>
               <p className="text-xs text-muted max-w-sm mx-auto">
-                Découvrez nos smartphones, accessoires et routeurs Wi-Fi haute vitesse disponibles en livraison rapide à Conakry.
+                Découvrez nos smartphones, ordinateurs et accessoires disponibles chez Cellou Store, au Marché Central de Labé.
               </p>
               <Link
                 href="/boutique"
@@ -111,9 +111,10 @@ export default function PanierPage() {
                           <div className="flex items-center space-x-4">
                             <div className="w-20 h-20 rounded-2xl bg-background border border-border overflow-hidden shrink-0">
                               <img
-                                src={(prod as any).images?.[0]?.url || (prod as any).images?.[0]?.image_url || prod.image_url || (prod as any).url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80"}
-
+                                src={prod.image_url || "/brand/product-placeholder.svg"}
                                 alt={prod.name}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover"
                               />
                             </div>
@@ -129,7 +130,7 @@ export default function PanierPage() {
                                 <p className="text-xs text-primary font-semibold">Variante: {varnt.name}</p>
                               )}
                               <p className="text-sm font-black text-primary sm:hidden">
-                                {(prod.price * item.quantity).toLocaleString()} GNF
+                                {(prod.price * item.quantity).toLocaleString("fr-FR")} GNF
                               </p>
                             </div>
                           </div>
@@ -138,15 +139,19 @@ export default function PanierPage() {
                             {/* Quantity Controls */}
                             <div className="flex items-center space-x-2 bg-background border border-border rounded-xl p-1">
                               <button
+                                type="button"
+                                aria-label={`Diminuer la quantité de ${prod.name}`}
                                 onClick={() => updateQuantity(item.id, item.quantity - 1)}
                                 className="p-1 rounded-lg hover:bg-foreground/10 text-muted hover:text-foreground"
                               >
                                 <Minus className="w-3.5 h-3.5" />
                               </button>
-                              <span className="w-8 text-center text-xs font-bold text-foreground">
+                              <span className="w-8 text-center text-xs font-bold text-foreground" aria-live="polite">
                                 {item.quantity}
                               </span>
                               <button
+                                type="button"
+                                aria-label={`Augmenter la quantité de ${prod.name}`}
                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
                                 className="p-1 rounded-lg hover:bg-foreground/10 text-muted hover:text-foreground"
                               >
@@ -155,19 +160,20 @@ export default function PanierPage() {
                             </div>
 
                             {/* Subtotal & Delete */}
-                            <div className="text-right hidden sm:block min-w-[100px]">
+                            <div className="text-right min-w-[90px]">
                               <p className="text-sm font-black text-primary">
-                                {(prod.price * item.quantity).toLocaleString()} GNF
+                                {(prod.price * item.quantity).toLocaleString("fr-FR")} GNF
                               </p>
                               <p className="text-[10px] text-muted font-medium">
-                                {prod.price.toLocaleString()} GNF / un.
+                                {prod.price.toLocaleString("fr-FR")} GNF / un.
                               </p>
                             </div>
 
                             <button
+                              type="button"
                               onClick={() => removeFromCart(item.id)}
                               className="p-2 text-muted hover:text-red-500 transition-colors"
-                              title="Retirer l'article"
+                              aria-label={`Retirer ${prod.name} du panier`}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -204,7 +210,7 @@ export default function PanierPage() {
                       <div>
                         <span className="text-xs font-extrabold text-emerald-500">Coupon {coupon.code}</span>
                         <p className="text-[10px] text-muted">
-                          {coupon.discount_type === "percent" ? `-${coupon.discount_value}% de réduction` : `-${coupon.discount_value.toLocaleString()} GNF`}
+                          {coupon.discount_type === "percent" ? `-${coupon.discount_value}% de réduction` : `-${coupon.discount_value.toLocaleString("fr-FR")} GNF`}
                         </p>
                       </div>
                       <button
@@ -219,7 +225,8 @@ export default function PanierPage() {
                       <div className="flex space-x-2">
                         <input
                           type="text"
-                          placeholder="Ex: AOD10"
+                          placeholder="Code promo"
+                          aria-label="Code promo"
                           value={couponCode}
                           onChange={(e) => setCouponCode(e.target.value)}
                           className="flex-1 px-3.5 py-2.5 bg-background border border-border rounded-xl text-xs font-bold focus:ring-2 focus:ring-primary outline-none uppercase"
@@ -254,24 +261,24 @@ export default function PanierPage() {
                   <div className="space-y-2.5 text-xs">
                     <div className="flex justify-between text-muted font-medium">
                       <span>Sous-total:</span>
-                      <span className="font-bold text-foreground">{totalAmount.toLocaleString()} GNF</span>
+                      <span className="font-bold text-foreground">{totalAmount.toLocaleString("fr-FR")} GNF</span>
                     </div>
 
                     {discountAmount > 0 && (
                       <div className="flex justify-between text-emerald-500 font-bold">
                         <span>Réduction appliquée:</span>
-                        <span>-{discountAmount.toLocaleString()} GNF</span>
+                        <span>-{discountAmount.toLocaleString("fr-FR")} GNF</span>
                       </div>
                     )}
 
                     <div className="flex justify-between text-muted font-medium">
-                      <span>Frais de livraison:</span>
-                      <span className="text-primary font-bold">Gratuit à Conakry</span>
+                      <span>Retrait en boutique :</span>
+                      <span className="text-primary font-bold">Gratuit</span>
                     </div>
 
                     <div className="border-t border-border pt-3 flex justify-between items-center text-sm">
                       <span className="font-extrabold text-foreground">Total à payer:</span>
-                      <span className="font-black text-xl text-primary">{finalAmount.toLocaleString()} GNF</span>
+                      <span className="font-black text-xl text-primary">{finalAmount.toLocaleString("fr-FR")} GNF</span>
                     </div>
                   </div>
 

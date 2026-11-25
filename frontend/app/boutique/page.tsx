@@ -178,7 +178,7 @@ function BoutiqueContent() {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredProducts.map((prod) => {
-                    const imageUrl = prod.images?.[0]?.url || prod.images?.[0]?.image_url || prod.image_url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80";
+                    const imageUrl = prod.images?.[0]?.url || "/brand/product-placeholder.svg";
                     const isFav = isInWishlist(prod.id);
 
 
@@ -188,8 +188,10 @@ function BoutiqueContent() {
                         className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all group flex flex-col justify-between"
                       >
                         {/* Image Frame */}
-                        <div className="relative overflow-hidden aspect-square bg-background dark:bg-slate-800">
+                        <div className="relative overflow-hidden aspect-square bg-background dark:bg-card">
                           <img
+                  loading="lazy"
+                  decoding="async"
                             src={imageUrl}
                             alt={prod.name}
                             className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"

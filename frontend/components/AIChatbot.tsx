@@ -2,6 +2,8 @@
 
 import { API_BASE_URL } from "../utils/config";
 import React, { useState, useRef, useEffect } from "react";
+import { useSiteSettings } from "./SiteSettingsContext";
+import { STORE } from "../utils/site";
 import { Bot, X, Send, Sparkles, ShoppingBag, ChevronRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 
@@ -15,6 +17,7 @@ interface Message {
 }
 
 export default function AIChatbot() {
+  const site = useSiteSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,12 +25,12 @@ export default function AIChatbot() {
     {
       id: "welcome",
       sender: "ai",
-      text: "Bonjour ! Je suis **l'assistant virtuel IA d'AOD Mobile Connect & Tech** 🤖.\n\nComment puis-je vous aider aujourd'hui ? Demandez-moi des informations sur nos smartphones, nos PC portables en stock, nos offres de livraison en Guinée (Labé, Kankan, Kindia...), ou les paiements Orange Money !",
+      text: "Bonjour et bienvenue chez **Cellou Store** 👋\n\nJe suis l'assistant de la boutique. Posez-moi vos questions sur nos smartphones, ordinateurs et accessoires, nos prix, le paiement ou l'adresse de la boutique à Labé.",
       suggestions: [
         "Quels sont vos smartphones en stock ?",
-        "Livrez-vous à Labé ou Kankan ?",
+        "Où se trouve la boutique ?",
         "Comment payer par Orange Money ?",
-        "Prix du MacBook Pro M3 ?"
+        "Avez-vous des codes promo ?"
       ],
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
@@ -86,7 +89,7 @@ export default function AIChatbot() {
       const fallbackMsg: Message = {
         id: `ai_err_${Date.now()}`,
         sender: "ai",
-        text: "Navré, je rencontre une petite difficulté de connexion. Vous pouvez directement nous écrire sur WhatsApp au **+224 629 19 52 03** pour réponse immédiate !",
+        text: `Désolé, je n'arrive pas à me connecter pour le moment. Écrivez-nous directement sur WhatsApp au **${site.phone}** ou au **${site.phoneSecondary}** !`,
         suggestions: ["Contacter sur WhatsApp", "Où se trouve la boutique ?"],
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
@@ -115,7 +118,7 @@ export default function AIChatbot() {
           <button
             onClick={() => setIsOpen(true)}
             className="group relative flex items-center justify-center w-14 h-14 bg-gradient-to-r from-primary via-blue-600 to-indigo-600 text-white rounded-full shadow-2xl hover:scale-110 hover:-translate-y-1 transition-all duration-300 active:scale-95 border-2 border-white/30 focus:outline-none focus:ring-4 focus:ring-primary/40"
-            aria-label="Ouvrir l'Assistant IA"
+            aria-label="Ouvrir l'assistant Cellou Store"
           >
             {/* Pulse Ring */}
             <span className="absolute inset-0 rounded-full bg-primary opacity-40 animate-ping group-hover:hidden"></span>
@@ -132,7 +135,7 @@ export default function AIChatbot() {
             {/* Tooltip on Hover */}
             <span className="absolute right-16 bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap shadow-xl border border-white/10 flex items-center space-x-1.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>Assistant IA AOD</span>
+              <span>Assistant Cellou Store</span>
             </span>
           </button>
         )}
@@ -151,12 +154,12 @@ export default function AIChatbot() {
               </div>
               <div>
                 <div className="flex items-center space-x-2">
-                  <h3 className="font-extrabold text-sm tracking-tight text-white">AOD Bot IA</h3>
+                  <h3 className="font-extrabold text-sm tracking-tight text-white">Assistant Cellou Store</h3>
                   <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    IA Active
+                    En ligne
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-300">Expert Matériel Tech & Conseils Guinée</p>
+                <p className="text-[11px] text-gray-300">{STORE.slogan}</p>
               </div>
             </div>
 
@@ -170,7 +173,7 @@ export default function AIChatbot() {
           </div>
 
           {/* Messages Feed */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs leading-relaxed bg-slate-50/50 dark:bg-slate-950/40">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs leading-relaxed bg-slate-50/50 dark:bg-background/40">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -242,7 +245,7 @@ export default function AIChatbot() {
                 <div className="w-7 h-7 rounded-xl bg-primary/20 text-primary flex items-center justify-center">
                   <Loader2 className="w-4 h-4 animate-spin" />
                 </div>
-                <span>AOD Bot IA réfléchit...</span>
+                <span>L'assistant écrit...</span>
               </div>
             )}
 

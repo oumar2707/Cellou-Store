@@ -11,6 +11,7 @@ import { useTheme } from "./ThemeContext";
 import { useAuth } from "./AuthContext";
 import { useCart } from "./CartContext";
 import { useWishlist } from "./WishlistContext";
+import Logo from "./Logo";
 
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
@@ -52,7 +53,6 @@ export default function Header() {
   const navLinks = [
     { name: "Accueil", path: "/" },
     { name: "Boutique", path: "/boutique" },
-    { name: "Services", path: "/services" },
     { name: "Promotions", path: "/promotions" },
     { name: "Conseils", path: "/blog" },
     { name: "FAQ", path: "/faq" },
@@ -83,11 +83,8 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <span className="text-2xl font-display font-extrabold tracking-tight">
-              <span className="text-primary">AOD</span>{" "}
-              <span className="text-foreground">Mobile</span>
-            </span>
+          <Link href="/" className="flex items-center" aria-label="Cellou Store - Accueil">
+            <Logo />
           </Link>
 
           {/* Desktop Navigation */}
@@ -113,7 +110,7 @@ export default function Header() {
             <button
               onClick={toggleTheme}
               className="p-2.5 rounded-xl bg-foreground/5 text-foreground hover:bg-foreground/10 transition-colors"
-              aria-label="Toggle theme"
+              aria-label="Changer de thème (clair / sombre)"
             >
               {theme === "light" ? (
                 <Moon className="w-4 h-4" />
@@ -159,7 +156,9 @@ export default function Header() {
                 >
                   <div className="w-7 h-7 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center overflow-hidden border border-primary/20">
                     {user.customer?.avatar_url ? (
-                      <img src={user.customer.avatar_url} alt="" className="w-full h-full object-cover" />
+                      <img
+                  loading="lazy"
+                  decoding="async" src={user.customer.avatar_url} alt="" className="w-full h-full object-cover" />
                     ) : (
                       user.full_name?.charAt(0).toUpperCase() || "C"
                     )}
@@ -266,10 +265,11 @@ export default function Header() {
           </div>
 
           {/* Mobile Menu Buttons */}
-          <div className="flex md:hidden items-center space-x-2">
+          <div className="flex lg:hidden items-center space-x-2">
             <Link
               href="/panier"
-              className="relative p-2 rounded-lg bg-primary/10 text-primary"
+              className="md:hidden relative p-2 rounded-lg bg-primary/10 text-primary"
+              aria-label={`Panier (${cartCount} article${cartCount > 1 ? "s" : ""})`}
             >
               <ShoppingBag className="w-5 h-5" />
               {cartCount > 0 && (
@@ -281,8 +281,8 @@ export default function Header() {
 
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg bg-foreground/5 text-foreground hover:bg-foreground/10 transition-colors"
-              aria-label="Toggle theme"
+              className="md:hidden p-2 rounded-lg bg-foreground/5 text-foreground hover:bg-foreground/10 transition-colors"
+              aria-label="Changer de thème (clair / sombre)"
             >
               {theme === "light" ? (
                 <Moon className="w-5 h-5" />
@@ -293,7 +293,8 @@ export default function Header() {
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="p-2 rounded-lg text-foreground hover:bg-foreground/5 transition-colors"
-              aria-label="Open menu"
+              aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={isOpen}
             >
               {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -303,7 +304,7 @@ export default function Header() {
 
       {/* Mobile Drawer */}
       {isOpen && (
-        <div className="md:hidden glass border-b border-border absolute top-full left-0 right-0 py-4 px-6 shadow-xl animate-in slide-in-from-top duration-200">
+        <div className="lg:hidden glass border-b border-border absolute top-full left-0 right-0 py-4 px-6 shadow-xl animate-in slide-in-from-top duration-200">
           <nav className="flex flex-col space-y-2">
             {navLinks.map((link) => (
               <Link

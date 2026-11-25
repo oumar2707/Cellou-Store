@@ -95,19 +95,19 @@ export default function AdminUsers() {
 
   if (user?.role !== "super_admin") {
     return (
-      <div className="text-white text-center py-16 bg-white/5 border border-white/5 rounded-2xl p-6">
+      <div className="text-foreground text-center py-16 bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl p-6">
         <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
         <p className="text-sm font-bold">Accès Refusé</p>
-        <p className="text-slate-500 text-xs mt-1">Seul le super administrateur peut gérer les comptes utilisateurs.</p>
+        <p className="text-muted text-xs mt-1">Seul le super administrateur peut gérer les comptes utilisateurs.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-8 text-foreground">
       <div>
         <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion des Utilisateurs</h1>
-        <p className="text-slate-400 text-xs mt-1">Gérez les comptes d'administration et d'édition.</p>
+        <p className="text-muted text-xs mt-1">Gérez les comptes d'administration et d'édition.</p>
       </div>
 
       {success && (
@@ -126,49 +126,49 @@ export default function AdminUsers() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Form */}
-        <div className="bg-white/5 border border-white/5 rounded-2xl p-6 space-y-4">
-          <h3 className="font-bold text-sm flex items-center space-x-2 border-b border-white/5 pb-3">
+        <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl p-6 space-y-4">
+          <h3 className="font-bold text-sm flex items-center space-x-2 border-b border-border dark:border-white/5 pb-3">
             <Plus className="w-4 h-4 text-primary" />
             <span>Nouveau Compte</span>
           </h3>
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs text-slate-200">
+          <form onSubmit={handleSubmit} className="space-y-4 text-xs text-foreground/90">
             <div>
-              <label className="block text-slate-400 mb-1.5 font-bold uppercase">Nom Complet *</label>
+              <label className="block text-muted mb-1.5 font-bold uppercase">Nom Complet *</label>
               <input
                 type="text" required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Ex: Amadou Diallo"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1.5 font-bold uppercase">Adresse Email *</label>
+              <label className="block text-muted mb-1.5 font-bold uppercase">Adresse Email *</label>
               <input
                 type="email" required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Ex: amadou@aodmobileconnect.com"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                placeholder="Ex : amadou@celloustore.com"
+                className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1.5 font-bold uppercase">Mot de Passe *</label>
+              <label className="block text-muted mb-1.5 font-bold uppercase">Mot de Passe *</label>
               <input
                 type="password" required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Ex: AodDiallo2026!"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1.5 font-bold uppercase">Rôle *</label>
+              <label className="block text-muted mb-1.5 font-bold uppercase">Rôle *</label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full bg-[#0f172a] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                className="w-full bg-card border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               >
                 <option value="editor">Éditeur (Blog + FAQ)</option>
                 <option value="admin">Administrateur (Produits + Services)</option>
@@ -189,25 +189,25 @@ export default function AdminUsers() {
           {loading ? (
             <div className="space-y-4">
               {Array(3).fill(0).map((_, i) => (
-                <div key={i} className="h-16 bg-white/5 rounded-2xl animate-pulse"></div>
+                <div key={i} className="h-16 bg-card dark:bg-white/5 rounded-2xl animate-pulse"></div>
               ))}
             </div>
           ) : (
-            <div className="bg-white/5 border border-white/5 rounded-2xl overflow-hidden">
+            <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl overflow-hidden">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-white/5 border-b border-white/10 text-slate-400">
+                  <tr className="bg-card dark:bg-white/5 border-b border-border dark:border-white/10 text-muted">
                     <th className="p-4 font-bold uppercase tracking-wider">Utilisateur</th>
                     <th className="p-4 font-bold uppercase tracking-wider">Email</th>
                     <th className="p-4 font-bold uppercase tracking-wider">Rôle</th>
                     <th className="p-4 font-bold uppercase tracking-wider text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-border dark:divide-white/5">
                   {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-white/5">
-                      <td className="p-4 font-semibold text-slate-200">{u.full_name}</td>
-                      <td className="p-4 text-slate-400">{u.email}</td>
+                    <tr key={u.id} className="hover:bg-foreground/5 dark:hover:bg-white/5">
+                      <td className="p-4 font-semibold text-foreground/90">{u.full_name}</td>
+                      <td className="p-4 text-muted">{u.email}</td>
                       <td className="p-4">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           u.role === "super_admin"

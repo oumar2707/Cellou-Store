@@ -53,7 +53,7 @@ function AdminSidebar({ onClose }: { onClose?: () => void }) {
   );
 
   return (
-    <aside className="flex flex-col h-full bg-card dark:bg-[#090d16] border-r border-border dark:border-white/5 w-64 shrink-0">
+    <aside className="flex flex-col h-full bg-card dark:bg-card border-r border-border dark:border-white/5 w-64 shrink-0">
       {/* Logo */}
       <div className="p-5 border-b border-border dark:border-white/5 flex items-center justify-between">
         <Link href="/admin" className="flex items-center space-x-2.5">
@@ -61,8 +61,8 @@ function AdminSidebar({ onClose }: { onClose?: () => void }) {
             <Smartphone className="w-4 h-4 text-primary" />
           </div>
           <div>
-            <span className="text-sm font-display font-extrabold text-white">
-              <span className="text-primary">AOD</span> Admin
+            <span className="text-sm font-display font-extrabold text-foreground">
+              <span className="text-primary">Cellou</span> Admin
             </span>
           </div>
         </Link>
@@ -149,7 +149,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background dark:bg-[#090d16] flex items-center justify-center">
+      <div className="min-h-screen bg-background dark:bg-card flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-muted dark:text-slate-400 text-sm">Vérification de la session...</p>
@@ -162,7 +162,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   if (!user || user.role === "customer") return null;
 
   return (
-    <div className="min-h-screen bg-background dark:bg-[#0c1120] flex">
+    <div className="min-h-screen bg-background dark:bg-background flex">
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex">
         <AdminSidebar />
@@ -181,7 +181,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
       {/* Main content */}
       <div className="flex-grow flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="bg-card dark:bg-[#090d16] border-b border-border dark:border-white/5 px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
+        <header className="bg-card dark:bg-card border-b border-border dark:border-white/5 px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
           <button
             onClick={() => setSidebarOpen(true)}
             className="lg:hidden text-muted dark:text-slate-400 hover:text-foreground dark:hover:text-white p-1"

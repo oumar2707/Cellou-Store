@@ -102,8 +102,8 @@ export default function AdminOrdersPage() {
       accessorKey: "order_number",
       cell: (o) => (
         <div>
-          <span className="font-bold font-mono text-white text-xs block">{o.order_number}</span>
-          <span className="text-[10px] text-slate-400">{new Date(o.created_at).toLocaleDateString()}</span>
+          <span className="font-bold font-mono text-foreground text-xs block">{o.order_number}</span>
+          <span className="text-[10px] text-muted">{new Date(o.created_at).toLocaleDateString()}</span>
         </div>
       )
     },
@@ -135,7 +135,7 @@ export default function AdminOrdersPage() {
           livree: { label: "Livrée", color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" },
           annulee: { label: "Annulée", color: "bg-rose-500/10 text-rose-400 border-rose-500/20" }
         };
-        const s = statuses[o.status] || { label: o.status, color: "bg-slate-500/10 text-slate-400" };
+        const s = statuses[o.status] || { label: o.status, color: "bg-slate-500/10 text-muted" };
         return (
           <span className={`px-2.5 py-1 rounded-full border text-[11px] font-bold ${s.color}`}>
             {s.label}
@@ -151,7 +151,7 @@ export default function AdminOrdersPage() {
             setSelectedOrder(o);
             setIsDetailOpen(true);
           }}
-          className="flex items-center space-x-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-xs font-semibold text-slate-300 transition-colors"
+          className="flex items-center space-x-1.5 px-3 py-1.5 bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 border border-border dark:border-white/10 rounded-xl text-xs font-semibold text-foreground/80 transition-colors"
         >
           <Eye className="w-3.5 h-3.5" />
           <span>Détails</span>
@@ -161,7 +161,7 @@ export default function AdminOrdersPage() {
   ];
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <AdminToast toasts={toasts} onDismiss={removeToast} />
 
       {/* Header */}
@@ -171,7 +171,7 @@ export default function AdminOrdersPage() {
             <ShoppingCart className="w-6 h-6 text-primary" />
             <span>Gestion des Commandes</span>
           </h1>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-muted text-xs mt-1">
             Suivi des ventes, traitement des commandes et facturation client.
           </p>
         </div>
@@ -197,9 +197,9 @@ export default function AdminOrdersPage() {
         >
           <div className="space-y-6 text-xs">
             {/* Status Controller */}
-            <div className="bg-white/5 border border-white/10 p-4 rounded-xl flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-card dark:bg-white/5 border border-border dark:border-white/10 p-4 rounded-xl flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="text-slate-400 block mb-1 font-semibold">Changer le statut :</span>
+                <span className="text-muted block mb-1 font-semibold">Changer le statut :</span>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleUpdateStatus(selectedOrder.id, "confirmee")}
@@ -231,13 +231,13 @@ export default function AdminOrdersPage() {
 
             {/* Items List */}
             <div>
-              <h4 className="font-bold text-slate-300 mb-2 uppercase tracking-wider text-[11px]">Articles commandés</h4>
-              <div className="bg-white/5 border border-white/5 rounded-xl divide-y divide-white/5">
+              <h4 className="font-bold text-foreground/80 mb-2 uppercase tracking-wider text-[11px]">Articles commandés</h4>
+              <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-xl divide-y divide-border dark:divide-white/5">
                 {selectedOrder.items.map((item, idx) => (
                   <div key={idx} className="p-3 flex items-center justify-between">
                     <div>
-                      <span className="font-bold text-white block">{item.product_name}</span>
-                      <span className="text-slate-400">{Number(item.unit_price).toLocaleString("fr-FR")} GNF x {item.quantity}</span>
+                      <span className="font-bold text-foreground block">{item.product_name}</span>
+                      <span className="text-muted">{Number(item.unit_price).toLocaleString("fr-FR")} GNF x {item.quantity}</span>
                     </div>
                     <span className="font-extrabold text-emerald-400">
                       {Number(item.subtotal).toLocaleString("fr-FR")} GNF
@@ -248,8 +248,8 @@ export default function AdminOrdersPage() {
             </div>
 
             {/* Total summary */}
-            <div className="bg-white/5 p-4 rounded-xl flex justify-between items-center text-sm font-bold border border-white/10">
-              <span className="text-slate-300">Total Général</span>
+            <div className="bg-card dark:bg-white/5 p-4 rounded-xl flex justify-between items-center text-sm font-bold border border-border dark:border-white/10">
+              <span className="text-foreground/80">Total Général</span>
               <span className="text-emerald-400 font-display text-base">
                 {Number(selectedOrder.total_amount).toLocaleString("fr-FR")} GNF
               </span>

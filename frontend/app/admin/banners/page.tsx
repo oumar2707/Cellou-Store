@@ -42,9 +42,12 @@ export default function AdminBannersPage() {
   };
 
   const fetchBanners = async () => {
+    if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/banners/`);
+      const res = await fetch(`${API_BASE_URL}/banners/all`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       if (res.ok) {
         setBanners(await res.json());
       }
@@ -58,7 +61,8 @@ export default function AdminBannersPage() {
 
   useEffect(() => {
     fetchBanners();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   const handleOpenModal = (banner?: Banner) => {
     if (banner) {
@@ -145,7 +149,7 @@ export default function AdminBannersPage() {
     {
       header: "Visuel",
       cell: (b) => (
-        <div className="w-16 h-10 rounded-lg bg-white/10 overflow-hidden border border-white/10 shrink-0">
+        <div className="w-16 h-10 rounded-lg bg-foreground/5 dark:bg-white/10 overflow-hidden border border-border dark:border-white/10 shrink-0">
           <img src={b.image_url} alt={b.title} className="w-full h-full object-cover" />
         </div>
       )
@@ -153,12 +157,12 @@ export default function AdminBannersPage() {
     {
       header: "Titre",
       accessorKey: "title",
-      cell: (b) => <span className="font-bold text-white block">{b.title}</span>
+      cell: (b) => <span className="font-bold text-foreground block">{b.title}</span>
     },
     {
       header: "Lien Redirection",
       cell: (b) => (
-        <span className="text-slate-300 font-mono text-xs flex items-center space-x-1">
+        <span className="text-foreground/80 font-mono text-xs flex items-center space-x-1">
           <span className="truncate max-w-[150px]">{b.target_url || "/"}</span>
           {b.target_url && <ExternalLink className="w-3 h-3 text-primary shrink-0" />}
         </span>
@@ -166,7 +170,7 @@ export default function AdminBannersPage() {
     },
     {
       header: "Emplacement",
-      cell: (b) => <span className="font-bold text-white capitalize">{b.position}</span>
+      cell: (b) => <span className="font-bold text-foreground capitalize">{b.position}</span>
     },
     {
       header: "Statut",
@@ -189,7 +193,7 @@ export default function AdminBannersPage() {
         <div className="flex items-center space-x-2">
           <button
             onClick={() => handleOpenModal(b)}
-            className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 rounded-lg border border-border dark:border-white/10 hover:bg-foreground/10 dark:hover:bg-white/10 text-foreground/80 hover:text-foreground transition-colors"
           >
             <Edit className="w-3.5 h-3.5" />
           </button>
@@ -205,7 +209,7 @@ export default function AdminBannersPage() {
   ];
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <AdminToast toasts={toasts} onDismiss={removeToast} />
 
       {/* Header */}
@@ -215,7 +219,7 @@ export default function AdminBannersPage() {
             <ImageIcon className="w-6 h-6 text-primary" />
             <span>Gestion des Bannières & Slides</span>
           </h1>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-muted text-xs mt-1">
             Gérez les visuels publicitaires et carrousels d'accueil pour promouvoir les offres phares.
           </p>
         </div>
@@ -246,51 +250,51 @@ export default function AdminBannersPage() {
       >
         <form onSubmit={handleSave} className="space-y-4 text-xs">
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">Titre Principal *</label>
+            <label className="block text-foreground/80 font-semibold mb-1">Titre Principal *</label>
             <input
               type="text"
               required
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="ex: Arrivage Réseau 5G Ultra Rapide"
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary font-bold"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary font-bold"
             />
           </div>
 
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">URL de l'image *</label>
+            <label className="block text-foreground/80 font-semibold mb-1">URL de l'image *</label>
             <input
               type="url"
               required
               value={formData.image_url}
               onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
               placeholder="https://..."
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Lien de Redirection</label>
+              <label className="block text-foreground/80 font-semibold mb-1">Lien de Redirection</label>
               <input
                 type="text"
                 value={formData.target_url}
                 onChange={(e) => setFormData({ ...formData, target_url: e.target.value })}
                 placeholder="ex: /boutique"
-                className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
               />
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Emplacement (Position)</label>
+              <label className="block text-foreground/80 font-semibold mb-1">Emplacement (Position)</label>
               <select
                 value={formData.position}
                 onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
               >
-                <option value="hero" className="bg-[#0f172a]">Bannière d'Accueil (Hero)</option>
-                <option value="sidebar" className="bg-[#0f172a]">Barre Latérale (Sidebar)</option>
-                <option value="footer_banner" className="bg-[#0f172a]">Bas de page (Footer)</option>
+                <option value="hero" className="bg-card">Bannière d'Accueil (Hero)</option>
+                <option value="sidebar" className="bg-card">Barre Latérale (Sidebar)</option>
+                <option value="footer_banner" className="bg-card">Bas de page (Footer)</option>
               </select>
             </div>
           </div>
@@ -301,18 +305,18 @@ export default function AdminBannersPage() {
               id="is_active_banner"
               checked={formData.is_active}
               onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-              className="rounded bg-white/5 border-white/10 text-primary focus:ring-0 w-4 h-4"
+              className="rounded bg-card dark:bg-white/5 border-border dark:border-white/10 text-primary focus:ring-0 w-4 h-4"
             />
-            <label htmlFor="is_active_banner" className="text-slate-300 font-semibold">
+            <label htmlFor="is_active_banner" className="text-foreground/80 font-semibold">
               Activer et afficher cette bannière sur le site
             </label>
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-white/5">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-border dark:border-white/5">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl font-semibold text-slate-300"
+              className="px-4 py-2 bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 border border-border dark:border-white/10 rounded-xl font-semibold text-foreground/80"
             >
               Annuler
             </button>

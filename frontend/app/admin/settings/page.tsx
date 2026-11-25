@@ -14,6 +14,7 @@ export default function AdminSettings() {
   const [form, setForm] = useState({
     store_address: "",
     store_phone: "",
+    store_phone_secondary: "",
     store_whatsapp: "",
     store_email: "",
     store_hours: ""
@@ -30,6 +31,7 @@ export default function AdminSettings() {
           setForm({
             store_address: data.store_address || "",
             store_phone: data.store_phone || "",
+            store_phone_secondary: data.store_phone_secondary || "",
             store_whatsapp: data.store_whatsapp || "",
             store_email: data.store_email || "",
             store_hours: data.store_hours || ""
@@ -71,19 +73,19 @@ export default function AdminSettings() {
 
   if (loading) {
     return (
-      <div className="space-y-4 text-white">
+      <div className="space-y-4 text-foreground">
         <h1 className="text-2xl font-bold font-display">Paramètres</h1>
-        <div className="h-64 bg-white/5 border border-white/5 rounded-2xl animate-pulse"></div>
+        <div className="h-64 bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl animate-pulse"></div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 text-white max-w-2xl">
+    <div className="space-y-8 text-foreground max-w-2xl">
       {/* Title */}
       <div>
         <h1 className="text-2xl font-display font-extrabold tracking-tight">Paramètres du Site</h1>
-        <p className="text-slate-400 text-xs mt-1">Mettez à jour les coordonnées affichées sur le site.</p>
+        <p className="text-muted text-xs mt-1">Mettez à jour les coordonnées affichées sur le site.</p>
       </div>
 
       {success && (
@@ -101,60 +103,69 @@ export default function AdminSettings() {
       )}
 
       {/* Settings Form */}
-      <form onSubmit={handleSubmit} className="bg-white/5 border border-white/5 rounded-2xl p-6 md:p-8 space-y-5 text-xs text-slate-200">
-        <h3 className="font-bold text-sm flex items-center space-x-2 border-b border-white/5 pb-3">
+      <form onSubmit={handleSubmit} className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl p-6 md:p-8 space-y-5 text-xs text-foreground/90">
+        <h3 className="font-bold text-sm flex items-center space-x-2 border-b border-border dark:border-white/5 pb-3">
           <Settings className="w-4 h-4 text-primary" />
           <span>Informations Générales</span>
         </h3>
 
         <div>
-          <label className="block text-slate-400 mb-1.5 font-bold uppercase">Adresse Physique</label>
+          <label className="block text-muted mb-1.5 font-bold uppercase">Adresse Physique</label>
           <input
             type="text"
             value={form.store_address}
             onChange={(e) => setForm(f => ({ ...f, store_address: e.target.value }))}
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+            className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
-            <label className="block text-slate-400 mb-1.5 font-bold uppercase">Téléphone</label>
+            <label className="block text-muted mb-1.5 font-bold uppercase">Téléphone</label>
             <input
               type="text"
               value={form.store_phone}
               onChange={(e) => setForm(f => ({ ...f, store_phone: e.target.value }))}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+              className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
             />
           </div>
           <div>
-            <label className="block text-slate-400 mb-1.5 font-bold uppercase">WhatsApp (numéro international)</label>
+            <label className="block text-muted mb-1.5 font-bold uppercase">Second téléphone</label>
+            <input
+              type="text"
+              value={form.store_phone_secondary}
+              onChange={(e) => setForm(f => ({ ...f, store_phone_secondary: e.target.value }))}
+              className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1.5 font-bold uppercase">WhatsApp (numéro international)</label>
             <input
               type="text"
               value={form.store_whatsapp}
               onChange={(e) => setForm(f => ({ ...f, store_whatsapp: e.target.value }))}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+              className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-slate-400 mb-1.5 font-bold uppercase">Adresse Email</label>
+          <label className="block text-muted mb-1.5 font-bold uppercase">Adresse Email</label>
           <input
             type="email"
             value={form.store_email}
             onChange={(e) => setForm(f => ({ ...f, store_email: e.target.value }))}
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+            className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
           />
         </div>
 
         <div>
-          <label className="block text-slate-400 mb-1.5 font-bold uppercase">Horaires d'Ouverture</label>
+          <label className="block text-muted mb-1.5 font-bold uppercase">Horaires d'Ouverture</label>
           <input
             type="text"
             value={form.store_hours}
             onChange={(e) => setForm(f => ({ ...f, store_hours: e.target.value }))}
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+            className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
           />
         </div>
 

@@ -44,7 +44,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#090d16] via-[#0a1128] to-blue-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#050f24] via-[#0a1f44] to-[#0b2f7a] flex items-center justify-center p-4">
       {/* Background decoration */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
@@ -56,7 +56,7 @@ export default function LoginPage() {
             <Smartphone className="w-8 h-8 text-primary" />
           </div>
           <h1 className="text-2xl font-display font-extrabold text-white">
-            <span className="text-primary">AOD</span> Mobile Admin
+            <span className="text-primary">Cellou Store</span> Admin
           </h1>
           <p className="text-slate-400 text-sm mt-1">Espace de gestion sécurisé</p>
         </div>
@@ -82,7 +82,7 @@ export default function LoginPage() {
                 <input
                   type="email"
                   required
-                  placeholder="admin@aodmobileconnect.com"
+                  placeholder="admin@celloustore.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
@@ -138,7 +138,7 @@ export default function LoginPage() {
         </div>
 
         <p className="text-center text-xs text-slate-600 mt-6">
-          Accès réservé au personnel AOD Mobile Connect & Tech
+          Accès réservé au personnel de Cellou Store
         </p>
       </div>
     </div>

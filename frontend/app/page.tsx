@@ -2,518 +2,666 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Smartphone,
   Laptop,
+  Headphones,
   Wifi,
-  Wrench,
+  Watch,
+  Glasses,
+  Backpack,
+  Shirt,
   ChevronRight,
   ShieldCheck,
-  Zap,
   Clock,
   ArrowRight,
   MessageCircle,
-  FileText,
   Star,
-  CheckCircle,
+  MapPin,
+  ShoppingBag,
+  ShoppingCart,
+  Phone,
+  Tag,
+  BadgePercent,
+  HeartHandshake,
+  Sparkles,
 } from "lucide-react";
 
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
-import { getProducts, getServices, getTestimonials } from "../utils/api";
+import { useSiteSettings } from "../components/SiteSettingsContext";
+import { useCart } from "../components/CartContext";
+import { getActiveBanners, getCategories, getProducts, getTestimonials } from "../utils/api";
+import { STORE, telHref, whatsappHref } from "../utils/site";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const PLACEHOLDER_IMAGE = "/brand/product-placeholder.svg";
+
+/** Photos haute résolution (Unsplash, licence libre) */
+const hd = (id: string, w = 1920) => `https://images.unsplash.com/photo-${id}?w=${w}&auto=format&fit=crop&q=80`;
+/** Plusieurs tailles : le navigateur choisit selon l'écran (économise les données mobiles) */
+const srcSetOf = (src: string) =>
+  [640, 1080, 1600, 2400].map((w) => `${src.replace(/w=\d+/, `w=${w}`)} ${w}w`).join(", ");
+
+const HERO_SLIDES = [
+  { src: hd("1512499617640-c74ae3a79d37"), alt: "Smartphone allumé sur fond de néons bleus" },
+  { src: hd("1491933382434-500287f9b54b"), alt: "Smartphone, montre connectée et ordinateur" },
+  { src: hd("1619134778706-7015533a6150"), alt: "Montre homme au cadran bleu" },
+  { src: hd("1572635196237-14b3f281503f"), alt: "Lunettes de soleil noires" },
+  { src: hd("1610945265064-0e34e5519bbf"), alt: "Smartphone Samsung Galaxy" },
+  { src: hd("1517336714731-489689fd1ca8"), alt: "Ordinateur portable éclairé" },
+];
+
+/** Photo et icône de chaque rayon */
+function categoryVisual(slug: string) {
+  const s = slug.toLowerCase();
+  if (s.includes("montre")) return { Icon: Watch, img: hd("1619134778706-7015533a6150", 800) };
+  if (s.includes("lunette")) return { Icon: Glasses, img: hd("1511499767150-a48a237f0083", 800) };
+  if (s.includes("casquette")) return { Icon: Shirt, img: hd("1521369909029-2afed882baee", 800) };
+  if (s.includes("sac")) return { Icon: Backpack, img: hd("1553062407-98eeb64c6a62", 800) };
+  if (s.includes("ordinateur")) return { Icon: Laptop, img: hd("1517336714731-489689fd1ca8", 800) };
+  if (s.includes("routeur") || s.includes("wifi") || s.includes("wi-fi")) return { Icon: Wifi, img: hd("1544197150-b99a580bb7a8", 800) };
+  if (s.includes("accessoire")) return { Icon: Headphones, img: hd("1606220588913-b3aacb4d2f46", 800) };
+  return { Icon: Smartphone, img: hd("1598327105666-5b89351aff97", 800) };
+}
+
+const NEW_SHELVES = ["montres", "lunettes", "casquettes", "sacs-et-divers"];
+
+const STRENGTHS = [
+  { Icon: ShieldCheck, title: "Qualité garantie", text: "Des produits vérifiés avant chaque vente." },
+  { Icon: BadgePercent, title: "Prix abordables", text: "Les meilleurs prix du Marché Central." },
+  { Icon: HeartHandshake, title: "Accueil chaleureux", text: "Une équipe à votre écoute, 7 jours sur 7." },
+  { Icon: Headphones, title: "Service professionnel", text: "Conseils et assistance avant et après l'achat." },
+];
+
+/** Apparition douce au défilement */
+const reveal = {
+  initial: { opacity: 0, y: 32 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-60px" },
+  transition: { duration: 0.6, ease: "easeOut" as const },
+};
+
+function ProductCard({ prod, index = 0, compact = false }: { prod: any; index?: number; compact?: boolean }) {
+  const site = useSiteSettings();
+  const { addToCart } = useCart();
+  const imageUrl = prod.images?.[0]?.url || PLACEHOLDER_IMAGE;
+  const discounted = prod.compare_at_price && prod.compare_at_price > prod.price;
+  const out = (prod.stock_quantity ?? 0) <= 0;
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.5, delay: (index % 4) * 0.08 }}
+      whileHover={{ y: -8 }}
+      className={`group bg-card border border-border rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/15 hover:border-primary/30 transition-[box-shadow,border-color] duration-300 flex flex-col ${compact ? "w-56 sm:w-64 shrink-0" : ""}`}
+    >
+      <Link href={`/boutique/${prod.slug}`} className="relative block aspect-square overflow-hidden bg-background">
+        <img
+          src={imageUrl}
+          alt={prod.name}
+          loading="lazy"
+          decoding="async"
+          width={500}
+          height={500}
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+        />
+        <span className="absolute inset-0 bg-gradient-to-t from-secondary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        {discounted && (
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 bg-primary text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg">
+            <Tag className="w-3 h-3" aria-hidden="true" /> Promo
+          </span>
+        )}
+        {prod.category?.name && (
+          <span className="absolute top-3 right-3 bg-white/90 dark:bg-secondary/90 text-foreground text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur">
+            {prod.category.name}
+          </span>
+        )}
+      </Link>
+      <div className="p-3 sm:p-4 flex-grow flex flex-col justify-between gap-3">
+        <div>
+          {prod.brand && <span className="text-[11px] text-muted block">{prod.brand}</span>}
+          <h3 className="font-bold text-sm sm:text-base text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+            <Link href={`/boutique/${prod.slug}`}>{prod.name}</Link>
+          </h3>
+          <p className="mt-1.5">
+            <span className="text-base sm:text-lg font-extrabold text-foreground">
+              {prod.price.toLocaleString("fr-FR")} {prod.currency}
+            </span>
+            {discounted && (
+              <span className="ml-2 text-xs text-muted line-through">
+                {prod.compare_at_price.toLocaleString("fr-FR")}
+              </span>
+            )}
+          </p>
+        </div>
+        <div className="grid grid-cols-[1fr_auto] gap-2">
+          <button
+            type="button"
+            disabled={out}
+            onClick={() => addToCart(prod)}
+            className="inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <ShoppingCart className="w-3.5 h-3.5" aria-hidden="true" />
+            {out ? "Épuisé" : "Ajouter"}
+          </button>
+          <a
+            href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, je suis intéressé(e) par « ${prod.name} » (${prod.price.toLocaleString("fr-FR")} GNF).`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Commander ${prod.name} sur WhatsApp`}
+            className="inline-flex items-center justify-center w-10 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
 
 export default function Home() {
-  const [products, setProducts] = useState<any[]>([]);
-  const [services, setServices] = useState<any[]>([]);
+  const site = useSiteSettings();
+  const reduceMotion = useReducedMotion();
+  const [slide, setSlide] = useState(0);
+  const [featured, setFeatured] = useState<any[]>([]);
+  const [arrivals, setArrivals] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [testimonials, setTestimonials] = useState<any[]>([]);
+  const [banners, setBanners] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Diaporama du haut de page
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = setInterval(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), 6000);
+    return () => clearInterval(timer);
+  }, [reduceMotion]);
 
   useEffect(() => {
     async function loadData() {
-      try {
-        const [prodData, servData, testData] = await Promise.all([
-          getProducts({ featured: true }),
-          getServices({ featured: true }),
-          getTestimonials(),
-        ]);
-        setProducts(prodData);
-        setServices(servData);
-        setTestimonials(testData);
-      } catch (err) {
-        console.error("Error loading home page data", err);
-      } finally {
-        setLoading(false);
-      }
+      const [all, featuredList, cats, testData, bannerData] = await Promise.all([
+        getProducts(),
+        getProducts({ featured: true }),
+        getCategories(),
+        getTestimonials(),
+        getActiveBanners(),
+      ]);
+      // Nouveautés : rayons des affiches, photos de la boutique en premier
+      const newOnes = all
+        .filter((p: any) => NEW_SHELVES.includes(p.category?.slug))
+        .sort((a: any, b: any) => {
+          const local = (p: any) => (p.images?.[0]?.url || "").startsWith("/products/") ? 0 : 1;
+          return local(a) - local(b) || b.id - a.id;
+        });
+      setArrivals(newOnes);
+      setFeatured(featuredList.length > 0 ? featuredList : all);
+      setCategories(cats);
+      setTestimonials(testData);
+      setBanners(bannerData.filter((b: any) => !b.position || b.position === "hero"));
+      setLoading(false);
     }
     loadData();
   }, []);
 
-  const categories = [
-    {
-      name: "Smartphones",
-      icon: <Smartphone className="w-8 h-8 text-primary" />,
-      desc: "iPhone, Samsung, Xiaomi et accessoires mobiles de protection.",
-      link: "/boutique?category=smartphones",
-      color: "from-blue-500/20 to-indigo-500/20",
+  const floatingCards = arrivals.slice(0, 3);
+
+  const localBusinessJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ElectronicsStore",
+    name: STORE.name,
+    slogan: STORE.slogan,
+    telephone: site.phone.replace(/\s/g, ""),
+    email: site.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Marché Central, en face d'OraBank",
+      addressLocality: STORE.city,
+      addressCountry: "GN",
     },
-    {
-      name: "Ordinateurs & Tech",
-      icon: <Laptop className="w-8 h-8 text-indigo-500" />,
-      desc: "MacBook, laptops Windows, ordinateurs de bureau et composants.",
-      link: "/boutique?category=ordinateurs",
-      color: "from-purple-500/20 to-pink-500/20",
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     },
-    {
-      name: "Routeurs & Réseaux",
-      icon: <Wifi className="w-8 h-8 text-emerald-500" />,
-      desc: "Modems 4G/5G, routeurs Wi-Fi 6 et solutions Internet performantes.",
-      link: "/boutique?category=reseaux",
-      color: "from-emerald-500/20 to-teal-500/20",
-    },
-    {
-      name: "Services & Support",
-      icon: <Wrench className="w-8 h-8 text-amber-500" />,
-      desc: "Installation OS, configuration réseau et dépannage à domicile.",
-      link: "/services",
-      color: "from-amber-500/20 to-orange-500/20",
-    },
-  ];
+    currenciesAccepted: "GNF",
+  };
+
+  const shelfNames = categories.length > 0
+    ? categories.map((c: any) => c.name)
+    : ["Téléphones", "Accessoires", "Montres", "Lunettes", "Casquettes", "Sacs & Divers"];
 
   return (
     <>
       <Header />
-      
-      {/* Local SEO JSON-LD Structured Data */}
+
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "LocalBusiness",
-            "name": "AOD Mobile Connect & Tech",
-            "image": "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=800&auto=format&fit=crop&q=80",
-            "telephone": "+224629195203",
-            "email": "contact@aodmobileconnect.com",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "Kaloum",
-              "addressLocality": "Conakry",
-              "addressCountry": "GN"
-            },
-            "openingHoursSpecification": {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-              "opens": "08:30",
-              "closes": "19:00"
-            },
-            "priceRange": "$$"
-          })
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, "\\u003c") }}
       />
 
-      <main className="flex-grow pt-20">
-        {/* HERO SECTION */}
-        <section className="relative overflow-hidden py-24 md:py-32 bg-gradient-to-br from-secondary via-secondary to-blue-950 text-white">
-          {/* Tech background images grid */}
-          <div className="absolute inset-0 opacity-20">
-            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1920&auto=format&fit=crop&q=80')` }}></div>
-            <div className="absolute inset-0 bg-gradient-to-br from-secondary/90 via-secondary/80 to-blue-950/90"></div>
-          </div>
-          {/* Decorative blur circles */}
-          <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-primary/20 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl"></div>
+      <main className="flex-grow pt-20 overflow-x-hidden">
+        {/* ================= HERO : diaporama en arrière-plan ================= */}
+        <section className="relative isolate overflow-hidden min-h-[82vh] lg:min-h-[88vh] flex items-center text-white bg-secondary">
+          {HERO_SLIDES.map((s, i) => (
+            <div
+              key={s.src}
+              aria-hidden={i !== slide}
+              className={`absolute inset-0 -z-20 transition-opacity duration-[1500ms] ease-in-out ${i === slide ? "opacity-100" : "opacity-0"}`}
+            >
+              <img
+                src={s.src}
+                srcSet={srcSetOf(s.src)}
+                sizes="100vw"
+                alt={s.alt}
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : "low"}
+                decoding="async"
+                className={`w-full h-full object-cover ${i === slide && !reduceMotion ? "animate-kenburns" : ""}`}
+              />
+            </div>
+          ))}
+          {/* Voile bleu marine pour la lisibilité du texte */}
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-secondary via-secondary/85 to-secondary/30" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-secondary/80 via-transparent to-transparent" />
+          <div aria-hidden="true" className="absolute -top-32 -left-32 w-96 h-96 bg-primary/40 rounded-full blur-3xl -z-10 animate-float-slow" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-14 sm:py-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
                 className="space-y-6 text-center lg:text-left"
               >
-                <span className="inline-flex items-center space-x-2 bg-primary/20 text-primary border border-primary/30 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase">
-                  <Zap className="w-3.5 h-3.5 mr-1" /> Nouvel arrivage Wi-Fi 6 disponible
+                <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase">
+                  <MapPin className="w-3.5 h-3.5 text-accent" aria-hidden="true" /> Votre boutique de confiance à {STORE.city}
                 </span>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight leading-tight">
-                  Le Carrefour du <br />
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-blue-400">
-                    Mobile & de la Tech
-                  </span> <br />
-                  à Conakry
+                <h1 className="text-5xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight leading-[1.05]">
+                  Cellou <span className="text-accent">Store</span>
+                  <span className="block mt-3 text-2xl sm:text-3xl lg:text-4xl bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-100 to-accent">
+                    {STORE.slogan}
+                  </span>
                 </h1>
-                <p className="text-gray-300 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  AOD Mobile Connect & Tech vous propose le meilleur des smartphones neufs, ordinateurs professionnels et routeurs internet, ainsi que des prestations de maintenance informatique de premier ordre.
+                <p className="text-blue-100 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                  Téléphones, accessoires, montres, lunettes, casquettes et sacs au Marché Central, en face d&apos;OraBank.
+                  <strong className="text-white"> Le meilleur choix, près de chez vous !</strong>
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-                  <Link
-                    href="/boutique"
-                    className="w-full sm:w-auto text-center bg-primary text-white hover:bg-primary-hover px-8 py-4 rounded-xl font-bold shadow-lg shadow-primary/25 hover:shadow-xl transition-all transform hover:-translate-y-0.5"
-                  >
-                    Découvrir la Boutique
-                  </Link>
-                  <Link
-                    href="/services"
-                    className="w-full sm:w-auto text-center bg-white/10 hover:bg-white/15 text-white border border-white/20 px-8 py-4 rounded-xl font-bold transition-all"
-                  >
-                    Nos Services
-                  </Link>
-                </div>
-
-                {/* Micro metrics */}
-                <div className="grid grid-cols-3 gap-6 pt-8 border-t border-white/10 max-w-md mx-auto lg:mx-0">
-                  <div>
-                    <h3 className="text-2xl font-bold font-display text-white">100%</h3>
-                    <p className="text-gray-400 text-xs mt-1">Produits Originaux</p>
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-bold font-display text-white">24h</h3>
-                    <p className="text-gray-400 text-xs mt-1">Devis Rapide</p>
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-bold font-display text-white">4.8★</h3>
-                    <p className="text-gray-400 text-xs mt-1">Note Clients</p>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Graphic Mockup / Image Showcase */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="hidden lg:block relative"
-              >
-                <div className="relative mx-auto max-w-md aspect-square rounded-2xl bg-gradient-to-tr from-primary/10 to-indigo-500/10 border border-white/10 overflow-hidden shadow-2xl flex items-center justify-center">
-                  <div className="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-overlay" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=800&auto=format&fit=crop&q=80')` }}></div>
-                  <div className="relative space-y-4 p-8 text-center bg-secondary/80 backdrop-blur-md rounded-2xl border border-white/10 max-w-sm mx-auto shadow-xl">
-                    <Smartphone className="w-12 h-12 text-primary mx-auto animate-bounce" />
-                    <h3 className="text-xl font-bold">AOD Mobile & Tech</h3>
-                    <p className="text-gray-400 text-xs">
-                      Matériel garanti, configuration sur site incluse à Conakry.
-                    </p>
-                    <div className="flex justify-center space-x-1.5">
-                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* TRUST FLAGS */}
-        <section className="bg-white dark:bg-slate-900 py-8 border-y border-border">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
-              <div className="flex flex-col md:flex-row items-center md:items-start space-y-3 md:space-y-0 md:space-x-4 p-4">
-                <div className="p-3 rounded-xl bg-primary/10 text-primary">
-                  <ShieldCheck className="w-6 h-6" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-base">Qualité & Garantie</h4>
-                  <p className="text-muted text-sm mt-0.5">Tous nos produits sont authentiques avec garantie de 6 à 12 mois.</p>
-                </div>
-              </div>
-              <div className="flex flex-col md:flex-row items-center md:items-start space-y-3 md:space-y-0 md:space-x-4 p-4">
-                <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-500">
-                  <MessageCircle className="w-6 h-6" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-base">Conseil WhatsApp Continu</h4>
-                  <p className="text-muted text-sm mt-0.5">Nos experts vous guident directement par messagerie instantanée.</p>
-                </div>
-              </div>
-              <div className="flex flex-col md:flex-row items-center md:items-start space-y-3 md:space-y-0 md:space-x-4 p-4">
-                <div className="p-3 rounded-xl bg-amber-500/10 text-amber-500">
-                  <Clock className="w-6 h-6" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-base">Devis Gratuit sous 24h</h4>
-                  <p className="text-muted text-sm mt-0.5">Recevez une proposition budgétaire claire pour vos besoins de flotte.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* CATEGORY GRID */}
-        <section className="py-20 bg-background">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <h2 className="text-3xl font-display font-extrabold tracking-tight">
-                Que recherchez-vous aujourd'hui ?
-              </h2>
-              <p className="text-muted mt-3 text-base">
-                Parcourez nos rayons matériels ou explorez nos solutions informatiques.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {categories.map((cat, i) => (
-                <Link
-                  key={cat.name}
-                  href={cat.link}
-                  className="group relative overflow-hidden bg-card border border-border p-6 rounded-2xl shadow-sm hover:shadow-xl hover:border-primary/20 transition-all flex flex-col justify-between"
-                >
-                  <div className="space-y-4">
-                    <div className={`p-4 rounded-xl bg-gradient-to-br ${cat.color} w-fit`}>
-                      {cat.icon}
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg text-foreground group-hover:text-primary transition-colors">
-                        {cat.name}
-                      </h3>
-                      <p className="text-muted text-sm mt-2 leading-relaxed">
-                        {cat.desc}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center text-primary text-xs font-bold mt-6 group-hover:translate-x-1 transition-transform">
-                    <span>Voir le rayon</span>
-                    <ChevronRight className="w-4 h-4 ml-1" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* FEATURED SERVICES */}
-        <section className="py-20 bg-background dark:bg-slate-900/50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row items-end justify-between mb-12">
-              <div>
-                <span className="text-primary text-sm font-bold tracking-wider uppercase">Expertise & Service</span>
-                <h2 className="text-3xl font-display font-extrabold tracking-tight mt-2">
-                  Nos Services Informatiques
-                </h2>
-              </div>
-              <Link href="/services" className="flex items-center text-primary text-sm font-bold mt-4 md:mt-0 hover:underline">
-                <span>Tous nos services</span>
-                <ArrowRight className="w-4 h-4 ml-1" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {loading ? (
-                Array(3).fill(0).map((_, idx) => (
-                  <div key={idx} className="h-64 rounded-2xl bg-card border border-border animate-pulse"></div>
-                ))
-              ) : services.slice(0, 3).map((serv) => (
-                <div
-                  key={serv.id}
-                  className="bg-card border border-border rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
-                      Service Pro
-                    </span>
-                    <h3 className="font-bold text-xl mt-4 text-foreground">{serv.name}</h3>
-                    <p className="text-muted text-sm mt-3 leading-relaxed line-clamp-3">
-                      {serv.description}
-                    </p>
-                  </div>
-                  <div className="mt-8 pt-6 border-t border-border flex items-center justify-between">
-                    <div>
-                      <span className="text-xs text-muted block">À partir de</span>
-                      <span className="text-lg font-extrabold text-foreground">
-                        {((serv.price_from ?? serv.base_price ?? 0)).toLocaleString()} {serv.currency ?? 'GNF'}
-                      </span>
-                    </div>
+                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
+                  <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
                     <Link
-                      href={`/services/${serv.slug}`}
-                      className="bg-primary/5 hover:bg-primary text-primary hover:text-white p-2.5 rounded-xl transition-all"
-                      aria-label="En savoir plus"
+                      href="/boutique"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white hover:bg-primary-hover px-8 py-4 rounded-2xl font-bold shadow-xl shadow-primary/40 transition-colors"
                     >
-                      <ArrowRight className="w-5 h-5" />
+                      <ShoppingBag className="w-5 h-5" aria-hidden="true" />
+                      Voir la boutique
                     </Link>
-                  </div>
+                  </motion.div>
+                  <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+                    <a
+                      href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, j'aimerais avoir des informations.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/25 px-8 py-4 rounded-2xl font-bold transition-colors"
+                    >
+                      <MessageCircle className="w-5 h-5" aria-hidden="true" />
+                      Commander sur WhatsApp
+                    </a>
+                  </motion.div>
                 </div>
-              ))}
+
+                <ul className="flex flex-wrap justify-center lg:justify-start gap-3 pt-4 text-sm">
+                  {["Ouvert 7j/7", "Prix en GNF", "Retrait gratuit en boutique"].map((t) => (
+                    <li key={t} className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-accent" aria-hidden="true" /> {t}
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+
+              {/* Cartes produits flottantes */}
+              <div className="hidden lg:block relative h-[460px]" aria-hidden={floatingCards.length === 0}>
+                {floatingCards.map((p: any, i: number) => {
+                  const pos = ["top-0 right-10 w-56", "top-40 left-0 w-52", "bottom-0 right-0 w-48"][i];
+                  const floatClass = i === 1 ? "animate-float-slow" : "animate-float";
+                  return (
+                    <motion.div
+                      key={p.id}
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.6, delay: 0.3 + i * 0.15 }}
+                      className={`absolute ${pos}`}
+                    >
+                      {/* Le flottement est sur un élément interne pour ne pas entrer en conflit avec l'animation d'entrée */}
+                      <div className={floatClass} style={{ animationDelay: `${i * 1.2}s` }}>
+                      <Link
+                        href={`/boutique/${p.slug}`}
+                        className="block bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-3 shadow-2xl hover:bg-white/20 transition-colors"
+                      >
+                        <img
+                          src={p.images?.[0]?.url || PLACEHOLDER_IMAGE}
+                          alt={p.name}
+                          className="w-full aspect-square object-cover rounded-2xl"
+                        />
+                        <p className="mt-2 text-sm font-bold line-clamp-1">{p.name}</p>
+                        <p className="text-accent text-sm font-extrabold">{p.price.toLocaleString("fr-FR")} GNF</p>
+                      </Link>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
             </div>
+          </div>
+
+          {/* Indicateurs du diaporama */}
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2" role="tablist" aria-label="Images du diaporama">
+            {HERO_SLIDES.map((s, i) => (
+              <button
+                key={s.src}
+                type="button"
+                role="tab"
+                aria-selected={i === slide}
+                aria-label={`Image ${i + 1} : ${s.alt}`}
+                onClick={() => setSlide(i)}
+                className={`h-2 rounded-full transition-all duration-500 ${i === slide ? "w-8 bg-accent" : "w-2 bg-white/50 hover:bg-white"}`}
+              />
+            ))}
           </div>
         </section>
 
-        {/* FEATURED PRODUCTS */}
-        <section className="py-20 bg-background">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row items-end justify-between mb-12">
-              <div>
-                <span className="text-primary text-sm font-bold tracking-wider uppercase">Arrivages & Populaire</span>
-                <h2 className="text-3xl font-display font-extrabold tracking-tight mt-2">
-                  Matériels à la Une
-                </h2>
-              </div>
-              <Link href="/boutique" className="flex items-center text-primary text-sm font-bold mt-4 md:mt-0 hover:underline">
-                <span>Voir toute la boutique</span>
-                <ArrowRight className="w-4 h-4 ml-1" />
-              </Link>
-            </div>
+        {/* ================= Bandeau défilant des rayons ================= */}
+        <div className="bg-primary text-white py-3 overflow-hidden pause-on-hover" aria-label="Nos rayons">
+          <div className="flex w-max animate-marquee">
+            {[0, 1].map((dup) => (
+              <ul key={dup} className="flex shrink-0 items-center" aria-hidden={dup === 1}>
+                {[...shelfNames, ...shelfNames].map((name, i) => (
+                  <li key={`${dup}-${i}`} className="flex items-center gap-4 px-4 text-sm font-bold uppercase tracking-wider whitespace-nowrap">
+                    {name}
+                    <Star className="w-3.5 h-3.5 fill-white/80 text-white/80" aria-hidden="true" />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {loading ? (
-                Array(4).fill(0).map((_, idx) => (
-                  <div key={idx} className="h-80 rounded-2xl bg-card border border-border animate-pulse"></div>
-                ))
-              ) : products.slice(0, 4).map((prod) => {
-                const imageUrl = prod.images?.[0]?.url || prod.images?.[0]?.image_url || prod.image_url || "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80";
-
-                
-                // Formulate WhatsApp order link
-                const waMessage = `Bonjour AOD Mobile, je suis intéressé par le produit "${prod.name}" (Prix: ${prod.price.toLocaleString()} GNF) vu sur votre site.`;
-                const waUrl = `https://wa.me/224629195203?text=${encodeURIComponent(waMessage)}`;
-
-                return (
-                  <div
-                    key={prod.id}
-                    className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all group flex flex-col"
-                  >
-                    {/* Image frame */}
-                    <div className="relative overflow-hidden aspect-square bg-background dark:bg-slate-800">
-                      <img
-                        src={imageUrl}
-                        alt={prod.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {prod.category && (
-                        <span className="absolute top-3 left-3 bg-secondary/80 text-white text-xs font-semibold px-2.5 py-1 rounded-lg backdrop-blur-sm">
-                          {prod.category.name}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Meta info */}
-                    <div className="p-5 flex-grow flex flex-col justify-between">
-                      <div>
-                        <span className="text-xs text-muted block">{prod.brand}</span>
-                        <h3 className="font-bold text-base text-foreground mt-1 line-clamp-2 hover:text-primary transition-colors">
-                          <Link href={`/boutique/${prod.slug}`}>{prod.name}</Link>
-                        </h3>
-                        <span className="text-xl font-extrabold text-foreground mt-3 block">
-                          {prod.price.toLocaleString()} {prod.currency}
-                        </span>
-                      </div>
-
-                      {/* Dual CTA buttons */}
-                      <div className="grid grid-cols-2 gap-2 mt-6">
-                        <Link
-                          href={`/contact?type=devis&product=${prod.id}`}
-                          className="flex items-center justify-center space-x-1.5 border border-border hover:border-primary hover:bg-primary/5 text-foreground hover:text-primary py-2.5 rounded-xl text-xs font-semibold transition-all"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>Devis</span>
-                        </Link>
-                        <a
-                          href={waUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-center space-x-1.5 bg-[#25D366] hover:bg-[#20ba5a] text-white py-2.5 rounded-xl text-xs font-bold shadow-md shadow-green-500/10 hover:shadow-green-500/20 transition-all"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5 fill-white" />
-                          <span>WhatsApp</span>
-                        </a>
-                      </div>
-                    </div>
-                  </div>
+        {/* ================= Bannières de l'admin ================= */}
+        {banners.length > 0 && (
+          <section aria-label="Offres du moment" className="pt-10 bg-background">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+              {banners.slice(0, 2).map((b) => {
+                const content = (
+                  <motion.div {...reveal} whileHover={{ y: -6 }} className="relative overflow-hidden rounded-3xl border border-border aspect-[16/7] bg-secondary">
+                    <img src={b.image_url} alt={b.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                    <span className="absolute bottom-3 left-3 bg-secondary/85 text-white text-sm font-bold px-3 py-1.5 rounded-xl">
+                      {b.title}
+                    </span>
+                  </motion.div>
+                );
+                return b.target_url ? (
+                  <Link key={b.id} href={b.target_url}>{content}</Link>
+                ) : (
+                  <div key={b.id}>{content}</div>
                 );
               })}
             </div>
-          </div>
+          </section>
+        )}
+
+        {/* ================= Nos atouts ================= */}
+        <section className="py-12 sm:py-16 bg-background">
+          <ul className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            {STRENGTHS.map(({ Icon, title, text }, i) => (
+              <motion.li
+                key={title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                whileHover={{ y: -6 }}
+                className="bg-card border border-border rounded-3xl p-4 sm:p-6 shadow-sm hover:shadow-xl hover:shadow-primary/10 transition-shadow"
+              >
+                <span className="inline-flex p-3 rounded-2xl bg-primary/10 text-primary animate-float" style={{ animationDelay: `${i * 0.7}s` }}>
+                  <Icon className="w-6 h-6" aria-hidden="true" />
+                </span>
+                <h2 className="font-bold text-sm sm:text-base mt-4">{title}</h2>
+                <p className="text-muted text-xs sm:text-sm mt-1 leading-relaxed">{text}</p>
+              </motion.li>
+            ))}
+          </ul>
         </section>
 
-        {/* TESTIMONIALS */}
-        <section className="py-20 bg-background dark:bg-slate-900/50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-primary text-sm font-bold tracking-wider uppercase">Témoignages</span>
-              <h2 className="text-3xl font-display font-extrabold tracking-tight mt-2">
-                Ce que disent nos clients
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {testimonials.map((test) => (
-                <div
-                  key={test.id}
-                  className="bg-card border border-border p-6 rounded-2xl shadow-sm relative"
-                >
-                  <div className="flex space-x-1 text-amber-400 mb-4">
-                    {Array(test.rating).fill(0).map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-amber-400" />
-                    ))}
-                  </div>
-                  <p className="text-muted text-sm italic leading-relaxed">
-                    "{test.content}"
-                  </p>
-                  <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
-                    <div>
-                      <h4 className="font-bold text-sm text-foreground">{test.client_name}</h4>
-                      <p className="text-xs text-muted mt-0.5">
-                        {test.role}, {test.company}
-                      </p>
-                    </div>
-                    <CheckCircle className="w-5 h-5 text-primary" />
-                  </div>
+        {/* ================= Rayons en images ================= */}
+        {categories.length > 0 && (
+          <section className="pb-14 sm:pb-20 bg-background">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <motion.div {...reveal} className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                <div>
+                  <p className="text-primary text-sm font-bold tracking-wider uppercase">Nos rayons</p>
+                  <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">
+                    Que recherchez-vous aujourd&apos;hui ?
+                  </h2>
                 </div>
-              ))}
+                <Link href="/boutique" className="flex items-center text-primary text-sm font-bold hover:underline">
+                  Tout le catalogue <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
+                </Link>
+              </motion.div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                {categories.slice(0, 8).map((cat: any, i: number) => {
+                  const { Icon, img } = categoryVisual(cat.slug);
+                  return (
+                    <motion.div
+                      key={cat.slug}
+                      initial={{ opacity: 0, y: 30 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{ duration: 0.5, delay: (i % 4) * 0.08 }}
+                      whileHover={{ y: -8 }}
+                    >
+                      <Link
+                        href={`/boutique?category=${cat.slug}`}
+                        className="group relative block aspect-[4/5] sm:aspect-[4/3] overflow-hidden rounded-3xl shadow-md hover:shadow-2xl hover:shadow-primary/20 transition-shadow"
+                      >
+                        <img
+                          src={cat.image_url || img}
+                          srcSet={cat.image_url ? undefined : srcSetOf(img)}
+                          sizes="(min-width: 1024px) 25vw, 50vw"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
+                        />
+                        <span className="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/50 to-transparent" />
+                        <span className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white">
+                          <span className="inline-flex p-2 rounded-xl bg-white/15 backdrop-blur-md mb-2">
+                            <Icon className="w-5 h-5" aria-hidden="true" />
+                          </span>
+                          <span className="block font-display font-bold text-base sm:text-xl leading-tight">{cat.name}</span>
+                          <span className="mt-1 inline-flex items-center text-xs font-semibold text-blue-100 group-hover:text-white">
+                            Découvrir <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                          </span>
+                        </span>
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </div>
             </div>
+          </section>
+        )}
+
+        {/* ================= Nouveautés en boutique ================= */}
+        <section className="py-14 sm:py-20 bg-card border-y border-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div {...reveal} className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-10">
+              <div>
+                <p className="inline-flex items-center gap-1.5 text-primary text-sm font-bold tracking-wider uppercase">
+                  <Sparkles className="w-4 h-4" aria-hidden="true" /> Nouveautés
+                </p>
+                <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Nouveaux arrivages en boutique</h2>
+                <p className="text-muted text-sm mt-2">Montres, lunettes, casquettes, sacs : les dernières pépites de {STORE.name}.</p>
+              </div>
+              <Link href="/boutique" className="flex items-center text-primary text-sm font-bold hover:underline">
+                Voir toute la boutique <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
+              </Link>
+            </motion.div>
+
+            {loading ? (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6" aria-busy="true" aria-label="Chargement des produits">
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div key={idx} className="aspect-[3/4] rounded-3xl bg-background border border-border animate-pulse" />
+                ))}
+              </div>
+            ) : arrivals.length === 0 && featured.length === 0 ? (
+              <div className="text-center bg-background border border-border rounded-3xl p-8 space-y-3">
+                <p className="font-bold">Le catalogue est momentanément indisponible.</p>
+                <p className="text-sm text-muted">Réessayez dans un instant, ou contactez-nous directement :</p>
+                <a href={telHref(site.phone)} className="inline-flex items-center gap-2 text-primary font-bold">
+                  <Phone className="w-4 h-4" aria-hidden="true" /> {site.phone}
+                </a>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                {(arrivals.length > 0 ? arrivals : featured).slice(0, 8).map((prod, i) => (
+                  <ProductCard key={prod.id} prod={prod} index={i} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
-        {/* HORAIRES & ADRESSE PANEL */}
-        <section className="py-20 bg-background border-t border-border">
+        {/* ================= Carrousel défilant : produits à la une ================= */}
+        {featured.length > 0 && (
+          <section className="py-14 sm:py-20 bg-background overflow-hidden">
+            <motion.div {...reveal} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+              <p className="text-primary text-sm font-bold tracking-wider uppercase">À la une</p>
+              <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Les incontournables</h2>
+              <p className="text-muted text-sm mt-2">Survolez pour mettre le défilement en pause.</p>
+            </motion.div>
+            <div className="pause-on-hover">
+              <div className="flex w-max gap-4 sm:gap-6 animate-marquee-slow px-4">
+                {[...featured.slice(0, 10), ...featured.slice(0, 10)].map((prod, i) => (
+                  <div key={`${prod.id}-${i}`} aria-hidden={i >= Math.min(featured.length, 10)} inert={i >= Math.min(featured.length, 10)}>
+                    <ProductCard prod={prod} compact />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ================= Témoignages ================= */}
+        {testimonials.length > 0 && (
+          <section className="py-14 sm:py-20 bg-card border-y border-border">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <motion.div {...reveal} className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+                <p className="text-primary text-sm font-bold tracking-wider uppercase">Témoignages</p>
+                <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Ce que disent nos clients</h2>
+              </motion.div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8">
+                {testimonials.slice(0, 6).map((test, i) => (
+                  <motion.figure
+                    key={test.id}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: i * 0.1 }}
+                    whileHover={{ y: -6 }}
+                    className="bg-background border border-border p-6 rounded-3xl shadow-sm"
+                  >
+                    <div className="flex gap-1 mb-4" aria-label={`${test.rating} sur 5`}>
+                      {Array.from({ length: Math.max(0, Math.min(5, test.rating || 0)) }).map((_, k) => (
+                        <Star key={k} className="w-4 h-4 text-amber-400 fill-amber-400" aria-hidden="true" />
+                      ))}
+                    </div>
+                    <blockquote className="text-muted text-sm italic leading-relaxed">« {test.comment} »</blockquote>
+                    <figcaption className="mt-6 pt-4 border-t border-border font-bold text-sm text-foreground">
+                      {test.client_name}
+                    </figcaption>
+                  </motion.figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ================= Venez nous voir ================= */}
+        <section className="py-14 sm:py-20 bg-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-gradient-to-br from-secondary to-blue-950 text-white rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden">
-              <div className="absolute inset-0 bg-cover bg-center opacity-10 mix-blend-overlay" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1000&auto=format&fit=crop&q=80')` }}></div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 relative z-10 items-center">
+            <motion.div
+              {...reveal}
+              className="relative overflow-hidden isolate text-white rounded-[2rem] p-6 sm:p-10 md:p-14 shadow-2xl"
+            >
+              <img
+                src={hd("1491933382434-500287f9b54b")}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 -z-20 w-full h-full object-cover"
+              />
+              <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-secondary via-secondary/90 to-primary/70" />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10 items-center">
                 <div className="space-y-6">
-                  <h3 className="text-3xl font-display font-extrabold">Venez nous rendre visite</h3>
-                  <p className="text-gray-300 text-sm md:text-base leading-relaxed">
-                    Notre boutique et notre atelier de maintenance technique vous accueillent à Kaloum. Passez acheter votre matériel ou faire diagnostiquer vos ordinateurs et réseaux.
+                  <h2 className="text-2xl sm:text-4xl font-display font-extrabold">Venez nous rendre visite</h2>
+                  <p className="text-blue-100 text-sm md:text-base leading-relaxed">
+                    Toute l&apos;équipe de {STORE.name} vous accueille au Marché Central de {STORE.city}. {STORE.tagline}
                   </p>
-                  <div className="space-y-4">
-                    <div className="flex items-start space-x-3.5">
-                      <MapPinIcon className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                  <ul className="space-y-4">
+                    <li className="flex items-start gap-3.5">
+                      <MapPin className="w-5 h-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h4 className="font-bold text-sm">Adresse</h4>
-                        <p className="text-gray-400 text-xs mt-0.5">Kaloum, Conakry, République de Guinée</p>
+                        <h3 className="font-bold text-sm">Adresse</h3>
+                        <p className="text-blue-100 text-sm mt-0.5">{site.address}</p>
                       </div>
-                    </div>
-                    <div className="flex items-start space-x-3.5">
-                      <Clock className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                    </li>
+                    <li className="flex items-start gap-3.5">
+                      <Clock className="w-5 h-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h4 className="font-bold text-sm">Horaires d'Ouverture</h4>
-                        <p className="text-gray-400 text-xs mt-0.5">Lundi - Samedi : 08h30 - 19h00 (Dimanche fermé)</p>
+                        <h3 className="font-bold text-sm">Horaires</h3>
+                        <p className="text-blue-100 text-sm mt-0.5">{site.hours}</p>
                       </div>
-                    </div>
-                  </div>
+                    </li>
+                    <li className="flex items-start gap-3.5">
+                      <Phone className="w-5 h-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
+                      <div>
+                        <h3 className="font-bold text-sm">Téléphone</h3>
+                        <p className="text-sm mt-0.5 flex flex-col">
+                          {[site.phone, site.phoneSecondary].filter(Boolean).map((p) => (
+                            <a key={p} href={telHref(p)} className="text-blue-100 hover:text-white">{p}</a>
+                          ))}
+                        </p>
+                      </div>
+                    </li>
+                  </ul>
                 </div>
 
-                {/* Map Mock / Action frame */}
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center space-y-4">
-                  <h4 className="text-lg font-bold">Des questions ou un projet de réseau ?</h4>
-                  <p className="text-gray-400 text-xs">
-                    Contactez-nous directement en ligne. Nos devis sont gratuits et rapides.
-                  </p>
-                  <div className="pt-2">
+                <div className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 text-center space-y-4 animate-float-slow">
+                  <h3 className="text-lg font-bold">Une question sur un produit ?</h3>
+                  <p className="text-blue-100 text-sm">Écrivez-nous sur WhatsApp ou via le formulaire de contact.</p>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                    <a
+                      href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, j'ai une question.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-6 py-3 rounded-2xl text-sm font-bold"
+                    >
+                      <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp
+                    </a>
                     <Link
                       href="/contact"
-                      className="inline-flex items-center space-x-2 bg-primary text-white hover:bg-primary-hover px-6 py-3 rounded-xl text-sm font-semibold transition-all shadow-md shadow-primary/20"
+                      className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-2xl text-sm font-bold"
                     >
-                      <FileText className="w-4 h-4" />
-                      <span>Formulaire de Contact</span>
+                      Formulaire de contact
                     </Link>
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
       </main>
@@ -521,26 +669,5 @@ export default function Home() {
       <Footer />
       <WhatsAppButton />
     </>
-  );
-}
-
-// Quick custom MapPin helper
-function MapPinIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
   );
 }

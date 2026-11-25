@@ -117,8 +117,8 @@ export default function AdminStocksPage() {
       accessorKey: "name",
       cell: (p) => (
         <div>
-          <span className="font-bold text-white block">{p.name}</span>
-          <span className="text-[10px] text-slate-400 font-mono">SKU: {p.sku || "-"}</span>
+          <span className="font-bold text-foreground block">{p.name}</span>
+          <span className="text-[10px] text-muted font-mono">SKU: {p.sku || "-"}</span>
         </div>
       )
     },
@@ -132,7 +132,7 @@ export default function AdminStocksPage() {
     },
     {
       header: "Seuil d'Alerte",
-      cell: (p) => <span className="text-slate-400">{p.min_stock_alert} unités</span>
+      cell: (p) => <span className="text-muted">{p.min_stock_alert} unités</span>
     },
     {
       header: "Statut Stock",
@@ -166,11 +166,11 @@ export default function AdminStocksPage() {
   const movementColumns: ColumnDef<StockMovement>[] = [
     {
       header: "Date",
-      cell: (m) => <span className="text-slate-400">{new Date(m.created_at).toLocaleString()}</span>
+      cell: (m) => <span className="text-muted">{new Date(m.created_at).toLocaleString()}</span>
     },
     {
       header: "Produit",
-      cell: (m) => <span className="font-bold text-white">{m.product_name}</span>
+      cell: (m) => <span className="font-bold text-foreground">{m.product_name}</span>
     },
     {
       header: "Type",
@@ -180,26 +180,26 @@ export default function AdminStocksPage() {
           exit: { label: "- Sortie", color: "bg-rose-500/10 text-rose-400" },
           adjustment: { label: "Ajustement", color: "bg-sky-500/10 text-sky-400" }
         };
-        const t = types[m.change_type] || { label: m.change_type, color: "bg-slate-500/10 text-slate-400" };
+        const t = types[m.change_type] || { label: m.change_type, color: "bg-slate-500/10 text-muted" };
         return <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${t.color}`}>{t.label}</span>;
       }
     },
     {
       header: "Quantité",
-      cell: (m) => <span className="font-bold text-white">{m.quantity}</span>
+      cell: (m) => <span className="font-bold text-foreground">{m.quantity}</span>
     },
     {
       header: "Motif",
-      cell: (m) => <span className="text-slate-400">{m.reason || "-"}</span>
+      cell: (m) => <span className="text-muted">{m.reason || "-"}</span>
     },
     {
       header: "Opérateur",
-      cell: (m) => <span className="text-slate-300 font-semibold">{m.user_name}</span>
+      cell: (m) => <span className="text-foreground/80 font-semibold">{m.user_name}</span>
     }
   ];
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <AdminToast toasts={toasts} onDismiss={removeToast} />
 
       {/* Header */}
@@ -209,7 +209,7 @@ export default function AdminStocksPage() {
             <PackageCheck className="w-6 h-6 text-primary" />
             <span>Gestion des Stocks</span>
           </h1>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-muted text-xs mt-1">
             Supervision du niveau des stocks, mouvements d'entrées/sorties et alertes automatiques.
           </p>
         </div>
@@ -261,14 +261,14 @@ export default function AdminStocksPage() {
       >
         <form onSubmit={handleAdjustSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">Sélectionner le Produit *</label>
+            <label className="block text-foreground/80 font-semibold mb-1">Sélectionner le Produit *</label>
             <select
               value={adjustData.product_id}
               onChange={(e) => setAdjustData({ ...adjustData, product_id: Number(e.target.value) })}
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
             >
               {products.map((p) => (
-                <option key={p.id} value={p.id} className="bg-[#0f172a] text-white">
+                <option key={p.id} value={p.id} className="bg-card text-foreground">
                   {p.name} (Stock actuel: {p.stock_quantity})
                 </option>
               ))}
@@ -277,47 +277,47 @@ export default function AdminStocksPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Type de Mouvement *</label>
+              <label className="block text-foreground/80 font-semibold mb-1">Type de Mouvement *</label>
               <select
                 value={adjustData.change_type}
                 onChange={(e) => setAdjustData({ ...adjustData, change_type: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
               >
-                <option value="entry" className="bg-[#0f172a]">+ Entrée de Stock (Livraison)</option>
-                <option value="exit" className="bg-[#0f172a]">- Sortie de Stock (Vente/Perte)</option>
-                <option value="adjustment" className="bg-[#0f172a]">= Ajustement direct (Inventaire)</option>
+                <option value="entry" className="bg-card">+ Entrée de Stock (Livraison)</option>
+                <option value="exit" className="bg-card">- Sortie de Stock (Vente/Perte)</option>
+                <option value="adjustment" className="bg-card">= Ajustement direct (Inventaire)</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Quantité *</label>
+              <label className="block text-foreground/80 font-semibold mb-1">Quantité *</label>
               <input
                 type="number"
                 min="1"
                 required
                 value={adjustData.quantity}
                 onChange={(e) => setAdjustData({ ...adjustData, quantity: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">Motif / Référence</label>
+            <label className="block text-foreground/80 font-semibold mb-1">Motif / Référence</label>
             <input
               type="text"
               value={adjustData.reason}
               onChange={(e) => setAdjustData({ ...adjustData, reason: e.target.value })}
               placeholder="ex: Arrivage conteneur N°40, Ajustement inventaire annuel..."
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
             />
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-white/5">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-border dark:border-white/5">
             <button
               type="button"
               onClick={() => setIsAdjustModalOpen(false)}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl font-semibold text-slate-300"
+              className="px-4 py-2 bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 border border-border dark:border-white/10 rounded-xl font-semibold text-foreground/80"
             >
               Annuler
             </button>

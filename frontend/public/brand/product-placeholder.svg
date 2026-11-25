@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Image du produit bientôt disponible">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1f44"/>
+      <stop offset="1" stop-color="#0057ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <rect x="225" y="150" width="150" height="260" rx="22" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="10"/>
+  <circle cx="300" cy="378" r="9" fill="#ffffff" fill-opacity="0.85"/>
+  <text x="300" y="470" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">Cellou Store</text>
+  <text x="300" y="508" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#cfe0ff" text-anchor="middle">Photo bientôt disponible</text>
+</svg>

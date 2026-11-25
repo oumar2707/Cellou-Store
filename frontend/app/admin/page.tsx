@@ -42,16 +42,16 @@ export default function AdminDashboard() {
   }, [token]);
 
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-8 text-foreground">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display font-extrabold tracking-tight">Tableau de Bord Administrateur</h1>
-          <p className="text-slate-400 text-xs mt-1">
-            Supervision commerciale et analytique d'AOD Mobile Connect & Tech.
+          <p className="text-muted text-xs mt-1">
+            Suivi des ventes et de l'activité de Cellou Store.
           </p>
         </div>
-        <div className="flex items-center space-x-2 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300">
+        <div className="flex items-center space-x-2 bg-card dark:bg-white/5 border border-border dark:border-white/10 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-foreground/80">
           <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse" />
           <span>Données en temps réel</span>
         </div>
@@ -69,7 +69,7 @@ export default function AdminDashboard() {
         <AdminStatCard
           title="Chiffre d'Affaires"
           value={`${Number(stats?.revenue?.total || 0).toLocaleString("fr-FR")} GNF`}
-          change={stats?.revenue?.growth || 12.5}
+          change={stats?.revenue?.growth ?? undefined}
           periodLabel="Volume total encaissé"
           icon={<DollarSign className="w-5 h-5 text-emerald-400" />}
           colorClass="bg-emerald-500/10 border-emerald-500/20"
@@ -78,7 +78,7 @@ export default function AdminDashboard() {
         <AdminStatCard
           title="Commandes Validées"
           value={stats?.orders?.total || 0}
-          change={stats?.orders?.growth || 8.4}
+          change={stats?.orders?.growth ?? undefined}
           periodLabel="Ventes e-commerce"
           icon={<ShoppingCart className="w-5 h-5 text-primary" />}
           colorClass="bg-primary/10 border-primary/20"
@@ -87,7 +87,7 @@ export default function AdminDashboard() {
         <AdminStatCard
           title="Clients Enregistrés"
           value={stats?.customers?.total || 0}
-          change={stats?.customers?.growth || 15.0}
+          change={stats?.customers?.growth ?? undefined}
           periodLabel="Base clients actifs"
           icon={<UserCheck className="w-5 h-5 text-indigo-400" />}
           colorClass="bg-indigo-500/10 border-indigo-500/20"
@@ -106,8 +106,8 @@ export default function AdminDashboard() {
       {/* Secondary Dashboard Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Category distribution */}
-        <div className="bg-white/5 border border-white/5 rounded-2xl p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-white/5 pb-3">
+        <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-border dark:border-white/5 pb-3">
             <h3 className="font-bold text-sm flex items-center space-x-2">
               <Tag className="w-4 h-4 text-primary" />
               <span>Répartition du Catalogue</span>
@@ -120,10 +120,10 @@ export default function AdminDashboard() {
           <div className="space-y-4">
             {loading ? (
               Array(4).fill(0).map((_, i) => (
-                <div key={i} className="h-8 bg-white/5 rounded animate-pulse" />
+                <div key={i} className="h-8 bg-card dark:bg-white/5 rounded animate-pulse" />
               ))
             ) : stats?.category_distribution?.length === 0 ? (
-              <p className="text-slate-500 text-xs py-4 text-center">Aucune catégorie répertoriée.</p>
+              <p className="text-muted text-xs py-4 text-center">Aucune catégorie répertoriée.</p>
             ) : (
               stats?.category_distribution?.map((cat: any) => {
                 const totalProds = stats?.products?.total || 1;
@@ -131,10 +131,10 @@ export default function AdminDashboard() {
                 return (
                   <div key={cat.id} className="space-y-1.5">
                     <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-slate-300">{cat.name}</span>
-                      <span className="text-slate-400">{cat.count} produits ({pct}%)</span>
+                      <span className="text-foreground/80">{cat.name}</span>
+                      <span className="text-muted">{cat.count} produits ({pct}%)</span>
                     </div>
-                    <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-foreground/5 dark:bg-white/10 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-primary transition-all duration-500"
                         style={{ width: `${pct}%` }}
@@ -148,8 +148,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Recent Quote Requests */}
-        <div className="lg:col-span-2 bg-white/5 border border-white/5 rounded-2xl p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-white/5 pb-3">
+        <div className="lg:col-span-2 bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-border dark:border-white/5 pb-3">
             <h3 className="font-bold text-sm flex items-center space-x-2">
               <Inbox className="w-4 h-4 text-emerald-400" />
               <span>Demandes de Devis Récentes</span>
@@ -163,22 +163,22 @@ export default function AdminDashboard() {
           <div className="space-y-3">
             {loading ? (
               Array(4).fill(0).map((_, i) => (
-                <div key={i} className="h-14 bg-white/5 rounded-xl animate-pulse" />
+                <div key={i} className="h-14 bg-card dark:bg-white/5 rounded-xl animate-pulse" />
               ))
             ) : stats?.recent_quotes?.length === 0 ? (
-              <p className="text-slate-500 text-xs py-8 text-center">Aucune demande de devis enregistrée.</p>
+              <p className="text-muted text-xs py-8 text-center">Aucune demande de devis enregistrée.</p>
             ) : (
               stats?.recent_quotes?.map((q: any) => (
                 <div
                   key={q.id}
-                  className="bg-white/5 hover:bg-white/10 border border-white/5 p-4 rounded-xl flex items-center justify-between text-xs transition-colors"
+                  className="bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 border border-border dark:border-white/5 p-4 rounded-xl flex items-center justify-between text-xs transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2">
-                      <span className="font-bold text-white">{q.full_name}</span>
-                      <span className="text-slate-400">({q.phone})</span>
+                      <span className="font-bold text-foreground">{q.full_name}</span>
+                      <span className="text-muted">({q.phone})</span>
                     </div>
-                    <p className="text-slate-400">
+                    <p className="text-muted">
                       Demande : <span className="text-primary font-semibold">{q.product_name || q.service_name || "Générale"}</span>
                     </p>
                   </div>
@@ -188,7 +188,7 @@ export default function AdminDashboard() {
                     }`}>
                       {q.status === "nouveau" ? "Nouveau" : q.status}
                     </span>
-                    <p className="text-slate-500 text-[10px]">
+                    <p className="text-muted text-[10px]">
                       {q.created_at ? new Date(q.created_at).toLocaleDateString() : ""}
                     </p>
                   </div>

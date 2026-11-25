@@ -204,12 +204,12 @@ export default function AdminProducts() {
   };
 
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-8 text-foreground">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion des Produits</h1>
-          <p className="text-slate-400 text-xs mt-1">Ajoutez, modifiez ou retirez des produits du catalogue.</p>
+          <p className="text-muted text-xs mt-1">Ajoutez, modifiez ou retirez des produits du catalogue.</p>
         </div>
         <button
           onClick={openCreateModal}
@@ -238,19 +238,19 @@ export default function AdminProducts() {
       {loading ? (
         <div className="space-y-4">
           {Array(4).fill(0).map((_, i) => (
-            <div key={i} className="h-16 bg-white/5 rounded-2xl animate-pulse"></div>
+            <div key={i} className="h-16 bg-card dark:bg-white/5 rounded-2xl animate-pulse"></div>
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/5 p-6">
-          <ShoppingBag className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-          <p className="text-slate-500 text-xs">Aucun produit dans le catalogue.</p>
+        <div className="text-center py-16 bg-card dark:bg-white/5 rounded-2xl border border-border dark:border-white/5 p-6">
+          <ShoppingBag className="w-10 h-10 text-muted mx-auto mb-3" />
+          <p className="text-muted text-xs">Aucun produit dans le catalogue.</p>
         </div>
       ) : (
-        <div className="bg-white/5 border border-white/5 rounded-2xl overflow-hidden">
+        <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl overflow-hidden">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white/5 border-b border-white/10 text-slate-400">
+              <tr className="bg-card dark:bg-white/5 border-b border-border dark:border-white/10 text-muted">
                 <th className="p-4 font-bold uppercase tracking-wider">Produit</th>
                 <th className="p-4 font-bold uppercase tracking-wider">Marque</th>
                 <th className="p-4 font-bold uppercase tracking-wider">Catégorie</th>
@@ -259,36 +259,36 @@ export default function AdminProducts() {
                 <th className="p-4 font-bold uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-border dark:divide-white/5">
               {products.map((prod) => {
                 const stockQty = prod.stock_quantity ?? prod.stock ?? 0;
                 const catName = prod.category?.name || categories.find(c => String(c.id) === String(prod.category_id))?.name || "N/A";
                 const imgUrl = prod.images && prod.images.length > 0 ? prod.images[0].url : "";
 
                 return (
-                  <tr key={prod.id} className="hover:bg-white/5">
+                  <tr key={prod.id} className="hover:bg-foreground/5 dark:hover:bg-white/5">
                     <td className="p-4">
                       <div className="flex items-center space-x-3">
                         {imgUrl ? (
                           <img
                             src={imgUrl}
                             alt={prod.name}
-                            className="w-9 h-9 rounded-lg object-cover border border-white/10 shrink-0 bg-slate-800"
+                            className="w-9 h-9 rounded-lg object-cover border border-border dark:border-white/10 shrink-0 bg-card"
                           />
                         ) : (
-                          <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 shrink-0 flex items-center justify-center">
-                            <ShoppingBag className="w-4 h-4 text-slate-400" />
+                          <div className="w-9 h-9 rounded-lg bg-card dark:bg-white/5 border border-border dark:border-white/10 shrink-0 flex items-center justify-center">
+                            <ShoppingBag className="w-4 h-4 text-muted" />
                           </div>
                         )}
                         <div>
-                          <p className="font-semibold text-slate-200">{prod.name}</p>
-                          <p className="text-[10px] text-slate-500">{prod.slug}</p>
+                          <p className="font-semibold text-foreground/90">{prod.name}</p>
+                          <p className="text-[10px] text-muted">{prod.slug}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="p-4 text-slate-300 font-semibold">{prod.brand || "—"}</td>
-                    <td className="p-4 text-slate-400">{catName}</td>
-                    <td className="p-4 text-slate-200 font-bold">{prod.price.toLocaleString()} {prod.currency || "GNF"}</td>
+                    <td className="p-4 text-foreground/80 font-semibold">{prod.brand || "—"}</td>
+                    <td className="p-4 text-muted">{catName}</td>
+                    <td className="p-4 text-foreground/90 font-bold">{prod.price.toLocaleString()} {prod.currency || "GNF"}</td>
                     <td className="p-4">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         stockQty > 0 ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500"
@@ -299,7 +299,7 @@ export default function AdminProducts() {
                     <td className="p-4 text-right space-x-2">
                       <button
                         onClick={() => openEditModal(prod)}
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all"
+                        className="p-1.5 rounded-lg bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 text-foreground/80 hover:text-foreground transition-all"
                         aria-label="Modifier"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -324,10 +324,10 @@ export default function AdminProducts() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setModalOpen(false)}></div>
-          <div className="bg-[#0f172a] border border-white/10 w-full max-w-2xl rounded-3xl p-6 relative z-10 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-card border border-border dark:border-white/10 w-full max-w-2xl rounded-3xl p-6 relative z-10 shadow-2xl max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setModalOpen(false)}
-              className="absolute right-4 top-4 text-slate-400 hover:text-white"
+              className="absolute right-4 top-4 text-muted hover:text-foreground"
             >
               <X className="w-5 h-5" />
             </button>
@@ -336,10 +336,10 @@ export default function AdminProducts() {
               {editingProduct ? "Modifier le produit" : "Ajouter un nouveau produit"}
             </h2>
 
-            <form onSubmit={handleSubmit} className="space-y-4 text-xs text-slate-200">
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs text-foreground/90">
               {/* Image Upload Block */}
-              <div className="p-4 bg-white/5 border border-white/10 rounded-2xl space-y-3">
-                <label className="block text-slate-300 font-bold uppercase tracking-wider flex items-center space-x-2">
+              <div className="p-4 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl space-y-3">
+                <label className="block text-foreground/80 font-bold uppercase tracking-wider flex items-center space-x-2">
                   <ImageIcon className="w-4 h-4 text-primary" />
                   <span>Image du produit (Téléversement ou URL)</span>
                 </label>
@@ -362,15 +362,15 @@ export default function AdminProducts() {
                     />
                   </label>
 
-                  <span className="text-slate-500 font-semibold text-[10px]">OU</span>
+                  <span className="text-muted font-semibold text-[10px]">OU</span>
 
                   {/* URL Text Input */}
                   <input
                     type="text"
-                    placeholder="https://images.unsplash.com/... ou URL d'image"
+                    placeholder="https://... (URL de l'image)"
                     value={form.image_url || ""}
                     onChange={(e) => setForm(f => ({ ...f, image_url: e.target.value }))}
-                    className="flex-1 w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-primary"
+                    className="flex-1 w-full bg-card border border-border dark:border-white/10 rounded-xl px-4 py-2.5 text-xs text-foreground/90 focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -380,11 +380,11 @@ export default function AdminProducts() {
                     <img
                       src={form.image_url}
                       alt="Aperçu"
-                      className="w-14 h-14 rounded-xl object-cover border border-white/20 shadow-md bg-slate-800"
+                      className="w-14 h-14 rounded-xl object-cover border border-border dark:border-white/20 shadow-md bg-card"
                     />
                     <div>
                       <span className="text-emerald-400 font-bold text-[11px] block">✓ Image prête</span>
-                      <p className="text-[10px] text-slate-400 truncate max-w-[300px]">{form.image_url}</p>
+                      <p className="text-[10px] text-muted truncate max-w-[300px]">{form.image_url}</p>
                     </div>
                   </div>
                 )}
@@ -392,67 +392,67 @@ export default function AdminProducts() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Nom du produit *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Nom du produit *</label>
                   <input
                     type="text" required
                     value={form.name || ""}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Slug (auto)</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Slug (auto)</label>
                   <input
                     type="text" required
                     value={form.slug || ""}
                     onChange={(e) => setForm(f => ({ ...f, slug: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Marque *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Marque *</label>
                   <input
                     type="text" required
                     value={form.brand || ""}
                     placeholder="Ex: Apple, Samsung"
                     onChange={(e) => setForm(f => ({ ...f, brand: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Numéro de modèle</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Numéro de modèle</label>
                   <input
                     type="text"
                     value={form.model_number || ""}
                     placeholder="Ex: Archer AX55, A3106"
                     onChange={(e) => setForm(f => ({ ...f, model_number: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Prix (GNF) *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Prix (GNF) *</label>
                   <input
                     type="number" required min={0}
                     value={form.price || 0}
                     onChange={(e) => setForm(f => ({ ...f, price: Number(e.target.value) }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Stock disponible *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Stock disponible *</label>
                   <input
                     type="number" required min={0}
                     value={form.stock || 0}
                     onChange={(e) => setForm(f => ({ ...f, stock: Number(e.target.value) }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Catégorie *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Catégorie *</label>
                   <select
                     value={form.category_id || ""}
                     onChange={(e) => setForm(f => ({ ...f, category_id: e.target.value }))}
-                    className="w-full bg-[#0f172a] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-slate-200"
+                    className="w-full bg-card border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground/90"
                   >
                     <option value="" disabled>Sélectionner...</option>
                     {categories.map(c => (
@@ -466,41 +466,41 @@ export default function AdminProducts() {
                       type="checkbox"
                       checked={!!form.is_featured}
                       onChange={(e) => setForm(f => ({ ...f, is_featured: e.target.checked }))}
-                      className="rounded border-white/10 text-primary"
+                      className="rounded border-border dark:border-white/10 text-primary"
                     />
-                    <span className="text-slate-300 font-bold uppercase">Mettre en avant</span>
+                    <span className="text-foreground/80 font-bold uppercase">Mettre en avant</span>
                   </label>
                   <label className="flex items-center space-x-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={!!form.is_active}
                       onChange={(e) => setForm(f => ({ ...f, is_active: e.target.checked }))}
-                      className="rounded border-white/10 text-primary"
+                      className="rounded border-border dark:border-white/10 text-primary"
                     />
-                    <span className="text-slate-300 font-bold uppercase">Actif</span>
+                    <span className="text-foreground/80 font-bold uppercase">Actif</span>
                   </label>
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1.5 font-bold uppercase">Description courte *</label>
+                <label className="block text-muted mb-1.5 font-bold uppercase">Description courte *</label>
                 <input
                   type="text" required
                   value={form.short_description || ""}
                   placeholder="Résumé rapide pour les listes..."
                   onChange={(e) => setForm(f => ({ ...f, short_description: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
+                  className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1.5 font-bold uppercase">Description détaillée *</label>
+                <label className="block text-muted mb-1.5 font-bold uppercase">Description détaillée *</label>
                 <textarea
                   required rows={4}
                   value={form.description || ""}
                   placeholder="Caractéristiques du produit, détails techniques, spécificités..."
                   onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none"
+                  className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none"
                 />
               </div>
 
@@ -508,7 +508,7 @@ export default function AdminProducts() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="bg-white/5 border border-white/10 hover:bg-white/10 px-5 py-3 rounded-xl font-bold transition-all"
+                  className="bg-card dark:bg-white/5 border border-border dark:border-white/10 hover:bg-foreground/10 dark:hover:bg-white/10 px-5 py-3 rounded-xl font-bold transition-all"
                 >
                   Annuler
                 </button>

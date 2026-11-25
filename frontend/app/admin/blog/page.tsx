@@ -135,12 +135,12 @@ export default function AdminBlog() {
   };
 
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-8 text-foreground">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion du Blog</h1>
-          <p className="text-slate-400 text-xs mt-1">Gérez les articles de conseils et actualités technologiques.</p>
+          <p className="text-muted text-xs mt-1">Gérez les articles de conseils et actualités technologiques.</p>
         </div>
         <button
           onClick={openCreateModal}
@@ -168,19 +168,19 @@ export default function AdminBlog() {
       {loading ? (
         <div className="space-y-4">
           {Array(3).fill(0).map((_, i) => (
-            <div key={i} className="h-16 bg-white/5 rounded-2xl animate-pulse"></div>
+            <div key={i} className="h-16 bg-card dark:bg-white/5 rounded-2xl animate-pulse"></div>
           ))}
         </div>
       ) : posts.length === 0 ? (
-        <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/5 p-6">
-          <FileText className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-          <p className="text-slate-500 text-xs">Aucun article de blog publié.</p>
+        <div className="text-center py-16 bg-card dark:bg-white/5 rounded-2xl border border-border dark:border-white/5 p-6">
+          <FileText className="w-10 h-10 text-muted mx-auto mb-3" />
+          <p className="text-muted text-xs">Aucun article de blog publié.</p>
         </div>
       ) : (
-        <div className="bg-white/5 border border-white/5 rounded-2xl overflow-hidden">
+        <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl overflow-hidden">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white/5 border-b border-white/10 text-slate-400">
+              <tr className="bg-card dark:bg-white/5 border-b border-border dark:border-white/10 text-muted">
                 <th className="p-4 font-bold uppercase tracking-wider">Titre</th>
                 <th className="p-4 font-bold uppercase tracking-wider">Auteur</th>
                 <th className="p-4 font-bold uppercase tracking-wider">Statut</th>
@@ -188,28 +188,28 @@ export default function AdminBlog() {
                 <th className="p-4 font-bold uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-border dark:divide-white/5">
               {posts.map((post) => (
-                <tr key={post.id} className="hover:bg-white/5">
-                  <td className="p-4 font-semibold text-slate-200">
+                <tr key={post.id} className="hover:bg-foreground/5 dark:hover:bg-white/5">
+                  <td className="p-4 font-semibold text-foreground/90">
                     <div className="flex items-center space-x-3">
                       <FileText className="w-4 h-4 text-primary shrink-0" />
                       <span>{post.title}</span>
                     </div>
                   </td>
-                  <td className="p-4 text-slate-300">{post.author?.full_name || "Admin"}</td>
+                  <td className="p-4 text-foreground/80">{post.author?.full_name || "Admin"}</td>
                   <td className="p-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      post.is_published ? "bg-emerald-500/10 text-emerald-500" : "bg-slate-500/20 text-slate-400"
+                      post.is_published ? "bg-emerald-500/10 text-emerald-500" : "bg-slate-500/20 text-muted"
                     }`}>
                       {post.is_published ? "Publié" : "Brouillon"}
                     </span>
                   </td>
-                  <td className="p-4 text-slate-400">{new Date(post.published_at).toLocaleDateString()}</td>
+                  <td className="p-4 text-muted">{new Date(post.published_at).toLocaleDateString()}</td>
                   <td className="p-4 text-right space-x-2">
                     <button
                       onClick={() => openEditModal(post)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all"
+                      className="p-1.5 rounded-lg bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 text-foreground/80 hover:text-foreground transition-all"
                       aria-label="Modifier"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -233,10 +233,10 @@ export default function AdminBlog() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setModalOpen(false)}></div>
-          <div className="bg-[#0f172a] border border-white/10 w-full max-w-3xl rounded-3xl p-6 relative z-10 shadow-2xl max-h-[95vh] overflow-y-auto">
+          <div className="bg-card border border-border dark:border-white/10 w-full max-w-3xl rounded-3xl p-6 relative z-10 shadow-2xl max-h-[95vh] overflow-y-auto">
             <button
               onClick={() => setModalOpen(false)}
-              className="absolute right-4 top-4 text-slate-400 hover:text-white"
+              className="absolute right-4 top-4 text-muted hover:text-foreground"
             >
               <X className="w-5 h-5" />
             </button>
@@ -245,57 +245,57 @@ export default function AdminBlog() {
               {editingPost ? "Modifier l'article" : "Créer un nouvel article de blog"}
             </h2>
 
-            <form onSubmit={handleSubmit} className="space-y-4 text-xs text-slate-200">
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs text-foreground/90">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Titre de l'article *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Titre de l'article *</label>
                   <input
                     type="text" required
                     value={form.title}
                     onChange={(e) => handleTitleChange(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Slug (auto)</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Slug (auto)</label>
                   <input
                     type="text" required
                     value={form.slug}
                     onChange={(e) => setForm(f => ({ ...f, slug: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Lien de l'image de couverture (URL)</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Lien de l'image de couverture (URL)</label>
                   <input
                     type="text"
                     value={form.image_url}
-                    placeholder="https://images.unsplash.com/..."
+                    placeholder="https://... (URL de l'image)"
                     onChange={(e) => setForm(f => ({ ...f, image_url: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1.5 font-bold uppercase">Résumé de l'article *</label>
+                <label className="block text-muted mb-1.5 font-bold uppercase">Résumé de l'article *</label>
                 <input
                   type="text" required
                   value={form.summary}
                   placeholder="Accroche courte affichée sur la grille du blog..."
                   onChange={(e) => setForm(f => ({ ...f, summary: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                  className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1.5 font-bold uppercase">Contenu complet (HTML ou Texte) *</label>
+                <label className="block text-muted mb-1.5 font-bold uppercase">Contenu complet (HTML ou Texte) *</label>
                 <textarea
                   required rows={8}
                   value={form.content}
                   placeholder="Écrivez le corps de votre article de blog..."
                   onChange={(e) => setForm(f => ({ ...f, content: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none text-white"
+                  className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none text-foreground"
                 />
               </div>
 
@@ -305,9 +305,9 @@ export default function AdminBlog() {
                     type="checkbox"
                     checked={form.is_published}
                     onChange={(e) => setForm(f => ({ ...f, is_published: e.target.checked }))}
-                    className="rounded border-white/10 text-primary"
+                    className="rounded border-border dark:border-white/10 text-primary"
                   />
-                  <span className="text-slate-300 font-bold uppercase">Publier immédiatement</span>
+                  <span className="text-foreground/80 font-bold uppercase">Publier immédiatement</span>
                 </label>
               </div>
 
@@ -315,7 +315,7 @@ export default function AdminBlog() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="bg-white/5 border border-white/10 hover:bg-white/10 px-5 py-3 rounded-xl font-bold transition-all"
+                  className="bg-card dark:bg-white/5 border border-border dark:border-white/10 hover:bg-foreground/10 dark:hover:bg-white/10 px-5 py-3 rounded-xl font-bold transition-all"
                 >
                   Annuler
                 </button>

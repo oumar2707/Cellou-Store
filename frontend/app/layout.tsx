@@ -1,6 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeContext";
+import { AuthProvider } from "../components/AuthContext";
+import { CartProvider } from "../components/CartContext";
+import { WishlistProvider } from "../components/WishlistContext";
+import { SiteSettingsProvider } from "../components/SiteSettingsContext";
+import AIChatbot from "../components/AIChatbot";
+import { SITE_URL } from "../utils/config";
+import { STORE } from "../utils/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -16,21 +23,41 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "AOD Mobile Connect & Tech - Smartphones, Réseaux & Services Informatiques",
-  description: "Vente de smartphones, ordinateurs, accessoires et routeurs Wi-Fi à Conakry. Maintenance informatique logicielle et matérielle, configurations réseaux, développement web. Service rapide et professionnel en Guinée.",
-  keywords: "AOD Mobile, Conakry, Guinée, vente de téléphones, ordinateurs portable, routeur wifi, maintenance informatique, installation Windows Linux, création site web",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${STORE.name} | Smartphones, ordinateurs & accessoires à ${STORE.city}`,
+    template: `%s | ${STORE.name}`,
+  },
+  description: STORE.description,
+  applicationName: STORE.name,
+  keywords: [
+    "Cellou Store", "Labé", "Guinée", "smartphone Labé", "téléphone Labé", "ordinateur portable",
+    "accessoires téléphone", "Marché Central Labé", "boutique high-tech Guinée",
+  ],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "AOD Mobile Connect & Tech",
-    description: "Vente de smartphones, routeurs Wi-Fi et services informatiques à Conakry.",
+    title: `${STORE.name} — ${STORE.tagline}`,
+    description: `${STORE.slogan} Smartphones, ordinateurs et accessoires au Marché Central de ${STORE.city}.`,
+    url: "/",
+    siteName: STORE.name,
     type: "website",
     locale: "fr_GN",
-  }
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${STORE.name} — ${STORE.tagline}`,
+    description: STORE.slogan,
+  },
 };
 
-import { AuthProvider } from "../components/AuthContext";
-import { CartProvider } from "../components/CartContext";
-import { WishlistProvider } from "../components/WishlistContext";
-import AIChatbot from "../components/AIChatbot";
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0057ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1f44" },
+  ],
+};
 
 export default function RootLayout({
   children,
@@ -41,21 +68,37 @@ export default function RootLayout({
     <html
       lang="fr"
       className={`${inter.variable} ${poppins.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Applique le thème choisi (ou celui du téléphone) avant l'affichage */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300 font-sans">
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg"
+        >
+          Aller au contenu
+        </a>
         <ThemeProvider>
-          <AuthProvider>
-            <CartProvider>
-              <WishlistProvider>
-                {children}
-                <AIChatbot />
-              </WishlistProvider>
-            </CartProvider>
-          </AuthProvider>
+          <SiteSettingsProvider>
+            <AuthProvider>
+              <CartProvider>
+                <WishlistProvider>
+                  <div id="contenu" className="flex flex-col flex-grow">{children}</div>
+                  <AIChatbot />
+                </WishlistProvider>
+              </CartProvider>
+            </AuthProvider>
+          </SiteSettingsProvider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
-
-

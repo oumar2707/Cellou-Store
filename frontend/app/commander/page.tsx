@@ -14,10 +14,13 @@ import WhatsAppButton from "../../components/WhatsAppButton";
 import { useAuth, API_BASE } from "../../components/AuthContext";
 import { useCart } from "../../components/CartContext";
 import { apiErrorMessage } from "../../utils/errors";
+import { useSiteSettings } from "../../components/SiteSettingsContext";
+import { STORE, whatsappHref } from "../../utils/site";
 
 export default function CommanderPage() {
   const { user, token } = useAuth();
   const { cart, finalAmount, clearCart, coupon } = useCart();
+  const site = useSiteSettings();
   const router = useRouter();
 
   const [step, setStep] = useState<number>(1);
@@ -32,7 +35,7 @@ export default function CommanderPage() {
   const [shippingAddress, setShippingAddress] = useState({
     title: "Livraison à domicile",
     address: "",
-    city: "Conakry",
+    city: STORE.city as string,
     additional_info: ""
   });
 
@@ -56,7 +59,7 @@ export default function CommanderPage() {
         setShippingAddress({
           title: "Adresse du compte",
           address: user.customer.address,
-          city: user.customer.city || "Conakry",
+          city: user.customer.city || STORE.city,
           additional_info: ""
         });
       }
@@ -93,15 +96,6 @@ export default function CommanderPage() {
     fetchAddresses();
   }, [fetchAddresses]);
 
-  // Auto-redirect to account page after 5 seconds when order is confirmed
-  useEffect(() => {
-    if (step === 4 && completedOrder) {
-      const timer = setTimeout(() => {
-        router.push('/compte?tab=orders');
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [step, completedOrder, router]);
 
   // Handle Order Submit
   const handleFinalizeOrder = async () => {
@@ -335,7 +329,7 @@ export default function CommanderPage() {
                   Étape 2 : Adresse de Livraison
                 </h2>
                 <p className="text-xs text-muted">
-                  Où souhaitez-vous que votre colis soit livré à Conakry ou en région ?
+                  Indiquez où vous souhaitez récupérer ou recevoir votre commande. Le retrait en boutique à {STORE.city} est gratuit ; pour une livraison, nous vous contactons pour en convenir.
                 </p>
               </div>
 
@@ -386,7 +380,7 @@ export default function CommanderPage() {
                     <input
                       type="text"
                       required
-                      placeholder="Conakry, Kaloum, Dixinn..."
+                      placeholder="Labé, Pita, Mamou..."
                       value={shippingAddress.city}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
                       className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
@@ -400,7 +394,7 @@ export default function CommanderPage() {
                     <input
                       type="text"
                       required
-                      placeholder="Dixinn Terrasse, Rue 45..."
+                      placeholder="Quartier, rue, point de repère..."
                       value={shippingAddress.address}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
                       className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
@@ -461,28 +455,31 @@ export default function CommanderPage() {
                 </p>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-3" role="radiogroup" aria-label="Méthode de paiement">
                 {[
                   {
                     id: "especes",
-                    title: "Paiement en espèces à la livraison",
-                    desc: "Payez en liquides directement au livreur lors de la réception de votre colis."
+                    title: "Paiement en espèces",
+                    desc: "Payez en espèces au retrait en boutique ou à la réception de votre commande."
                   },
                   {
                     id: "orange_money",
                     title: "Orange Money / Mobile Money",
-                    desc: "Payez via votre compte Orange Money au (+224 624 XX XX XX) lors de la validation."
+                    desc: `Nous vous envoyons les instructions de paiement par WhatsApp (${site.phone}) après la commande.`
                   },
                   {
                     id: "virement",
-                    title: "Virement Bancaire / Chèque",
-                    desc: "Effectuez un virement sur le compte professionnel AOD Mobile Connect & Tech."
+                    title: "Virement bancaire",
+                    desc: "Nous vous communiquons nos coordonnées bancaires après la commande."
                   }
                 ].map((pay) => (
-                  <div
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={paymentMethod === pay.id}
                     key={pay.id}
                     onClick={() => setPaymentMethod(pay.id)}
-                    className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start space-x-4 ${
+                    className={`w-full text-left p-4 rounded-2xl border cursor-pointer transition-all flex items-start space-x-4 ${
                       paymentMethod === pay.id
                         ? "border-primary bg-primary/5 shadow-sm"
                         : "border-border bg-background hover:border-primary/40"
@@ -494,10 +491,10 @@ export default function CommanderPage() {
                       {paymentMethod === pay.id && <div className="w-2 h-2 rounded-full bg-white" />}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-foreground">{pay.title}</h4>
-                      <p className="text-xs text-muted mt-0.5">{pay.desc}</p>
+                      <span className="block text-sm font-bold text-foreground">{pay.title}</span>
+                      <span className="block text-xs text-muted mt-0.5">{pay.desc}</span>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
 
@@ -559,7 +556,7 @@ export default function CommanderPage() {
                   Merci pour votre confiance !
                 </h2>
                 <p className="text-xs text-muted max-w-md mx-auto">
-                  Votre commande <strong className="text-foreground">#{completedOrder.order_number}</strong> a bien été transmise à l'équipe AOD Mobile Connect & Tech.
+                  Votre commande <strong className="text-foreground">#{completedOrder.order_number}</strong> a bien été transmise à l&apos;équipe {STORE.name}. Nous vous contactons rapidement pour la finaliser.
                 </p>
               </div>
 
@@ -578,7 +575,9 @@ export default function CommanderPage() {
                 </div>
                 <div className="flex justify-between border-b border-border pb-2">
                   <span className="text-muted">Paiement:</span>
-                  <span className="font-bold text-foreground capitalize">{completedOrder.payment_method}</span>
+                  <span className="font-bold text-foreground">
+                    {({ especes: "Espèces", orange_money: "Orange Money / Mobile Money", virement: "Virement bancaire" } as Record<string, string>)[completedOrder.payment_method] || completedOrder.payment_method}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center text-sm pt-1">
                   <span className="font-extrabold text-foreground">Montant Total:</span>
@@ -588,9 +587,10 @@ export default function CommanderPage() {
 
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a
-                  href={`https://wa.me/224624000000?text=${encodeURIComponent(
-                    `Bonjour AOD MCT, je confirme ma commande #${completedOrder.order_number} d'un montant de ${completedOrder.total_amount?.toLocaleString()} GNF.`
-                  )}`}
+                  href={whatsappHref(
+                    site.whatsapp,
+                    `Bonjour ${STORE.name}, je confirme ma commande #${completedOrder.order_number} d'un montant de ${(completedOrder.total_amount || 0).toLocaleString("fr-FR")} GNF.`
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3.5 rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center justify-center space-x-2"
@@ -600,11 +600,11 @@ export default function CommanderPage() {
                 </a>
 
                 <Link
-                  href="/compte?tab=orders"
+                  href={user ? "/compte?tab=orders" : "/boutique"}
                   className="w-full sm:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3.5 rounded-xl font-bold text-xs shadow-md shadow-primary/20 flex items-center justify-center space-x-2"
                 >
-                  <span>Suivre ma commande dans l'Espace Client</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{user ? "Suivre ma commande" : "Continuer mes achats"}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>

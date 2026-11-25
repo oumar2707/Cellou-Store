@@ -22,7 +22,7 @@
 
 ## 📖 Présentation du Projet
 
-**AOD Mobile Connect & Tech** est une solution web full-stack haut de gamme conçue spécifiquement pour la présentation, la vente de smartphones & gadgets électroniques, la réservation de services de réparation informatique, ainsi que la gestion administrative centralisée en Guinée (Conakry).
+**AOD Mobile Connect & Tech** est une solution web full-stack haut de gamme conçue spécifiquement pour la présentation, la vente de smartphones & gadgets électroniques.
 
 La plateforme intègre une vitrine client ultra-fluide avec prise en charge du mode sombre/clair, des parcours de réservation directe via WhatsApp/Formulaires, et un tableau de bord d'administration complet sécurisé par token JWT.
 
@@ -270,31 +270,6 @@ La documentation interactive de l'API REST est générée automatiquement par Fa
 
 ---
 
-## 🐳 Déploiement Docker (Production)
-
-> 📋 Suivez d'abord la checklist complète : [`infra/DEPLOIEMENT.md`](infra/DEPLOIEMENT.md)
-> (secrets, e-mails, HTTPS, sauvegardes).
-
-L'infrastructure du projet supporte un déploiement entièrement conteneurisé avec **Docker Compose** et **Nginx** :
-
-1. **Se positionner dans le dossier d'infrastructure** :
-   ```bash
-   cd infra
-   ```
-
-2. **Créer le fichier de configuration puis lancer les services** :
-   ```bash
-   cp .env.example .env      # puis remplissez toutes les valeurs
-   docker compose up -d --build
-   docker compose exec backend python seed.py
-   ```
-   Pour le développement avec rechargement automatique :
-   `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build`
-
-3. **Vérifier l'état des conteneurs** :
-   ```bash
-   docker compose ps
-   ```
 
 ---
 
@@ -312,10 +287,10 @@ Les contributions au projet sont les bienvenues ! Pour contribuer :
 
 ## 📜 Licence & Contact
 
-Développé par **Alpha Oumar Diallo** pour **AOD Mobile Connect & Tech**.
+Développé par **Alpha Oumar Diallo** pour **Cellou Store**.
 
-- 📍 **Localisation** : Conakry, Guinée
-- 📧 **Email** : `contact@aodmobileconnect.com`
+- 📍 **Localisation** : Labé, Guinée
+- 📧 **Email** : `dialoalphoumar021@gmail.com`
 - 💻 **GitHub** : [@oumar2707](https://github.com/oumar2707)
 
 ---

@@ -17,9 +17,12 @@ import WhatsAppButton from "../../components/WhatsAppButton";
 import { useAuth, API_BASE } from "../../components/AuthContext";
 import { useCart } from "../../components/CartContext";
 import { useWishlist } from "../../components/WishlistContext";
+import { useSiteSettings } from "../../components/SiteSettingsContext";
+import { whatsappHref } from "../../utils/site";
 
 function CompteContent() {
   const { user, token, logout, refreshUser, isLoading } = useAuth();
+  const site = useSiteSettings();
 
   const { addToCart } = useCart();
   const { wishlist, toggleWishlist } = useWishlist();
@@ -34,7 +37,7 @@ function CompteContent() {
     email: "",
     phone: "",
     address: "",
-    city: "Conakry",
+    city: "Labé",
     avatar_url: ""
   });
   const [profileSaving, setProfileSaving] = useState(false);
@@ -65,7 +68,7 @@ function CompteContent() {
     full_name: "",
     phone: "",
     address: "",
-    city: "Conakry",
+    city: "Labé",
     is_default: false
   });
 
@@ -84,7 +87,7 @@ function CompteContent() {
         email: user.email || "",
         phone: user.customer?.phone || "",
         address: user.customer?.address || "",
-        city: user.customer?.city || "Conakry",
+        city: user.customer?.city || "Labé",
         avatar_url: user.customer?.avatar_url || ""
       });
     }
@@ -372,7 +375,9 @@ function CompteContent() {
               <div className="relative">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary/10 text-primary border-2 border-primary/20 flex items-center justify-center text-3xl font-black overflow-hidden shadow-inner">
                   {user.customer?.avatar_url ? (
-                    <img src={user.customer.avatar_url} alt="" className="w-full h-full object-cover" />
+                    <img
+                  loading="lazy"
+                  decoding="async" src={user.customer.avatar_url} alt="" className="w-full h-full object-cover" />
                   ) : (
                     user.full_name?.charAt(0).toUpperCase() || "C"
                   )}
@@ -390,7 +395,7 @@ function CompteContent() {
                 <p className="text-xs sm:text-sm text-muted">{user.email}</p>
                 <p className="text-xs text-muted flex items-center space-x-1 pt-1">
                   <MapPin className="w-3.5 h-3.5 text-primary" />
-                  <span>{user.customer?.city || "Conakry"}, Guinée</span>
+                  <span>{user.customer?.city || "Labé"}, Guinée</span>
                 </p>
               </div>
             </div>
@@ -507,7 +512,7 @@ function CompteContent() {
                           <div className="flex items-center space-x-3">
                             <input
                               type="url"
-                              placeholder="https://images.unsplash.com/..."
+                              placeholder="https://... (lien vers votre photo)"
                               value={profileData.avatar_url}
                               onChange={(e) => setProfileData({ ...profileData, avatar_url: e.target.value })}
                               className="flex-1 px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
@@ -610,7 +615,7 @@ function CompteContent() {
                           </span>
                         </h2>
                         <p className="text-xs text-muted">
-                          Suivez les réponses à vos demandes de devis et messages adressés à AOD MCT.
+                          Suivez les réponses à vos demandes de devis et à vos messages.
                         </p>
                       </div>
                     </div>
@@ -693,14 +698,14 @@ function CompteContent() {
                                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 space-y-3">
                                         <div className="flex items-center space-x-2 text-emerald-600 font-bold text-xs">
                                           <Sparkles className="w-4 h-4 text-emerald-500" />
-                                          <span>Réponse & Proposition Commerciale AOD MCT disponible !</span>
+                                          <span>Notre réponse est disponible !</span>
                                         </div>
                                         <p className="text-xs text-foreground/80 leading-relaxed">
-                                          Notre équipe commerciale a étudié votre demande et vous a adressé notre meilleure tarif. Un conseiller est prêt pour finaliser votre commande et la livraison à Conakry.
+                                          Notre équipe a étudié votre demande et vous a fait sa meilleure offre. Écrivez-nous pour finaliser votre commande.
                                         </p>
                                         <div className="pt-1 flex flex-wrap items-center gap-3">
                                           <a
-                                            href={`https://wa.me/224629195203?text=${encodeURIComponent(`Bonjour AOD MCT, je fais suite à ma demande de devis #${q.id} pour ${q.product_name}.`)}`}
+                                            href={whatsappHref(site.whatsapp, `Bonjour Cellou Store, je fais suite à ma demande de devis #${q.id} pour ${q.product_name}.`)}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center space-x-2 shadow-sm"
@@ -925,7 +930,9 @@ function CompteContent() {
                             >
                               <div className="relative aspect-video rounded-xl bg-card overflow-hidden mb-3 border border-border">
                                 <img
-                                  src={prod.image_url || "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600&auto=format&fit=crop&q=80"}
+                  loading="lazy"
+                  decoding="async"
+                                  src={prod.image_url || "/brand/product-placeholder.svg"}
                                   alt={prod.name}
                                   className="w-full h-full object-cover"
                                 />
@@ -990,7 +997,7 @@ function CompteContent() {
                             full_name: user.full_name || "",
                             phone: user.customer?.phone || "",
                             address: "",
-                            city: "Conakry",
+                            city: "Labé",
                             is_default: addresses.length === 0
                           });
                           setShowAddressModal(true);

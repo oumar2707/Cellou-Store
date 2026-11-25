@@ -45,7 +45,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
     // Local storage fallback
     try {
-      const saved = localStorage.getItem("aod_wishlist");
+      const saved = localStorage.getItem("cellou_wishlist");
       if (saved) {
         setWishlist(JSON.parse(saved));
       }
@@ -60,7 +60,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   const saveLocalWishlist = (newList: WishlistItemType[]) => {
     setWishlist(newList);
-    localStorage.setItem("aod_wishlist", JSON.stringify(newList));
+    localStorage.setItem("cellou_wishlist", JSON.stringify(newList));
   };
 
   const isInWishlist = (productId: number) => {

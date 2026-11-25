@@ -66,8 +66,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(data);
         return data;
       } else {
-        localStorage.removeItem("aod_token");
-        localStorage.removeItem("aod_admin_token");
+        localStorage.removeItem("cellou_token");
+        localStorage.removeItem("cellou_admin_token");
         setToken(null);
         setUser(null);
         return null;
@@ -83,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Rehydrate from localStorage on mount
   useEffect(() => {
-    const savedToken = localStorage.getItem("aod_token") || localStorage.getItem("aod_admin_token");
+    const savedToken = localStorage.getItem("cellou_token") || localStorage.getItem("cellou_admin_token");
     if (savedToken) {
       setToken(savedToken);
       fetchMe(savedToken);
@@ -117,9 +117,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const data = await res.json();
     const jwt = data.access_token;
 
-    localStorage.setItem("aod_token", jwt);
+    localStorage.setItem("cellou_token", jwt);
     if (data.role !== "customer") {
-      localStorage.setItem("aod_admin_token", jwt);
+      localStorage.setItem("cellou_admin_token", jwt);
     }
     setToken(jwt);
     const fetchedUser = await fetchMe(jwt);
@@ -154,7 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const resData = await res.json();
     const jwt = resData.access_token;
 
-    localStorage.setItem("aod_token", jwt);
+    localStorage.setItem("cellou_token", jwt);
     setToken(jwt);
     const fetchedUser = await fetchMe(jwt);
     return fetchedUser || {
@@ -167,8 +167,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    localStorage.removeItem("aod_token");
-    localStorage.removeItem("aod_admin_token");
+    localStorage.removeItem("cellou_token");
+    localStorage.removeItem("cellou_admin_token");
     setToken(null);
     setUser(null);
   };

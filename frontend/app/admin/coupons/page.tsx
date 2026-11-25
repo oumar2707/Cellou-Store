@@ -160,7 +160,7 @@ export default function AdminCouponsPage() {
           <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-xs">
             <Ticket className="w-4 h-4" />
           </div>
-          <span className="font-extrabold font-mono text-white tracking-wider">{c.code}</span>
+          <span className="font-extrabold font-mono text-foreground tracking-wider">{c.code}</span>
         </div>
       )
     },
@@ -177,7 +177,7 @@ export default function AdminCouponsPage() {
     {
       header: "Utilisations",
       cell: (c) => (
-        <span className="text-slate-300">
+        <span className="text-foreground/80">
           {c.current_uses} / {c.max_uses || "∞"}
         </span>
       )
@@ -185,7 +185,7 @@ export default function AdminCouponsPage() {
     {
       header: "Minimum d'achat",
       cell: (c) => (
-        <span className="text-slate-400">
+        <span className="text-muted">
           {c.min_order_amount ? `${Number(c.min_order_amount).toLocaleString("fr-FR")} GNF` : "Aucun"}
         </span>
       )
@@ -211,7 +211,7 @@ export default function AdminCouponsPage() {
         <div className="flex items-center space-x-2">
           <button
             onClick={() => handleOpenModal(c)}
-            className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 rounded-lg border border-border dark:border-white/10 hover:bg-foreground/10 dark:hover:bg-white/10 text-foreground/80 hover:text-foreground transition-colors"
           >
             <Edit className="w-3.5 h-3.5" />
           </button>
@@ -227,7 +227,7 @@ export default function AdminCouponsPage() {
   ];
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <AdminToast toasts={toasts} onDismiss={removeToast} />
 
       {/* Header */}
@@ -237,7 +237,7 @@ export default function AdminCouponsPage() {
             <Ticket className="w-6 h-6 text-primary" />
             <span>Gestion des Coupons & Promos</span>
           </h1>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-muted text-xs mt-1">
             Créez des remises promotionnelles en pourcentage ou montant fixe pour booster vos ventes.
           </p>
         </div>
@@ -268,63 +268,63 @@ export default function AdminCouponsPage() {
       >
         <form onSubmit={handleSave} className="space-y-4 text-xs">
           <div>
-            <label className="block text-slate-300 font-semibold mb-1">Code Promo *</label>
+            <label className="block text-foreground/80 font-semibold mb-1">Code Promo *</label>
             <input
               type="text"
               required
               value={formData.code}
               onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
               placeholder="ex: PROMO2026, BIENVENUE10"
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white uppercase font-mono font-bold focus:outline-none focus:border-primary"
+              className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground uppercase font-mono font-bold focus:outline-none focus:border-primary"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Type de Remise *</label>
+              <label className="block text-foreground/80 font-semibold mb-1">Type de Remise *</label>
               <select
                 value={formData.discount_type}
                 onChange={(e) => setFormData({ ...formData, discount_type: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
               >
-                <option value="percentage" className="bg-[#0f172a]">Pourcentage (%)</option>
-                <option value="fixed" className="bg-[#0f172a]">Montant Fixe (GNF)</option>
+                <option value="percentage" className="bg-card">Pourcentage (%)</option>
+                <option value="fixed" className="bg-card">Montant Fixe (GNF)</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Valeur de la Réduction *</label>
+              <label className="block text-foreground/80 font-semibold mb-1">Valeur de la Réduction *</label>
               <input
                 type="number"
                 min="1"
                 required
                 value={formData.discount_value}
                 onChange={(e) => setFormData({ ...formData, discount_value: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary font-bold"
+                className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary font-bold"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Achat Minimum (GNF)</label>
+              <label className="block text-foreground/80 font-semibold mb-1">Achat Minimum (GNF)</label>
               <input
                 type="number"
                 min="0"
                 value={formData.min_order_amount}
                 onChange={(e) => setFormData({ ...formData, min_order_amount: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
               />
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">Utilisations Max</label>
+              <label className="block text-foreground/80 font-semibold mb-1">Utilisations Max</label>
               <input
                 type="number"
                 min="1"
                 value={formData.max_uses}
                 onChange={(e) => setFormData({ ...formData, max_uses: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -335,18 +335,18 @@ export default function AdminCouponsPage() {
               id="is_active_coupon"
               checked={formData.is_active}
               onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-              className="rounded bg-white/5 border-white/10 text-primary focus:ring-0 w-4 h-4"
+              className="rounded bg-card dark:bg-white/5 border-border dark:border-white/10 text-primary focus:ring-0 w-4 h-4"
             />
-            <label htmlFor="is_active_coupon" className="text-slate-300 font-semibold">
+            <label htmlFor="is_active_coupon" className="text-foreground/80 font-semibold">
               Activer ce code promo immédiatement
             </label>
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-white/5">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-border dark:border-white/5">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl font-semibold text-slate-300"
+              className="px-4 py-2 bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 border border-border dark:border-white/10 rounded-xl font-semibold text-foreground/80"
             >
               Annuler
             </button>

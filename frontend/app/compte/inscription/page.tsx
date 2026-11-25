@@ -18,7 +18,7 @@ export default function InscriptionPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Conakry");
+  const [city, setCity] = useState("Labé");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -151,7 +151,7 @@ export default function InscriptionPage() {
                     </div>
                     <input
                       type="text"
-                      placeholder="Kaloum, Conakry"
+                      placeholder="Quartier, Labé"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"

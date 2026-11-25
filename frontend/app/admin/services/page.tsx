@@ -146,12 +146,12 @@ export default function AdminServices() {
   };
 
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-8 text-foreground">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion des Services</h1>
-          <p className="text-slate-400 text-xs mt-1">Gérez le catalogue des services et prestations informatiques.</p>
+          <p className="text-muted text-xs mt-1">Gérez le catalogue des services et prestations informatiques.</p>
         </div>
         <button
           onClick={openCreateModal}
@@ -179,42 +179,42 @@ export default function AdminServices() {
       {loading ? (
         <div className="space-y-4">
           {Array(3).fill(0).map((_, i) => (
-            <div key={i} className="h-16 bg-white/5 rounded-2xl animate-pulse"></div>
+            <div key={i} className="h-16 bg-card dark:bg-white/5 rounded-2xl animate-pulse"></div>
           ))}
         </div>
       ) : services.length === 0 ? (
-        <div className="text-center py-16 bg-white/5 rounded-2xl border border-white/5 p-6">
-          <Wrench className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-          <p className="text-slate-500 text-xs">Aucun service créé.</p>
+        <div className="text-center py-16 bg-card dark:bg-white/5 rounded-2xl border border-border dark:border-white/5 p-6">
+          <Wrench className="w-10 h-10 text-muted mx-auto mb-3" />
+          <p className="text-muted text-xs">Aucun service créé.</p>
         </div>
       ) : (
-        <div className="bg-white/5 border border-white/5 rounded-2xl overflow-hidden">
+        <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl overflow-hidden">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white/5 border-b border-white/10 text-slate-400">
+              <tr className="bg-card dark:bg-white/5 border-b border-border dark:border-white/10 text-muted">
                 <th className="p-4 font-bold uppercase tracking-wider">Service</th>
                 <th className="p-4 font-bold uppercase tracking-wider">Tarif estimation</th>
                 <th className="p-4 font-bold uppercase tracking-wider">Durée</th>
                 <th className="p-4 font-bold uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-border dark:divide-white/5">
               {services.map((serv) => (
-                <tr key={serv.id} className="hover:bg-white/5">
-                  <td className="p-4 font-semibold text-slate-200">
+                <tr key={serv.id} className="hover:bg-foreground/5 dark:hover:bg-white/5">
+                  <td className="p-4 font-semibold text-foreground/90">
                     <div className="flex items-center space-x-3">
                       <Wrench className="w-4 h-4 text-primary shrink-0" />
                       <span>{serv.name}</span>
                     </div>
                   </td>
-                  <td className="p-4 text-slate-200 font-bold">
+                  <td className="p-4 text-foreground/90 font-bold">
                     à partir de {(serv.price_from ?? serv.base_price ?? 0).toLocaleString()} {serv.currency ?? 'GNF'}
                   </td>
-                  <td className="p-4 text-slate-400">{serv.duration_estimate || serv.duration || "Variable"}</td>
+                  <td className="p-4 text-muted">{serv.duration_estimate || serv.duration || "Variable"}</td>
                   <td className="p-4 text-right space-x-2">
                     <button
                       onClick={() => openEditModal(serv)}
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all"
+                      className="p-1.5 rounded-lg bg-card dark:bg-white/5 hover:bg-foreground/10 dark:hover:bg-white/10 text-foreground/80 hover:text-foreground transition-all"
                       aria-label="Modifier"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -238,10 +238,10 @@ export default function AdminServices() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setModalOpen(false)}></div>
-          <div className="bg-[#0f172a] border border-white/10 w-full max-w-2xl rounded-3xl p-6 relative z-10 shadow-2xl">
+          <div className="bg-card border border-border dark:border-white/10 w-full max-w-2xl rounded-3xl p-6 relative z-10 shadow-2xl">
             <button
               onClick={() => setModalOpen(false)}
-              className="absolute right-4 top-4 text-slate-400 hover:text-white"
+              className="absolute right-4 top-4 text-muted hover:text-foreground"
             >
               <X className="w-5 h-5" />
             </button>
@@ -250,42 +250,42 @@ export default function AdminServices() {
               {editingService ? "Modifier le service" : "Ajouter un nouveau service"}
             </h2>
 
-            <form onSubmit={handleSubmit} className="space-y-4 text-xs text-slate-200">
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs text-foreground/90">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Nom du service *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Nom du service *</label>
                   <input
                     type="text" required
                     value={form.name}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Slug (auto)</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Slug (auto)</label>
                   <input
                     type="text" required
                     value={form.slug}
                     onChange={(e) => setForm(f => ({ ...f, slug: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Prix de base (GNF) *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Prix de base (GNF) *</label>
                   <input
                     type="number" required min={0}
                     value={form.base_price}
                     onChange={(e) => setForm(f => ({ ...f, base_price: Number(e.target.value) }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1.5 font-bold uppercase">Estimation de durée (ex: 2 heures, 1-2 jours)</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Estimation de durée (ex: 2 heures, 1-2 jours)</label>
                   <input
                     type="text" required
                     value={form.duration}
                     onChange={(e) => setForm(f => ({ ...f, duration: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-white"
+                    className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
                   />
                 </div>
                 <div className="flex items-center space-x-6 pt-6 sm:col-span-2">
@@ -294,30 +294,30 @@ export default function AdminServices() {
                       type="checkbox"
                       checked={form.is_featured}
                       onChange={(e) => setForm(f => ({ ...f, is_featured: e.target.checked }))}
-                      className="rounded border-white/10 text-primary"
+                      className="rounded border-border dark:border-white/10 text-primary"
                     />
-                    <span className="text-slate-300 font-bold uppercase">Mettre en avant</span>
+                    <span className="text-foreground/80 font-bold uppercase">Mettre en avant</span>
                   </label>
                   <label className="flex items-center space-x-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.is_active}
                       onChange={(e) => setForm(f => ({ ...f, is_active: e.target.checked }))}
-                      className="rounded border-white/10 text-primary"
+                      className="rounded border-border dark:border-white/10 text-primary"
                     />
-                    <span className="text-slate-300 font-bold uppercase">Actif</span>
+                    <span className="text-foreground/80 font-bold uppercase">Actif</span>
                   </label>
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1.5 font-bold uppercase">Description détaillée du service *</label>
+                <label className="block text-muted mb-1.5 font-bold uppercase">Description détaillée du service *</label>
                 <textarea
                   required rows={5}
                   value={form.description}
                   placeholder="Décrivez précisément les prestations fournies dans ce service..."
                   onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none text-white"
+                  className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none text-foreground"
                 />
               </div>
 
@@ -325,7 +325,7 @@ export default function AdminServices() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="bg-white/5 border border-white/10 hover:bg-white/10 px-5 py-3 rounded-xl font-bold transition-all"
+                  className="bg-card dark:bg-white/5 border border-border dark:border-white/10 hover:bg-foreground/10 dark:hover:bg-white/10 px-5 py-3 rounded-xl font-bold transition-all"
                 >
                   Annuler
                 </button>

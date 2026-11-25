@@ -39,14 +39,14 @@ export default function ServicesPage() {
       <Header />
       <main className="flex-grow pt-24 pb-20 bg-background text-foreground">
         {/* Banner */}
-        <section className="bg-background dark:bg-slate-900/50 py-16 border-b border-border">
+        <section className="bg-background dark:bg-card/50 py-16 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
             <span className="text-primary text-sm font-bold tracking-wider uppercase">Notre Expertise</span>
             <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-2">
               Prestations & Services Informatiques
             </h1>
             <p className="text-muted mt-4 text-sm md:text-base leading-relaxed">
-              De la maintenance de vos postes de travail individuels au câblage réseau complet de vos locaux d'entreprise à Conakry. Profitez d'une intervention rapide et garantie.
+              De la maintenance de vos postes de travail individuels au câblage réseau complet de vos locaux d'entreprise à Labé. Profitez d'une intervention rapide et garantie.
             </p>
           </div>
         </section>
@@ -70,7 +70,7 @@ export default function ServicesPage() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
-                          Technique AOD
+                          Technique Cellou Store
                         </span>
                         <span className="text-xs text-muted flex items-center">
                           <Clock className="w-3.5 h-3.5 mr-1" />
@@ -107,7 +107,7 @@ export default function ServicesPage() {
         </section>
 
         {/* METHODOLOGY SECTION */}
-        <section className="py-20 bg-background dark:bg-slate-900/50 border-y border-border">
+        <section className="py-20 bg-background dark:bg-card/50 border-y border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <span className="text-primary text-sm font-bold tracking-wider uppercase">Processus</span>
