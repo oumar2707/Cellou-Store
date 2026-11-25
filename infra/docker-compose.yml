@@ -69,7 +69,7 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
-      # - "443:443"   # à activer avec HTTPS (voir infra/DEPLOIEMENT.md)
+      # - "443:443"   # à activer avec un certificat HTTPS
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       # - ./certs:/etc/nginx/certs:ro

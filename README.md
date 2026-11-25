@@ -4,7 +4,7 @@ Site e-commerce de **Cellou Store**, boutique de téléphones et d'accessoires s
 
 > Achetez • Profitez • Restez Connecté !
 
-**Démo :** _lien à venir_ · [celloustore.com](https://celloustore.com)
+**Site :** [cellou-store.vercel.app](https://cellou-store.vercel.app)
 
 <!-- Captures d'écran : ajouter les images dans docs/captures/ puis décommenter
 ![Accueil](docs/captures/accueil.png)
