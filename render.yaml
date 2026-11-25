@@ -1,0 +1,45 @@
+# API Cellou Store sur Render (plan gratuit), sans Docker.
+# Render > New > Blueprint > choisir ce dépôt : le service est créé avec ces réglages.
+# Les valeurs marquées « sync: false » sont demandées par Render à la création.
+services:
+  - type: web
+    name: cellou-store-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Les migrations sont appliquées à chaque démarrage, puis l'API écoute sur le port fourni par Render
+    startCommand: python -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      # URL de connexion Neon (directe, sans « -pooler »)
+      - key: DATABASE_URL
+        sync: false
+      # Adresse du site Vercel, puis https://celloustore.com (séparées par des virgules)
+      - key: BACKEND_CORS_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      # Adresse publique de cette API, ex. https://cellou-store-api.onrender.com
+      - key: BACKEND_PUBLIC_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAILS_FROM_EMAIL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RECAPTCHA_SECRET
+        sync: false

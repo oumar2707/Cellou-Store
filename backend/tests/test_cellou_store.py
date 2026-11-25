@@ -51,11 +51,11 @@ def test_order_number_uses_store_prefix(client, db):
 def test_chatbot_uses_admin_settings(client, db):
     db.add(SiteSetting(key="store_hours", value="Tous les jours de 8h à 21h"))
     db.commit()
-    reply = client.post(f"{API}/ai-chat/query", json={"message": "Quels sont vos horaires ?"}).json()["reply"]
+    reply = client.post(f"{API}/assistant/query", json={"message": "Quels sont vos horaires ?"}).json()["reply"]
     assert "Tous les jours de 8h à 21h" in reply
     assert "OraBank" in reply
     # « Livrez-vous à Labé ? » parle de livraison, pas seulement de l'adresse
-    reply = client.post(f"{API}/ai-chat/query", json={"message": "Livrez-vous à Labé ?"}).json()["reply"]
+    reply = client.post(f"{API}/assistant/query", json={"message": "Livrez-vous à Labé ?"}).json()["reply"]
     assert "Livraison" in reply
 
 

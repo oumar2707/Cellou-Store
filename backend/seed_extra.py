@@ -1,12 +1,5 @@
-"""
-Rayons et produits supplémentaires de Cellou Store (affiches de la boutique) :
-accessoires téléphone, montres, lunettes, casquettes, sacs & divers.
-
-Ajout « idempotent » : seuls les produits dont le slug n'existe pas encore sont
-créés, le catalogue existant n'est jamais modifié. Prix en GNF indicatifs
-(estimations marché de Labé), à ajuster dans Admin > Produits.
-Photos : Unsplash (licence libre, https://unsplash.com/license).
-"""
+"""Rayons montres, lunettes, casquettes, sacs et accessoires.
+Seuls les produits absents sont ajoutés. Prix indicatifs, photos Unsplash et boutique."""
 from sqlalchemy.orm import Session
 
 from app.models.category import Category

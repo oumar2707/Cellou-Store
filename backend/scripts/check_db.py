@@ -1,6 +1,13 @@
+"""Vérifie la connexion PostgreSQL et crée la base si elle n'existe pas.
+Usage, depuis le dossier backend : python scripts/check_db.py"""
+import os
+import sys
+
 import psycopg
 from psycopg import sql
-from app.core.config import settings
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from app.core.config import settings  # noqa: E402
 
 def setup_database():
     db_user = settings.POSTGRES_USER

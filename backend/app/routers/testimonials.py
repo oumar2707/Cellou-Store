@@ -17,7 +17,7 @@ def read_approved_testimonials(
     limit: int = 50
 ) -> Any:
     """
-    Retrieve approved testimonials (public).
+    Témoignages validés (public).
     """
     return db.query(Testimonial).filter(Testimonial.is_approved == True).order_by(Testimonial.created_at.desc()).offset(skip).limit(limit).all()
 
@@ -27,7 +27,7 @@ def read_all_testimonials(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Retrieve all testimonials including unapproved ones (admin/editor).
+    Tous les témoignages, y compris en attente (équipe).
     """
     return db.query(Testimonial).order_by(Testimonial.created_at.desc()).all()
 
@@ -39,9 +39,9 @@ def submit_testimonial(
     testimonial_in: TestimonialCreate
 ) -> Any:
     """
-    Submit a testimonial (public, pending approval).
+    Dépôt d'un témoignage, publié après validation (public).
     """
-    # Enforce default unapproved state for public submissions
+    # Un témoignage public attend toujours la validation
     data = testimonial_in.model_dump()
     data["is_approved"] = False
     
@@ -60,13 +60,13 @@ def update_testimonial(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Moderate / update a testimonial (admin/editor).
+    Modère ou modifie un témoignage (équipe).
     """
     testimonial = db.query(Testimonial).filter(Testimonial.id == testimonial_id).first()
     if not testimonial:
         raise HTTPException(
             status_code=404,
-            detail="Testimonial not found",
+            detail="Témoignage introuvable.",
         )
     update_data = testimonial_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -83,13 +83,13 @@ def delete_testimonial(
     current_user: Any = Depends(active_editor)
 ):
     """
-    Delete a testimonial (admin/editor).
+    Supprime un témoignage (équipe).
     """
     testimonial = db.query(Testimonial).filter(Testimonial.id == testimonial_id).first()
     if not testimonial:
         raise HTTPException(
             status_code=404,
-            detail="Testimonial not found",
+            detail="Témoignage introuvable.",
         )
     db.delete(testimonial)
     db.commit()

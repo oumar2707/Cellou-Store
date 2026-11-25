@@ -274,6 +274,6 @@ def test_settings_bulk_update(client, db):
 # ---------------------------------------------------------------- chatbot
 def test_chatbot_word_matching(client, db):
     make_product(db, name="Samsung Galaxy S24 Ultra", slug="s24")
-    r = client.post(f"{API}/ai-chat/query", json={"message": "Combien coûte le S24 Ultra ?"})
+    r = client.post(f"{API}/assistant/query", json={"message": "Combien coûte le S24 Ultra ?"})
     assert "Paiement" not in r.json()["reply"]
     assert "Samsung" in r.json()["reply"]

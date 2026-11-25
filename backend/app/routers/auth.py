@@ -60,7 +60,7 @@ def login(
     db: Session = Depends(get_db),
     form_data: OAuth2PasswordRequestForm = Depends()
 ) -> Any:
-    """OAuth2 compatible token login, retrieve a JWT access token."""
+    """Connexion (formulaire OAuth2) : renvoie un jeton JWT."""
     email = form_data.username.strip().lower()
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user or not security.verify_password(form_data.password, user.hashed_password):
@@ -95,7 +95,7 @@ def register_customer(
     customer_in: CustomerRegister,
     db: Session = Depends(get_db)
 ) -> Any:
-    """Register a new customer account (e-mail must then be confirmed)."""
+    """Inscription d'un client (l'e-mail doit ensuite être confirmé)."""
     email = customer_in.email.lower()
     if db.query(User).filter(func.lower(User.email) == email).first():
         raise HTTPException(
@@ -250,7 +250,7 @@ def read_user_me(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ) -> Any:
-    """Current logged-in user with customer profile info if available."""
+    """Utilisateur connecté, avec son profil client s'il existe."""
     customer = find_customer_for_user(db, current_user)
 
     return {

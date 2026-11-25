@@ -15,7 +15,7 @@ def read_faq_items(
     active_only: bool = True
 ) -> Any:
     """
-    Retrieve all FAQ items (public).
+    Questions de la FAQ (public).
     """
     query = db.query(FAQItem)
     if active_only:
@@ -30,7 +30,7 @@ def create_faq_item(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Create a new FAQ item (admin/editor).
+    Crée une question de la FAQ (équipe).
     """
     faq_item = FAQItem(**faq_in.model_dump())
     db.add(faq_item)
@@ -47,13 +47,13 @@ def update_faq_item(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Update an FAQ item (admin/editor).
+    Met à jour une question de la FAQ (équipe).
     """
     faq_item = db.query(FAQItem).filter(FAQItem.id == faq_id).first()
     if not faq_item:
         raise HTTPException(
             status_code=404,
-            detail="FAQ item not found",
+            detail="Question introuvable.",
         )
     update_data = faq_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -70,13 +70,13 @@ def delete_faq_item(
     current_user: Any = Depends(active_editor)
 ):
     """
-    Delete an FAQ item (admin/editor).
+    Supprime une question de la FAQ (équipe).
     """
     faq_item = db.query(FAQItem).filter(FAQItem.id == faq_id).first()
     if not faq_item:
         raise HTTPException(
             status_code=404,
-            detail="FAQ item not found",
+            detail="Question introuvable.",
         )
     db.delete(faq_item)
     db.commit()

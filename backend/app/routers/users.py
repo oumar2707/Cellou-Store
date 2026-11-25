@@ -18,7 +18,7 @@ def read_users(
     current_user: Any = Depends(active_super_admin)
 ) -> Any:
     """
-    Retrieve all users (super_admin only).
+    Liste des utilisateurs (super admin).
     """
     return db.query(User).offset(skip).limit(limit).all()
 
@@ -30,18 +30,18 @@ def create_user(
     current_user: Any = Depends(active_super_admin)
 ) -> Any:
     """
-    Create a new user account (super_admin only).
+    Crée un utilisateur (super admin).
     """
     existing = db.query(User).filter(User.email == user_in.email.lower()).first()
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A user with this email already exists."
+            detail="Un utilisateur existe déjà avec cet e-mail."
         )
         
     data = user_in.model_dump()
     data["email"] = data["email"].lower()
-    # Hash password before storage
+    # Mot de passe haché avant enregistrement
     data["hashed_password"] = get_password_hash(data.pop("password"))
     # Compte créé par un super admin : adresse considérée comme vérifiée
     data["email_verified"] = True
@@ -61,13 +61,13 @@ def update_user(
     current_user: Any = Depends(active_super_admin)
 ) -> Any:
     """
-    Update a user's details (super_admin only).
+    Met à jour un utilisateur (super admin).
     """
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
+            detail="Utilisateur introuvable."
         )
         
     data = user_in.model_dump(exclude_unset=True)
@@ -82,7 +82,7 @@ def update_user(
         data["email"] = data["email"].lower()
         other = db.query(User).filter(User.email == data["email"], User.id != user.id).first()
         if other:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A user with this email already exists.")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Un utilisateur existe déjà avec cet e-mail.")
     if "password" in data:
         data["hashed_password"] = get_password_hash(data.pop("password"))
         
@@ -101,18 +101,18 @@ def delete_user(
     current_user: Any = Depends(active_super_admin)
 ):
     """
-    Delete a user account (super_admin only).
+    Supprime un utilisateur (super admin).
     """
     if current_user.id == user_id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Super admin cannot delete their own account."
+            detail="Vous ne pouvez pas supprimer votre propre compte."
         )
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
+            detail="Utilisateur introuvable."
         )
     db.delete(user)
     db.commit()

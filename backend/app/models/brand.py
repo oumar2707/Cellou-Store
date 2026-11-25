@@ -13,5 +13,5 @@ class Brand(Base):
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
 
-    # Relationships
+    # Relations
     products = relationship("Product", back_populates="brand_rel")

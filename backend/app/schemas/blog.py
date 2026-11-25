@@ -3,7 +3,7 @@ from app.core.sanitize import sanitize_html
 from typing import Optional, List
 from datetime import datetime
 
-# Blog Category
+# Catégories du blog
 class BlogCategoryBase(BaseModel):
     name: str
     slug: str
@@ -24,7 +24,7 @@ class BlogCategoryInDBBase(BlogCategoryBase):
 class BlogCategory(BlogCategoryInDBBase):
     pass
 
-# Blog Post
+# Articles du blog
 class BlogPostBase(BaseModel):
     category_id: int
     title: str
@@ -71,7 +71,7 @@ class BlogPostInDBBase(BlogPostBase):
 class BlogPost(BlogPostInDBBase):
     category: Optional[BlogCategory] = None
     
-    # Simple author representation to avoid circular imports
+    # Auteur simplifié (évite les imports circulaires)
     class SimpleAuthor(BaseModel):
         id: int
         full_name: str

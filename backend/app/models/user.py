@@ -15,7 +15,7 @@ class User(Base):
     last_login = Column(DateTime, nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 
-    # Relationships
+    # Relations
     posts = relationship("BlogPost", back_populates="author")
     customer_profile = relationship("Customer", back_populates="user", uselist=False)
 

@@ -17,7 +17,7 @@ def list_customers(
     current_user: Any = Depends(active_gestionnaire)
 ) -> Any:
     """
-    List all customers with calculated purchase statistics.
+    Liste des clients avec leurs statistiques d'achat.
     """
     customers = db.query(Customer).order_by(Customer.created_at.desc()).all()
     result = []

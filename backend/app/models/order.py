@@ -17,7 +17,7 @@ class Order(Base):
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
-    # Relationships
+    # Relations
     customer = relationship("Customer", back_populates="orders")
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
 
@@ -34,7 +34,7 @@ class OrderItem(Base):
     quantity = Column(Integer, nullable=False, default=1)
     subtotal = Column(Float, nullable=False)
 
-    # Relationships
+    # Relations
     order = relationship("Order", back_populates="items")
     product = relationship("Product")
     variant = relationship("ProductVariant")

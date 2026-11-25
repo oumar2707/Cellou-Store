@@ -49,7 +49,7 @@ def read_products(
     category_slug: Optional[str] = None,
     featured: Optional[bool] = None,
 ) -> Any:
-    """Retrieve active products with optional filters (public)."""
+    """Produits actifs, avec filtres (public)."""
     return _filtered_products(db, search, category_slug, featured, True).offset(skip).limit(limit).all()
 
 
@@ -62,13 +62,13 @@ def read_products_admin(
     category_slug: Optional[str] = None,
     current_user: Any = Depends(active_editor),
 ) -> Any:
-    """All products including inactive ones and purchase prices (back-office)."""
+    """Tous les produits, inactifs et prix d'achat compris (back-office)."""
     return _filtered_products(db, search, category_slug, None, False).offset(skip).limit(limit).all()
 
 @router.get("/featured", response_model=List[ProductPublic])
 def read_featured_products(db: Session = Depends(get_db), limit: int = Query(8, ge=1, le=50)) -> Any:
     """
-    Retrieve featured products (public).
+    Produits mis en avant (public).
     """
     return db.query(Product).filter(Product.is_active == True, Product.is_featured == True).limit(limit).all()
 
@@ -78,7 +78,7 @@ def instant_search(
     db: Session = Depends(get_db)
 ):
     """
-    Lightweight query for instant dropdown search.
+    Recherche rapide pour la liste déroulante.
     """
     search_filter = f"%{q}%"
     products = db.query(Product.id, Product.name, Product.slug, Product.price, Product.currency).filter(
@@ -93,13 +93,13 @@ def read_product_by_slug(
     db: Session = Depends(get_db)
 ) -> Any:
     """
-    Get detailed active product by slug (public).
+    Détail d'un produit actif (public).
     """
     product = db.query(Product).filter(Product.slug == slug, Product.is_active == True).first()
     if not product:
         raise HTTPException(
             status_code=404,
-            detail="Product not found",
+            detail="Produit introuvable.",
         )
     return product
 
@@ -111,33 +111,33 @@ def create_product(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Create a new product with images and variants (admin/editor).
+    Crée un produit avec ses images et variantes (équipe).
     """
     existing = db.query(Product).filter(Product.slug == product_in.slug).first()
     if existing:
         raise HTTPException(
             status_code=400,
-            detail="A product with this slug already exists.",
+            detail="Un produit utilise déjà ce slug.",
         )
         
-    # Extract images and variants from schema
+    # Images et variantes traitées à part
     images_data = product_in.images
     variants_data = product_in.variants
     
-    # Create product core
+    # Création du produit
     product_data = product_in.model_dump(exclude={"images", "variants"})
     product = Product(**product_data)
     db.add(product)
     db.commit()
     db.refresh(product)
     
-    # Add images
+    # Images
     if images_data:
         for img_data in images_data:
             img = ProductImage(product_id=product.id, **img_data.model_dump())
             db.add(img)
             
-    # Add variants
+    # Variantes
     if variants_data:
         for var_data in variants_data:
             var = ProductVariant(product_id=product.id, **var_data.model_dump())
@@ -156,20 +156,20 @@ def update_product(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Update basic product info (admin/editor).
+    Met à jour un produit (équipe).
     """
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         raise HTTPException(
             status_code=404,
-            detail="Product not found",
+            detail="Produit introuvable.",
         )
     update_data = product_in.model_dump(exclude_unset=True)
     images_data = update_data.pop("images", None)
 
     new_slug = update_data.get("slug")
     if new_slug and db.query(Product).filter(Product.slug == new_slug, Product.id != product_id).first():
-        raise HTTPException(status_code=400, detail="A product with this slug already exists.")
+        raise HTTPException(status_code=400, detail="Un produit utilise déjà ce slug.")
 
     for field, value in update_data.items():
         if field != "variants":
@@ -194,13 +194,13 @@ def delete_product(
     current_user: Any = Depends(active_editor)
 ):
     """
-    Delete a product (admin/editor).
+    Supprime un produit (équipe).
     """
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         raise HTTPException(
             status_code=404,
-            detail="Product not found",
+            detail="Produit introuvable.",
         )
     db.delete(product)
     db.commit()

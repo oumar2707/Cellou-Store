@@ -14,7 +14,7 @@ class StockMovement(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 
-    # Relationships
+    # Relations
     product = relationship("Product")
     variant = relationship("ProductVariant")
     user = relationship("User")

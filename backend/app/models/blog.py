@@ -9,7 +9,7 @@ class BlogCategory(Base):
     name = Column(String, nullable=False, unique=True)
     slug = Column(String, nullable=False, unique=True, index=True)
 
-    # Relationships
+    # Relations
     posts = relationship("BlogPost", back_populates="category", cascade="all, delete-orphan")
 
 
@@ -29,6 +29,6 @@ class BlogPost(Base):
     meta_title = Column(String, nullable=True)
     meta_description = Column(String, nullable=True)
 
-    # Relationships
+    # Relations
     category = relationship("BlogCategory", back_populates="posts")
     author = relationship("User", back_populates="posts")

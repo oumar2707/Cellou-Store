@@ -26,7 +26,7 @@ class Product(Base):
     meta_title = Column(String, nullable=True)
     meta_description = Column(String, nullable=True)
 
-    # Relationships
+    # Relations
     category = relationship("Category", back_populates="products")
     brand_rel = relationship("Brand", back_populates="products")
     images = relationship("ProductImage", back_populates="product", cascade="all, delete-orphan", order_by="ProductImage.position")
@@ -44,7 +44,7 @@ class ProductImage(Base):
     alt_text = Column(String, nullable=True)
     position = Column(Integer, default=0)
 
-    # Relationships
+    # Relations
     product = relationship("Product", back_populates="images")
 
 
@@ -58,5 +58,5 @@ class ProductVariant(Base):
     price_modifier = Column(Float, default=0.0)      # Added or subtracted price
     stock = Column(Integer, default=0)
 
-    # Relationships
+    # Relations
     product = relationship("Product", back_populates="variants")

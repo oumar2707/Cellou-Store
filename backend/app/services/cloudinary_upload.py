@@ -1,9 +1,4 @@
-"""
-Envoi d'images vers Cloudinary (offre gratuite), via l'API REST signée.
-
-Indispensable sur un hébergement dont le disque est effacé à chaque redémarrage
-(ex. plan gratuit de Render) : sans cela, les images téléversées disparaîtraient.
-"""
+"""Envoi des images sur Cloudinary (le disque de Render n'est pas persistant)."""
 import hashlib
 import logging
 import time

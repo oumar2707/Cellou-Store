@@ -19,7 +19,7 @@ router = APIRouter(prefix="/blog", tags=["blog"])
 @router.get("/categories", response_model=List[BlogCategorySchema])
 def read_blog_categories(db: Session = Depends(get_db)) -> Any:
     """
-    Retrieve all blog categories (public).
+    Catégories du blog (public).
     """
     return db.query(BlogCategory).all()
 
@@ -31,13 +31,13 @@ def create_blog_category(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Create a new blog category (admin/editor).
+    Crée une catégorie de blog (équipe).
     """
     existing = db.query(BlogCategory).filter(BlogCategory.slug == category_in.slug).first()
     if existing:
         raise HTTPException(
             status_code=400,
-            detail="A blog category with this slug already exists."
+            detail="Une catégorie de blog utilise déjà ce slug."
         )
     category = BlogCategory(**category_in.model_dump())
     db.add(category)
@@ -55,7 +55,7 @@ def read_blog_posts(
     category_slug: Optional[str] = None
 ) -> Any:
     """
-    Retrieve published blog posts (public).
+    Articles publiés (public).
     """
     query = db.query(BlogPost).filter(BlogPost.is_published == True)
     if category_slug:
@@ -71,18 +71,18 @@ def read_all_blog_posts(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Retrieve all blog posts (admin/editor).
+    Tous les articles, brouillons compris (équipe).
     """
     return db.query(BlogPost).order_by(BlogPost.id.desc()).all()
 
 @router.get("/posts/{slug}", response_model=BlogPostSchema)
 def read_blog_post_by_slug(slug: str, db: Session = Depends(get_db)) -> Any:
     """
-    Get published blog post details by slug (public).
+    Détail d'un article publié (public).
     """
     post = db.query(BlogPost).filter(BlogPost.slug == slug, BlogPost.is_published == True).first()
     if not post:
-        raise HTTPException(status_code=404, detail="Blog post not found")
+        raise HTTPException(status_code=404, detail="Article introuvable.")
     return post
 
 @router.post("/posts", response_model=BlogPostSchema, status_code=status.HTTP_201_CREATED)
@@ -93,13 +93,13 @@ def create_blog_post(
     current_user: User = Depends(active_editor)
 ) -> Any:
     """
-    Create a new blog post (admin/editor).
+    Crée un article (équipe).
     """
     existing = db.query(BlogPost).filter(BlogPost.slug == post_in.slug).first()
     if existing:
         raise HTTPException(
             status_code=400,
-            detail="A blog post with this slug already exists."
+            detail="Un article utilise déjà ce slug."
         )
         
     data = post_in.model_dump()
@@ -122,20 +122,20 @@ def update_blog_post(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Update a blog post (admin/editor).
+    Met à jour un article (équipe).
     """
     post = db.query(BlogPost).filter(BlogPost.id == post_id).first()
     if not post:
-        raise HTTPException(status_code=404, detail="Blog post not found")
+        raise HTTPException(status_code=404, detail="Article introuvable.")
         
     update_data = post_in.model_dump(exclude_unset=True)
 
     if update_data.get("slug") and db.query(BlogPost).filter(
         BlogPost.slug == update_data["slug"], BlogPost.id != post_id
     ).first():
-        raise HTTPException(status_code=400, detail="A blog post with this slug already exists.")
+        raise HTTPException(status_code=400, detail="Un article utilise déjà ce slug.")
     
-    # If publishing status changed, record timestamp
+    # Date de publication enregistrée à la première mise en ligne
     if "is_published" in update_data:
         if update_data["is_published"] and not post.is_published:
             post.published_at = datetime.now()
@@ -155,11 +155,11 @@ def delete_blog_post(
     current_user: Any = Depends(active_editor)
 ):
     """
-    Delete a blog post (admin/editor).
+    Supprime un article (équipe).
     """
     post = db.query(BlogPost).filter(BlogPost.id == post_id).first()
     if not post:
-        raise HTTPException(status_code=404, detail="Blog post not found")
+        raise HTTPException(status_code=404, detail="Article introuvable.")
     db.delete(post)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

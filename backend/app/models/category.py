@@ -12,6 +12,6 @@ class Category(Base):
     image_url = Column(String, nullable=True)
     description = Column(String, nullable=True)
 
-    # Self-referencing relationship for subcategories
+    # Sous-catégories (relation vers la même table)
     parent = relationship("Category", remote_side=[id], backref="subcategories")
     products = relationship("Product", back_populates="category", cascade="all, delete-orphan")

@@ -38,7 +38,7 @@ async def upload_image(
     file: UploadFile = File(...),
     current_user: Any = Depends(active_editor)
 ):
-    """Upload an image file (JPG, PNG, WEBP, GIF) and return its public URL."""
+    """Téléverse une image (JPG, PNG, WEBP, GIF) et renvoie son URL publique."""
     max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
     contents = await file.read(max_bytes + 1)
     if len(contents) > max_bytes:

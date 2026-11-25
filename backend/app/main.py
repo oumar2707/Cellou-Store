@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 import os
 from app.core.config import settings
 
-# Import all routers
+# Routeurs de l'API
 from app.routers import (
     auth,
     categories,
@@ -26,7 +26,7 @@ from app.routers import (
     coupons,
     reviews,
     banners,
-    ai_chat,
+    assistant,
     account,
     upload
 )
@@ -52,7 +52,7 @@ async def security_headers(request: Request, call_next):
     return response
 
 
-# Ensure uploads directory exists and mount static files
+# Dossier des fichiers téléversés, servi en statique
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
@@ -65,7 +65,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-# Include Routers
+# Enregistrement des routeurs
 app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(account.router, prefix=settings.API_V1_STR)
 app.include_router(categories.router, prefix=settings.API_V1_STR)
@@ -87,7 +87,7 @@ app.include_router(stocks.router, prefix=settings.API_V1_STR)
 app.include_router(coupons.router, prefix=settings.API_V1_STR)
 app.include_router(reviews.router, prefix=settings.API_V1_STR)
 app.include_router(banners.router, prefix=settings.API_V1_STR)
-app.include_router(ai_chat.router, prefix=settings.API_V1_STR)
+app.include_router(assistant.router, prefix=settings.API_V1_STR)
 app.include_router(upload.router, prefix=settings.API_V1_STR)
 
 @app.get("/")

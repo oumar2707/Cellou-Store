@@ -496,7 +496,7 @@ def seed_db():
             db.commit()
             db.refresh(prod)
 
-            # Add images
+            # Images
             for img_data in p_data.get("images", []):
                 img = ProductImage(
                     product_id=prod.id,

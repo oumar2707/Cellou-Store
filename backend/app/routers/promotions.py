@@ -16,7 +16,7 @@ def read_promotions(
     active_only: bool = True
 ) -> Any:
     """
-    Retrieve all promotions.
+    Liste des promotions.
     """
     query = db.query(Promotion)
     if active_only:
@@ -36,7 +36,7 @@ def create_promotion(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Create a new promotion (admin/editor).
+    Crée une promotion (équipe).
     """
     promotion = Promotion(**promotion_in.model_dump())
     db.add(promotion)
@@ -53,13 +53,13 @@ def update_promotion(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Update a promotion (admin/editor).
+    Met à jour une promotion (équipe).
     """
     promotion = db.query(Promotion).filter(Promotion.id == promotion_id).first()
     if not promotion:
         raise HTTPException(
             status_code=404,
-            detail="Promotion not found",
+            detail="Promotion introuvable.",
         )
     update_data = promotion_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -76,13 +76,13 @@ def delete_promotion(
     current_user: Any = Depends(active_editor)
 ):
     """
-    Delete a promotion (admin/editor).
+    Supprime une promotion (équipe).
     """
     promotion = db.query(Promotion).filter(Promotion.id == promotion_id).first()
     if not promotion:
         raise HTTPException(
             status_code=404,
-            detail="Promotion not found",
+            detail="Promotion introuvable.",
         )
     db.delete(promotion)
     db.commit()

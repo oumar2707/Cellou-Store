@@ -29,7 +29,7 @@ def read_dashboard_stats(
     current_user: Any = Depends(active_editeur)
 ) -> Any:
     """
-    Retrieve rich aggregated dashboard stats for administration.
+    Statistiques du tableau de bord.
     """
     total_products = db.query(func.count(Product.id)).scalar() or 0
     out_of_stock_products = db.query(func.count(Product.id)).filter(Product.stock_quantity <= 0).scalar() or 0
@@ -39,7 +39,7 @@ def read_dashboard_stats(
     total_customers = db.query(func.count(Customer.id)).scalar() or 0
     total_orders = db.query(func.count(Order.id)).scalar() or 0
     
-    # Revenue calculations
+    # Chiffre d'affaires
     total_revenue = db.query(func.sum(Order.total_amount)).filter(Order.payment_status == "paye").scalar() or 0.0
 
     # Évolution réelle : 30 derniers jours vs 30 jours précédents
@@ -57,12 +57,12 @@ def read_dashboard_stats(
     orders_growth = _growth(_count(Order, start_cur, now), _count(Order, start_prev, start_cur))
     customers_growth = _growth(_count(Customer, start_cur, now), _count(Customer, start_prev, start_cur))
 
-    # Leads breakdown
+    # Demandes de contact et devis
     total_quotes = db.query(func.count(QuoteRequest.id)).scalar() or 0
     total_contacts = db.query(func.count(ContactMessage.id)).scalar() or 0
     unread_contacts = db.query(func.count(ContactMessage.id)).filter(ContactMessage.is_read == False).scalar() or 0
 
-    # Recent Quotes
+    # Derniers devis
     recent_quotes = db.query(QuoteRequest).order_by(QuoteRequest.created_at.desc()).limit(5).all()
     recent_quotes_list = [
         {
@@ -78,7 +78,7 @@ def read_dashboard_stats(
         for q in recent_quotes
     ]
 
-    # Category product distribution
+    # Répartition des produits par catégorie
     categories = db.query(Category).all()
     category_distribution = [
         {

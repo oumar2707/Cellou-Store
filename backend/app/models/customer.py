@@ -18,7 +18,7 @@ class Customer(Base):
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
-    # Relationships
+    # Relations
     user = relationship("User", back_populates="customer_profile")
     orders = relationship("Order", back_populates="customer")
     addresses = relationship("CustomerAddress", back_populates="customer", cascade="all, delete-orphan")

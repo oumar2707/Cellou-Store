@@ -84,7 +84,7 @@ def list_orders(
     current_user: Any = Depends(active_gestionnaire),
     status_filter: Optional[str] = Query(None)
 ) -> Any:
-    """List all customer orders."""
+    """Liste de toutes les commandes."""
     query = db.query(Order)
     if status_filter:
         query = query.filter(Order.status == status_filter)
@@ -98,10 +98,7 @@ def create_order(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Any:
-    """
-    Crée une commande. Les prix, la remise et le total sont recalculés à partir de
-    la base : les montants envoyés par le navigateur ne sont jamais utilisés.
-    """
+    """Crée une commande ; prix, remise et total sont recalculés côté serveur."""
     customer = _resolve_customer(db, order_in, current_user)
 
     # Regroupe les lignes identiques (même produit + même variante)

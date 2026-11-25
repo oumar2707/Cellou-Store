@@ -6,7 +6,7 @@ from app.core.config import settings
 engine = create_engine(
     settings.sync_database_url,
     pool_pre_ping=True,
-    # For PostgreSQL, standard configuration is fine
+    # Configuration standard suffisante pour PostgreSQL
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

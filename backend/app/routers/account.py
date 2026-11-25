@@ -67,7 +67,7 @@ def update_my_account(
     db: Session = Depends(get_db)
 ) -> Any:
     email_changed = False
-    # Handle password change if requested
+    # Changement de mot de passe demandé
     if data.new_password:
         if not data.current_password or not security.verify_password(data.current_password, current_user.hashed_password):
             raise HTTPException(
@@ -76,7 +76,7 @@ def update_my_account(
             )
         current_user.hashed_password = security.get_password_hash(data.new_password)
 
-    # Handle email change
+    # Changement d'adresse e-mail
     if data.email and data.email.lower() != current_user.email.lower():
         existing = db.query(User).filter(User.email == data.email.lower()).first()
         if existing and existing.id != current_user.id:
@@ -140,11 +140,11 @@ def create_address(
     customer: Customer = Depends(get_current_customer),
     db: Session = Depends(get_db)
 ) -> Any:
-    # If first address or marked default, un-default others
+    # Nouvelle adresse par défaut : les autres ne le sont plus
     if address_in.is_default:
         db.query(CustomerAddress).filter(CustomerAddress.customer_id == customer.id).update({"is_default": False})
     
-    # If no other addresses exist, set this one as default automatically
+    # Première adresse du client : elle devient l'adresse par défaut
     existing_count = db.query(CustomerAddress).filter(CustomerAddress.customer_id == customer.id).count()
     is_default = address_in.is_default or (existing_count == 0)
 

@@ -18,7 +18,7 @@ def get_audit_logs(
     target_type: Optional[str] = None
 ) -> Any:
     """
-    Get audit log trail for administration activities.
+    Journal des actions de l'administration.
     """
     query = db.query(AuditLog)
     if action:

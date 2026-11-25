@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 
-# Product Image Schemas
+# Images produit
 class ProductImageBase(BaseModel):
     url: str
     alt_text: Optional[str] = None
@@ -17,7 +17,7 @@ class ProductImage(ProductImageBase):
     class Config:
         from_attributes = True
 
-# Product Variant Schemas
+# Variantes produit
 class ProductVariantBase(BaseModel):
     attribute_name: str
     value: str
@@ -34,7 +34,7 @@ class ProductVariant(ProductVariantBase):
     class Config:
         from_attributes = True
 
-# Product Core Schemas
+# Produit
 class ProductBase(BaseModel):
     category_id: int
     name: str
@@ -91,7 +91,7 @@ class ProductInDBBase(ProductBase):
 
 from app.schemas.category import Category as CategorySchema
 
-# Full detailed product output with nested images and variants
+# Produit complet avec images et variantes
 class Product(ProductInDBBase):
     images: List[ProductImage] = []
     variants: List[ProductVariant] = []

@@ -31,32 +31,32 @@ def create_quote_request(
     quote_in: QuoteRequestCreate
 ) -> Any:
     """
-    Submit a new quote request (public).
+    Nouvelle demande de devis (public).
     """
     # 1. Verify reCAPTCHA
     if not verify_recaptcha(quote_in.recaptcha_token):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Anti-spam verification failed."
+            detail="La vérification anti-spam a échoué."
         )
 
-    # 2. Verify Product or Service existence if referenced
+    # 2. Vérifie le produit ou le service demandé
     product_name = None
     service_name = None
     
     if quote_in.product_id:
         prod = db.query(Product).filter(Product.id == quote_in.product_id).first()
         if not prod:
-            raise HTTPException(status_code=404, detail="Product not found")
+            raise HTTPException(status_code=404, detail="Produit introuvable.")
         product_name = prod.name
         
     if quote_in.service_id:
         srv = db.query(Service).filter(Service.id == quote_in.service_id).first()
         if not srv:
-            raise HTTPException(status_code=404, detail="Service not found")
+            raise HTTPException(status_code=404, detail="Service introuvable.")
         service_name = srv.name
 
-    # 3. Save to database
+    # 3. Enregistrement
     quote_data = quote_in.model_dump(exclude={"recaptcha_token"})
     quote = QuoteRequest(**quote_data)
     db.add(quote)
@@ -80,7 +80,7 @@ def create_quote_request(
     """
     send_email(quote.email, "Confirmation de votre demande de devis - Cellou Store", client_html)
 
-    # Admin notification
+    # Notification à l'administrateur
     admin_html = f"""
     <h2>Nouvelle demande de devis reçue !</h2>
     <ul>
@@ -93,7 +93,7 @@ def create_quote_request(
     </ul>
     <p><a href="{settings.FRONTEND_URL}/admin/leads">Accéder au tableau de bord Admin</a></p>
     """
-    # Send copy to support/admin email
+    # Copie envoyée à l'adresse de la boutique
     send_email(settings.DEFAULT_EMAIL, "ALERTE: Nouveau Devis Reçu", admin_html)
 
 
@@ -105,7 +105,7 @@ def read_quote_requests(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Retrieve all quote requests (admin/editor).
+    Liste des demandes de devis (équipe).
     """
     return db.query(QuoteRequest).order_by(QuoteRequest.created_at.desc()).all()
 
@@ -118,11 +118,11 @@ def update_quote_request_status(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Update quote request status (admin/editor).
+    Met à jour le statut d'un devis (équipe).
     """
     quote = db.query(QuoteRequest).filter(QuoteRequest.id == quote_id).first()
     if not quote:
-        raise HTTPException(status_code=404, detail="Quote request not found")
+        raise HTTPException(status_code=404, detail="Demande de devis introuvable.")
     if status_in.status not in QUOTE_STATUSES:
         raise HTTPException(status_code=400, detail="Statut de devis invalide.")
     quote.status = status_in.status
@@ -139,18 +139,16 @@ def get_my_requests(
     current_user: User = Depends(get_current_user)
 ) -> Any:
     """
-    Retrieve quote requests and contact messages for the currently logged-in customer.
+    Devis et messages du client connecté.
     """
-    # Les demandes sont associées par e-mail : on exige une adresse vérifiée,
-    # sinon n'importe qui pourrait lire les demandes d'un autre en s'inscrivant
-    # avec son e-mail.
+    # Demandes retrouvées par e-mail : adresse vérifiée obligatoire
     if not current_user.email_verified:
         return {"quotes": [], "contacts": [], "email_verified": False}
 
     user_quotes = db.query(QuoteRequest).filter(QuoteRequest.email == current_user.email).order_by(QuoteRequest.created_at.desc()).all()
     user_contacts = db.query(ContactMessage).filter(ContactMessage.email == current_user.email).order_by(ContactMessage.created_at.desc()).all()
 
-    # Format quotes with product/service names
+    # Devis avec le nom du produit ou du service
     formatted_quotes = []
     for q in user_quotes:
         formatted_quotes.append({
@@ -195,13 +193,13 @@ def patch_quote_request_status(
         raise HTTPException(status_code=400, detail="Statut de devis invalide.")
     quote = db.query(QuoteRequest).filter(QuoteRequest.id == quote_id).first()
     if not quote:
-        raise HTTPException(status_code=404, detail="Quote request not found")
+        raise HTTPException(status_code=404, detail="Demande de devis introuvable.")
     
     quote.status = status
     db.commit()
     db.refresh(quote)
 
-    # Send automatic notification email if status is completed/traité
+    # E-mail automatique quand le devis est traité
     if status in ["traité", "completed"]:
         prod_title = quote.product.name if quote.product else (quote.service.name if quote.service else "votre demande")
         html_msg = f"""
@@ -227,12 +225,12 @@ def create_contact_message(
     message_in: ContactMessageCreate
 ) -> Any:
     """
-    Submit a contact message (public).
+    Nouveau message de contact (public).
     """
     if not verify_recaptcha(message_in.recaptcha_token):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Anti-spam verification failed."
+            detail="La vérification anti-spam a échoué."
         )
 
     msg_data = message_in.model_dump(exclude={"recaptcha_token"})
@@ -241,7 +239,7 @@ def create_contact_message(
     db.commit()
     db.refresh(message)
 
-    # Admin Alert Email
+    # Alerte e-mail à l'administrateur
     admin_html = f"""
     <h2>Nouveau message de contact reçu !</h2>
     <ul>
@@ -264,7 +262,7 @@ def read_contact_messages(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Retrieve all contact messages (admin/editor).
+    Liste des messages de contact (équipe).
     """
     return db.query(ContactMessage).order_by(ContactMessage.created_at.desc()).all()
 
@@ -277,11 +275,11 @@ def mark_contact_message_read(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Mark contact message as read (admin/editor).
+    Marque un message comme lu (équipe).
     """
     message = db.query(ContactMessage).filter(ContactMessage.id == message_id).first()
     if not message:
-        raise HTTPException(status_code=404, detail="Message not found")
+        raise HTTPException(status_code=404, detail="Message introuvable.")
     message.is_read = message_in.is_read
     db.commit()
     db.refresh(message)
@@ -297,7 +295,7 @@ def patch_contact_message_status(
 ) -> Any:
     message = db.query(ContactMessage).filter(ContactMessage.id == message_id).first()
     if not message:
-        raise HTTPException(status_code=404, detail="Message not found")
+        raise HTTPException(status_code=404, detail="Message introuvable.")
     message.is_read = is_read
     db.commit()
     db.refresh(message)
@@ -326,7 +324,7 @@ def subscribe_newsletter(
     subscriber_in: NewsletterSubscriberCreate
 ) -> Any:
     """
-    Subscribe to newsletter (public).
+    Inscription à la newsletter (public).
     """
     email = subscriber_in.email.lower()
     existing = db.query(NewsletterSubscriber).filter(NewsletterSubscriber.email == email).first()
@@ -349,6 +347,6 @@ def read_newsletter_subscribers(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Retrieve all newsletter subscribers (admin/editor).
+    Liste des abonnés à la newsletter (équipe).
     """
     return db.query(NewsletterSubscriber).all()

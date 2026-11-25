@@ -17,7 +17,7 @@ def read_services(
     active_only: bool = True
 ) -> Any:
     """
-    Retrieve all services (public).
+    Liste des services (public).
     """
     query = db.query(Service)
     if active_only:
@@ -31,7 +31,7 @@ def read_featured_services(
     limit: int = 6
 ) -> Any:
     """
-    Retrieve featured services (public).
+    Services mis en avant (public).
     """
     return db.query(Service).filter(Service.is_active == True, Service.is_featured == True).limit(limit).all()
 
@@ -41,13 +41,13 @@ def read_service_by_slug(
     db: Session = Depends(get_db)
 ) -> Any:
     """
-    Get service details by slug (public).
+    Détail d'un service (public).
     """
     service = db.query(Service).filter(Service.slug == slug).first()
     if not service:
         raise HTTPException(
             status_code=404,
-            detail="Service not found",
+            detail="Service introuvable.",
         )
     return service
 
@@ -59,13 +59,13 @@ def create_service(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Create a new service (admin/editor).
+    Crée un service (équipe).
     """
     existing = db.query(Service).filter(Service.slug == service_in.slug).first()
     if existing:
         raise HTTPException(
             status_code=400,
-            detail="A service with this slug already exists.",
+            detail="Un service utilise déjà ce slug.",
         )
     service = Service(**service_in.model_dump())
     db.add(service)
@@ -82,13 +82,13 @@ def update_service(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Update a service (admin/editor).
+    Met à jour un service (équipe).
     """
     service = db.query(Service).filter(Service.id == service_id).first()
     if not service:
         raise HTTPException(
             status_code=404,
-            detail="Service not found",
+            detail="Service introuvable.",
         )
     update_data = service_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -105,13 +105,13 @@ def delete_service(
     current_user: Any = Depends(active_editor)
 ):
     """
-    Delete a service (admin/editor).
+    Supprime un service (équipe).
     """
     service = db.query(Service).filter(Service.id == service_id).first()
     if not service:
         raise HTTPException(
             status_code=404,
-            detail="Service not found",
+            detail="Service introuvable.",
         )
     db.delete(service)
     db.commit()

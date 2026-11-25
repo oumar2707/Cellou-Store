@@ -12,7 +12,7 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 @router.get("/", response_model=Dict[str, Optional[str]])
 def read_all_settings(db: Session = Depends(get_db)) -> Any:
     """
-    Get all site settings as a key-value dictionary (public).
+    Paramètres du site sous forme clé/valeur (public).
     """
     settings = db.query(SiteSetting).all()
     return {s.key: s.value for s in settings}
@@ -50,13 +50,13 @@ def create_setting(
     current_user: Any = Depends(active_admin)
 ) -> Any:
     """
-    Create a new site setting key (super_admin/admin).
+    Crée un paramètre du site (admin).
     """
     existing = db.query(SiteSetting).filter(SiteSetting.key == setting_in.key).first()
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Setting key already exists."
+            detail="Ce paramètre existe déjà."
         )
     setting = SiteSetting(**setting_in.model_dump())
     db.add(setting)
@@ -73,13 +73,13 @@ def update_setting(
     current_user: Any = Depends(active_admin)
 ) -> Any:
     """
-    Update a site setting value (super_admin/admin).
+    Met à jour un paramètre du site (admin).
     """
     setting = db.query(SiteSetting).filter(SiteSetting.key == key).first()
     if not setting:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Setting not found"
+            detail="Paramètre introuvable."
         )
     setting.value = setting_in.value
     db.commit()

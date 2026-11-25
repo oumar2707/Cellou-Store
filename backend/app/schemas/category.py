@@ -27,7 +27,7 @@ class CategoryInDBBase(CategoryBase):
 class Category(CategoryInDBBase):
     pass
 
-# Recursive category representation for hierarchical layout
+# Arborescence des catégories
 class CategoryNode(Category):
     subcategories: List['CategoryNode'] = []
 

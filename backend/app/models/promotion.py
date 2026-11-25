@@ -17,6 +17,6 @@ class Promotion(Base):
     banner_image = Column(String, nullable=True)
     is_active = Column(Boolean, default=True)
 
-    # Relationships
+    # Relations
     product = relationship("Product", back_populates="promotions")
     service = relationship("Service", back_populates="promotions")

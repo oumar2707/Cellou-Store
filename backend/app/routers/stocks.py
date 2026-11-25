@@ -16,7 +16,7 @@ def list_stock_movements(
     current_user: Any = Depends(active_gestionnaire)
 ) -> Any:
     """
-    List all stock movement history records.
+    Historique des mouvements de stock.
     """
     movements = db.query(StockMovement).order_by(StockMovement.created_at.desc()).all()
     result = []
@@ -40,7 +40,7 @@ def get_stock_alerts(
     current_user: Any = Depends(active_gestionnaire)
 ) -> Any:
     """
-    Get products with stock <= min_stock_alert.
+    Produits dont le stock est sous le seuil d'alerte.
     """
     alert_products = db.query(Product).filter(Product.stock_quantity <= Product.min_stock_alert).all()
     return [
@@ -65,7 +65,7 @@ def adjust_stock(
     if not product:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Produit non trouvé.")
 
-    # Calculate new stock
+    # Nouveau stock
     if adj_in.change_type == "entry":
         product.stock_quantity += abs(adj_in.quantity)
     elif adj_in.change_type == "exit":

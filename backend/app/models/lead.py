@@ -15,7 +15,7 @@ class QuoteRequest(Base):
     status = Column(String, default="nouveau") # "nouveau", "en_cours", "traité", "annulé"
     created_at = Column(DateTime, server_default=func.now())
 
-    # Relationships
+    # Relations
     product = relationship("Product", back_populates="quote_requests")
     service = relationship("Service", back_populates="quote_requests")
 

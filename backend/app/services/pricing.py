@@ -1,9 +1,4 @@
-"""
-Calculs de prix côté serveur.
-
-Règle d'or : on ne fait JAMAIS confiance aux montants envoyés par le navigateur.
-Prix, remises et totaux sont recalculés ici à partir de la base de données.
-"""
+"""Prix, remises et totaux calculés à partir de la base, pas depuis le navigateur."""
 from datetime import datetime
 from typing import Optional
 

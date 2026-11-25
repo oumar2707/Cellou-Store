@@ -2,7 +2,7 @@ from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
 
-# Register
+# Inscription
 Password = Field(min_length=8, max_length=128)
 
 class CustomerRegister(BaseModel):
@@ -13,7 +13,7 @@ class CustomerRegister(BaseModel):
     address: Optional[str] = Field(default=None, max_length=300)
     city: Optional[str] = Field(default="Labé", max_length=80)
 
-# Profile update
+# Mise à jour du profil
 class CustomerProfileUpdate(BaseModel):
     full_name: Optional[str] = Field(default=None, min_length=2, max_length=120)
     phone: Optional[str] = Field(default=None, max_length=30)
@@ -38,7 +38,7 @@ class CustomerProfileOut(BaseModel):
     class Config:
         from_attributes = True
 
-# Customer Address
+# Adresses du client
 class CustomerAddressBase(BaseModel):
     title: str = "Domicile"
     full_name: str
@@ -66,7 +66,7 @@ class CustomerAddressOut(CustomerAddressBase):
     class Config:
         from_attributes = True
 
-# Wishlist
+# Favoris
 class WishlistItemCreate(BaseModel):
     product_id: int
 
@@ -80,7 +80,7 @@ class WishlistItemOut(BaseModel):
     class Config:
         from_attributes = True
 
-# Cart
+# Panier
 class CartItemCreate(BaseModel):
     product_id: int
     variant_id: Optional[int] = None
@@ -101,7 +101,7 @@ class CartItemOut(BaseModel):
     class Config:
         from_attributes = True
 
-# Password Reset
+# Réinitialisation du mot de passe
 class PasswordResetRequest(BaseModel):
     email: EmailStr
 

@@ -2,7 +2,7 @@ from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 from datetime import datetime
 
-# Quote Request
+# Demandes de devis
 class QuoteRequestBase(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     phone: str = Field(min_length=6, max_length=30)
@@ -26,7 +26,7 @@ class QuoteRequestInDBBase(QuoteRequestBase):
         from_attributes = True
 
 class QuoteRequest(QuoteRequestInDBBase):
-    # We can embed nested details if present
+    # Produit ou service lié, s'il existe
     class SimpleProduct(BaseModel):
         id: int
         name: str
@@ -45,7 +45,7 @@ class QuoteRequest(QuoteRequestInDBBase):
     product: Optional[SimpleProduct] = None
     service: Optional[SimpleService] = None
 
-# Contact Message
+# Messages de contact
 class ContactMessageBase(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
@@ -70,7 +70,7 @@ class ContactMessageInDBBase(ContactMessageBase):
 class ContactMessage(ContactMessageInDBBase):
     pass
 
-# Newsletter Subscriber
+# Abonnés à la newsletter
 class NewsletterSubscriberBase(BaseModel):
     email: EmailStr
 

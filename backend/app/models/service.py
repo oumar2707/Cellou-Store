@@ -15,6 +15,6 @@ class Service(Base):
     is_featured = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)
 
-    # Relationships
+    # Relations
     promotions = relationship("Promotion", back_populates="service")
     quote_requests = relationship("QuoteRequest", back_populates="service")

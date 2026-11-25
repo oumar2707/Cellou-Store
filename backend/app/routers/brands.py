@@ -12,7 +12,7 @@ router = APIRouter(prefix="/brands", tags=["brands"])
 @router.get("/", response_model=List[BrandOut])
 def list_brands(db: Session = Depends(get_db)) -> Any:
     """
-    List all active and inactive brands.
+    Liste des marques, actives ou non.
     """
     return db.query(Brand).order_by(Brand.name.asc()).all()
 

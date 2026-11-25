@@ -38,3 +38,7 @@ frontend/.env
 .DS_Store
 Thumbs.db
 *.log
+
+# Bases SQLite locales (tests, démonstration)
+*.db
+*.sqlite3

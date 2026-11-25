@@ -16,7 +16,7 @@ def read_categories(
     limit: int = 100
 ) -> Any:
     """
-    Retrieve all categories (public).
+    Liste des catégories (public).
     """
     categories = db.query(Category).offset(skip).limit(limit).all()
     return categories
@@ -24,11 +24,11 @@ def read_categories(
 @router.get("/tree", response_model=List[CategoryNode])
 def read_category_tree(db: Session = Depends(get_db)) -> Any:
     """
-    Retrieve categories in a hierarchical tree structure (public).
+    Catégories sous forme d'arborescence (public).
     """
     all_categories = db.query(Category).all()
     
-    # Map by ID
+    # Index par identifiant
     nodes = {cat.id: CategoryNode(
         id=cat.id,
         name=cat.name,
@@ -58,13 +58,13 @@ def create_category(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Create new category (admin/editor).
+    Crée une catégorie (équipe).
     """
     existing = db.query(Category).filter(Category.slug == category_in.slug).first()
     if existing:
         raise HTTPException(
             status_code=400,
-            detail="A category with this slug already exists.",
+            detail="Une catégorie utilise déjà ce slug.",
         )
     category = Category(**category_in.model_dump())
     db.add(category)
@@ -81,13 +81,13 @@ def update_category(
     current_user: Any = Depends(active_editor)
 ) -> Any:
     """
-    Update a category (admin/editor).
+    Met à jour une catégorie (équipe).
     """
     category = db.query(Category).filter(Category.id == category_id).first()
     if not category:
         raise HTTPException(
             status_code=404,
-            detail="Category not found",
+            detail="Catégorie introuvable.",
         )
     update_data = category_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -104,13 +104,13 @@ def delete_category(
     current_user: Any = Depends(active_editor)
 ):
     """
-    Delete a category (admin/editor).
+    Supprime une catégorie (équipe).
     """
     category = db.query(Category).filter(Category.id == category_id).first()
     if not category:
         raise HTTPException(
             status_code=404,
-            detail="Category not found",
+            detail="Catégorie introuvable.",
         )
     db.delete(category)
     db.commit()

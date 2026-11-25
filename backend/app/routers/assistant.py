@@ -1,9 +1,4 @@
-"""
-Assistant de la boutique (réponses par mots-clés, sans service d'IA externe).
-
-Les coordonnées affichées viennent des paramètres du site (Admin > Paramètres),
-avec les valeurs de la configuration en secours.
-"""
+"""Assistant de la boutique : réponses par mots-clés, coordonnées lues dans les paramètres du site."""
 import re
 from datetime import datetime
 from typing import List, Optional
@@ -18,7 +13,7 @@ from app.models.coupon import Coupon
 from app.models.product import Product
 from app.services.store import store_info
 
-router = APIRouter(prefix="/ai-chat", tags=["Assistant"])
+router = APIRouter(prefix="/assistant", tags=["Assistant"])
 
 
 class ChatQuery(BaseModel):

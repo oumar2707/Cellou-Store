@@ -23,7 +23,7 @@ STAFF_ROLES = {"super_admin", "admin", "gestionnaire", "editeur", "editor"}
 def _user_from_token(db: Session, token: str) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
+        detail="Session invalide ou expirée.",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
@@ -39,7 +39,7 @@ def _user_from_token(db: Session, token: str) -> User:
     if not user:
         raise credentials_exception
     if not user.is_active:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Inactive user")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Compte désactivé.")
     return user
 
 
@@ -71,18 +71,14 @@ class RoleChecker:
         if current_user.role not in self.allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="The user doesn't have enough privileges",
+                detail="Droits insuffisants pour cette action.",
             )
         return current_user
 
 
 def find_customer_for_user(db: Session, user: User, link: bool = True) -> Optional[Customer]:
-    """
-    Retrouve le profil client d'un utilisateur.
-    Le rattachement par e-mail (profil créé lors d'une commande invité) n'est fait
-    QUE si l'adresse e-mail du compte a été vérifiée : sinon n'importe qui pourrait
-    s'inscrire avec l'e-mail d'un client et récupérer son historique.
-    """
+    """Profil client d'un utilisateur. Un profil invité n'est rattaché par e-mail
+    qu'une fois l'adresse vérifiée."""
     customer = db.query(Customer).filter(Customer.user_id == user.id).first()
     if customer or not user.email_verified:
         return customer
@@ -139,7 +135,7 @@ def get_current_customer(
     return customer
 
 
-# Role dependency shortcuts
+# Raccourcis de contrôle des rôles
 active_editeur = RoleChecker(["editeur", "editor", "gestionnaire", "admin", "super_admin"])
 active_editor = active_editeur
 active_gestionnaire = RoleChecker(["gestionnaire", "admin", "super_admin"])

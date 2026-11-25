@@ -1,10 +1,5 @@
-"""
-Limiteur de requêtes simple en mémoire (fenêtre glissante, par IP et par route).
-
-Suffisant pour une instance unique de l'API. Si vous lancez plusieurs workers
-ou plusieurs conteneurs, remplacez-le par une solution partagée (Redis, ou
-limit_req de Nginx).
-"""
+"""Limiteur de requêtes en mémoire, par IP et par route.
+Prévu pour une seule instance de l'API (sinon : Redis ou limit_req de Nginx)."""
 import threading
 import time
 from collections import defaultdict, deque
