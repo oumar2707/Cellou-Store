@@ -1,10 +1,4 @@
-/**
- * Identité et coordonnées de la boutique.
- *
- * Ces valeurs servent de valeurs par défaut : l'administrateur peut les modifier
- * depuis Admin > Paramètres (clés store_*), et le site affiche alors les valeurs
- * enregistrées (voir components/SiteSettingsContext.tsx).
- */
+// Coordonnées par défaut de la boutique (modifiables dans Admin > Paramètres).
 export const STORE = {
   name: "Cellou Store",
   slogan: "Achetez • Profitez • Restez Connecté !",

@@ -4,8 +4,20 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Menu, X, Sun, Moon, FileText, ShoppingBag, Heart,
-  User as UserIcon, LogOut, Package, MapPin, Settings, ChevronDown, UserPlus, LogIn
+  Menu,
+  X,
+  Sun,
+  Moon,
+  ShoppingBag,
+  Heart,
+  User as UserIcon,
+  LogOut,
+  Package,
+  MapPin,
+  Settings,
+  ChevronDown,
+  UserPlus,
+  LogIn
 } from "lucide-react";
 import { useTheme } from "./ThemeContext";
 import { useAuth } from "./AuthContext";

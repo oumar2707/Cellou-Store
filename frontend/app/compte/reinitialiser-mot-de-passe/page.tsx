@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Lock, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
 
 import Header from "../../../components/Header";
@@ -12,7 +12,6 @@ import { API_BASE } from "../../../components/AuthContext";
 
 function ReinitialiserMotDePasseContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const token = searchParams.get("token");
 
   const [newPassword, setNewPassword] = useState("");

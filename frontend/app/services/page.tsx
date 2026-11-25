@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { CheckCircle2, ArrowRight, Shield, Clock, HelpCircle, FileText } from "lucide-react";
+import { ArrowRight, Clock, HelpCircle, FileText } from "lucide-react";
 
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -46,12 +46,12 @@ export default function ServicesPage() {
               Prestations & Services Informatiques
             </h1>
             <p className="text-muted mt-4 text-sm md:text-base leading-relaxed">
-              De la maintenance de vos postes de travail individuels au câblage réseau complet de vos locaux d'entreprise à Labé. Profitez d'une intervention rapide et garantie.
+              De la maintenance de vos postes de travail individuels au câblage réseau complet de vos locaux d&apos;entreprise à Labé. Profitez d&apos;une intervention rapide et garantie.
             </p>
           </div>
         </section>
 
-        {/* Services List Grid */}
+        {/* Liste des services */}
         <section className="py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {loading ? (
@@ -135,7 +135,7 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        {/* CALL TO ACTION */}
+        {/* Appel à l'action */}
         <section className="py-20">
           <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
             <h2 className="text-3xl font-display font-extrabold">Un besoin technique particulier ?</h2>

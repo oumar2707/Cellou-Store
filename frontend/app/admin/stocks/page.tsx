@@ -2,7 +2,7 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { PackageCheck, AlertTriangle, PlusCircle, MinusCircle, RefreshCw, History } from "lucide-react";
+import { PackageCheck, AlertTriangle, PlusCircle, History } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 import AdminDataTable, { ColumnDef } from "../../../components/admin/AdminDataTable";
 import AdminModal from "../../../components/admin/AdminModal";
@@ -210,7 +210,7 @@ export default function AdminStocksPage() {
             <span>Gestion des Stocks</span>
           </h1>
           <p className="text-muted text-xs mt-1">
-            Supervision du niveau des stocks, mouvements d'entrées/sorties et alertes automatiques.
+            Supervision du niveau des stocks, mouvements d&apos;entrées/sorties et alertes automatiques.
           </p>
         </div>
         <button

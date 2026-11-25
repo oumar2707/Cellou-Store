@@ -16,7 +16,6 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme") as Theme;
@@ -31,7 +30,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       document.documentElement.classList.remove("dark");
     }
-    setMounted(true);
   }, []);
 
   const toggleTheme = () => {
@@ -45,8 +43,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Always render the Provider so useTheme() never throws.
-  // The toggle button handles its own "mounted" display state.
+  // Le Provider est toujours rendu pour que useTheme() fonctionne partout.
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
       {children}

@@ -12,11 +12,11 @@ export default function AdminServices() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Modal Control
+  // Fenêtre d'édition
   const [modalOpen, setModalOpen] = useState(false);
   const [editingService, setEditingService] = useState<any | null>(null);
 
-  // Form State
+  // Formulaire
   const [form, setForm] = useState({
     name: "",
     slug: "",

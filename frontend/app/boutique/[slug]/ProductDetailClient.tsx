@@ -39,14 +39,14 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
         const prod = await getProductBySlug(slug);
         if (prod) {
           setProduct(prod);
-          // Set initial variant if available
+          // Première variante sélectionnée par défaut
           if (prod.variants && prod.variants.length > 0) {
             setSelectedVariant(prod.variants[0]);
           } else {
             setSelectedVariant(null);
           }
           
-          // Load similar products in the same category
+          // Produits similaires de la même catégorie
           const categorySlug = prod.category?.slug;
           const allProds = await getProducts({ category_slug: categorySlug });
           setSimilarProducts(allProds.filter((p: any) => p.id !== prod.id).slice(0, 4));
@@ -218,7 +218,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                   {product.short_description}
                 </p>
 
-                {/* Variant selector if present */}
+                {/* Choix de la variante */}
                 {product.variants && product.variants.length > 0 && (
                   <div className="space-y-3 pt-2" role="radiogroup" aria-labelledby="variant-label">
                     <p id="variant-label" className="block text-xs font-bold uppercase text-foreground">

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useAuth, API_BASE } from "./AuthContext";
-import { ShoppingCart, Check, X, ArrowRight, Sparkles } from "lucide-react";
+import { Check, X, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export type CartItemType = {
@@ -91,7 +91,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [toast]);
 
-  // Sync with API when user logged in, or read localStorage
+  // Panier du compte si connecté, sinon panier du navigateur
   const loadCart = useCallback(async () => {
     if (token) {
       try {
@@ -103,12 +103,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           setCart(data);
           return;
         }
-      } catch (e) {
+      } catch {
         console.warn("API serveur temporairement inaccessible, chargement du panier local.");
       }
     }
 
-    // Fallback to local storage
+    // Panier du navigateur
     try {
       const saved = localStorage.getItem("cellou_cart");
       if (saved) {
@@ -123,14 +123,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     loadCart();
   }, [loadCart, user]);
 
-  const saveLocalCart = (newCart: CartItemType[]) => {
-    setCart(newCart);
-    try {
-      localStorage.setItem("cellou_cart", JSON.stringify(newCart));
-    } catch (e) {
-      console.error("Erreur de sauvegarde locale du panier", e);
-    }
-  };
 
   const addToCart = async (product: any, variant?: any, quantity: number = 1) => {
     if (!product || product.id === undefined || product.id === null) {
@@ -144,13 +136,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const unitPrice = (product.price || 0) + (variant ? (variant.price_modifier || 0) : 0);
 
 
-    // 1. Instant local cart state update
+    // 1. Mise à jour immédiate du panier
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex(
         (item) => item.product_id === numericProductId && item.variant_id === variantId
       );
 
-      let updated = [...prevCart];
+      const updated = [...prevCart];
       if (existingIndex > -1) {
         updated[existingIndex] = {
           ...updated[existingIndex],
@@ -182,7 +174,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       try {
         localStorage.setItem("cellou_cart", JSON.stringify(updated));
-      } catch (e) {}
+      } catch {}
       return updated;
     });
 
@@ -195,7 +187,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       price: unitPrice
     });
 
-    // 3. Sync to API if user logged in
+    // 3. Synchronisation avec le compte
     if (token) {
       try {
         await fetch(`${API_BASE}/account/cart`, {
@@ -210,7 +202,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             quantity
           })
         });
-      } catch (e) {
+      } catch {
         console.warn("API serveur inaccessible pour la synchro panier.");
       }
     }
@@ -226,7 +218,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const updated = prevCart.map((item) => (item.id === itemId ? { ...item, quantity } : item));
       try {
         localStorage.setItem("cellou_cart", JSON.stringify(updated));
-      } catch (e) {}
+      } catch {}
       return updated;
     });
 
@@ -251,7 +243,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const updated = prevCart.filter((item) => item.id !== itemId);
       try {
         localStorage.setItem("cellou_cart", JSON.stringify(updated));
-      } catch (e) {}
+      } catch {}
       return updated;
     });
 
@@ -271,7 +263,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCart([]);
     try {
       localStorage.removeItem("cellou_cart");
-    } catch (e) {}
+    } catch {}
     setCoupon(null);
 
     if (token) {
@@ -354,7 +346,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* Global Add to Cart Toast Notification */}
+      {/* Notification « produit ajouté » */}
       {toast && (
         <div role="status" aria-live="polite" className="fixed bottom-24 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-96 z-50 bg-card border-2 border-primary/40 rounded-2xl p-4 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-300">
           <div className="flex items-start space-x-3">

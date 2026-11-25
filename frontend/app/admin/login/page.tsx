@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Smartphone, Lock, Mail, Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
@@ -131,9 +132,9 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-6 pt-6 border-t border-white/5 text-center">
-            <a href="/" className="text-xs text-slate-500 hover:text-slate-300 transition-colors">
+            <Link href="/" className="text-xs text-slate-500 hover:text-slate-300 transition-colors">
               ← Retourner au site public
-            </a>
+            </Link>
           </div>
         </div>
 

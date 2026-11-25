@@ -8,10 +8,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/mentions-legales" },
 };
 
-/*
- * À COMPLÉTER par le propriétaire de la boutique avant la mise en ligne :
- * les champs marqués « à compléter » ne peuvent pas être devinés.
- */
 export default function MentionsLegalesPage() {
   return (
     <LegalPage title="Mentions légales">
@@ -21,8 +17,7 @@ export default function MentionsLegalesPage() {
         Adresse : {STORE.address}<br />
         Téléphone : {STORE.phone} / {STORE.phoneSecondary}<br />
         E-mail : {STORE.email}<br />
-        Responsable de la publication : <em>à compléter</em><br />
-        Immatriculation (RCCM / NIF) : <em>à compléter</em>
+        Responsable de la publication : Alpha Oumar Diallo
       </p>
 
       <h2>Hébergement</h2>

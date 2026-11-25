@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogIn, Mail, Lock, AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
+import { LogIn, Mail, Lock, AlertCircle, ArrowRight } from "lucide-react";
 
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
@@ -131,7 +131,7 @@ export default function ConnexionPage() {
 
             <div className="mt-8 pt-6 border-t border-border text-center">
               <p className="text-xs text-muted">
-                Vous n'avez pas encore de compte ?{" "}
+                Vous n&apos;avez pas encore de compte ?{" "}
                 <Link
                   href="/compte/inscription"
                   className="text-primary font-bold hover:underline"

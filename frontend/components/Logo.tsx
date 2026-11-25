@@ -1,14 +1,6 @@
 import React from "react";
 
-/**
- * Logo Cellou Store.
- *
- * EMPLACEMENT DU LOGO OFFICIEL : déposez votre fichier dans
- *   frontend/public/brand/logo.svg  (ou logo.png, fond transparent, 512 px min.)
- * puis remplacez le bloc <span> « monogramme » ci-dessous par :
- *   <img src="/brand/logo.svg" alt="Cellou Store" className="h-9 w-auto" />
- * En attendant, un logo texte aux couleurs de la marque est affiché.
- */
+// Logo texte, à remplacer par public/brand/logo.svg quand il sera prêt.
 export default function Logo({ variant = "default" }: { variant?: "default" | "light" }) {
   const nameColor = variant === "light" ? "text-white" : "text-secondary dark:text-white";
   return (

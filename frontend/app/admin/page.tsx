@@ -3,9 +3,15 @@
 import { API_BASE_URL } from "../../utils/config";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  ShoppingBag, Users, ArrowRight, AlertTriangle, 
-  Sparkles, DollarSign, ShoppingCart, UserCheck, Inbox, Tag, Wrench, ShieldAlert
+import {
+  ArrowRight,
+  AlertTriangle,
+  Sparkles,
+  DollarSign,
+  ShoppingCart,
+  UserCheck,
+  Inbox,
+  Tag
 } from "lucide-react";
 import { useAuth } from "../../components/AuthContext";
 import AdminStatCard from "../../components/admin/AdminStatCard";
@@ -48,7 +54,7 @@ export default function AdminDashboard() {
         <div>
           <h1 className="text-2xl font-display font-extrabold tracking-tight">Tableau de Bord Administrateur</h1>
           <p className="text-muted text-xs mt-1">
-            Suivi des ventes et de l'activité de Cellou Store.
+            Suivi des ventes et de l&apos;activité de Cellou Store.
           </p>
         </div>
         <div className="flex items-center space-x-2 bg-card dark:bg-white/5 border border-border dark:border-white/10 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-foreground/80">

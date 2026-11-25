@@ -12,11 +12,11 @@ export default function AdminFAQ() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Modal Control
+  // Fenêtre d'édition
   const [modalOpen, setModalOpen] = useState(false);
   const [editingFaq, setEditingFaq] = useState<any | null>(null);
 
-  // Form State
+  // Formulaire
   const [form, setForm] = useState({
     question: "",
     answer: "",
@@ -228,7 +228,7 @@ export default function AdminFAQ() {
                   />
                 </div>
                 <div>
-                  <label className="block text-muted mb-1.5 font-bold uppercase">Ordre d'affichage *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Ordre d&apos;affichage *</label>
                   <input
                     type="number" required min={0}
                     value={form.order}

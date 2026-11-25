@@ -12,11 +12,11 @@ export default function AdminBlog() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Modal Control
+  // Fenêtre d'édition
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<any | null>(null);
 
-  // Form State
+  // Formulaire
   const [form, setForm] = useState({
     title: "",
     slug: "",
@@ -248,7 +248,7 @@ export default function AdminBlog() {
             <form onSubmit={handleSubmit} className="space-y-4 text-xs text-foreground/90">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-muted mb-1.5 font-bold uppercase">Titre de l'article *</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Titre de l&apos;article *</label>
                   <input
                     type="text" required
                     value={form.title}
@@ -266,7 +266,7 @@ export default function AdminBlog() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-muted mb-1.5 font-bold uppercase">Lien de l'image de couverture (URL)</label>
+                  <label className="block text-muted mb-1.5 font-bold uppercase">Lien de l&apos;image de couverture (URL)</label>
                   <input
                     type="text"
                     value={form.image_url}
@@ -278,7 +278,7 @@ export default function AdminBlog() {
               </div>
 
               <div>
-                <label className="block text-muted mb-1.5 font-bold uppercase">Résumé de l'article *</label>
+                <label className="block text-muted mb-1.5 font-bold uppercase">Résumé de l&apos;article *</label>
                 <input
                   type="text" required
                   value={form.summary}

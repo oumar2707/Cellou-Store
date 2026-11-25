@@ -16,7 +16,10 @@ interface Message {
   timestamp: string;
 }
 
-export default function AIChatbot() {
+let messageCounter = 0;
+const messageId = (prefix: string) => `${prefix}_${++messageCounter}`;
+
+export default function ChatAssistant() {
   const site = useSiteSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -53,7 +56,7 @@ export default function AIChatbot() {
     if (!textToSend || loading) return;
 
     const userMsg: Message = {
-      id: `user_${Date.now()}`,
+      id: messageId("user"),
       sender: "user",
       text: textToSend,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -65,7 +68,7 @@ export default function AIChatbot() {
 
     try {
       const API_BASE = API_BASE_URL;
-      const res = await fetch(`${API_BASE}/ai-chat/query`, {
+      const res = await fetch(`${API_BASE}/assistant/query`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: textToSend })
@@ -74,7 +77,7 @@ export default function AIChatbot() {
       if (res.ok) {
         const data = await res.json();
         const aiMsg: Message = {
-          id: `ai_${Date.now()}`,
+          id: messageId("ai"),
           sender: "ai",
           text: data.reply,
           suggestions: data.suggestions,
@@ -83,11 +86,11 @@ export default function AIChatbot() {
         };
         setMessages((prev) => [...prev, aiMsg]);
       } else {
-        throw new Error("Erreur réponse IA");
+        throw new Error("Réponse de l'assistant indisponible");
       }
-    } catch (err) {
+    } catch {
       const fallbackMsg: Message = {
-        id: `ai_err_${Date.now()}`,
+        id: messageId("ai_err"),
         sender: "ai",
         text: `Désolé, je n'arrive pas à me connecter pour le moment. Écrivez-nous directement sur WhatsApp au **${site.phone}** ou au **${site.phoneSecondary}** !`,
         suggestions: ["Contacter sur WhatsApp", "Où se trouve la boutique ?"],
@@ -245,7 +248,7 @@ export default function AIChatbot() {
                 <div className="w-7 h-7 rounded-xl bg-primary/20 text-primary flex items-center justify-center">
                   <Loader2 className="w-4 h-4 animate-spin" />
                 </div>
-                <span>L'assistant écrit...</span>
+                <span>L&apos;assistant écrit...</span>
               </div>
             )}
 

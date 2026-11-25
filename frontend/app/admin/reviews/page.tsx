@@ -2,7 +2,7 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Star, CheckCircle, EyeOff, Trash2, MessageSquare } from "lucide-react";
+import { Star, CheckCircle, EyeOff, Trash2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 import AdminDataTable, { ColumnDef } from "../../../components/admin/AdminDataTable";
 import AdminToast, { ToastMessage } from "../../../components/admin/AdminToast";
@@ -139,7 +139,7 @@ export default function AdminReviewsPage() {
     },
     {
       header: "Commentaire",
-      cell: (r) => <p className="text-foreground/80 line-clamp-2 italic text-xs">"{r.comment}"</p>
+      cell: (r) => <p className="text-foreground/80 line-clamp-2 italic text-xs">&quot;{r.comment}&quot;</p>
     },
     {
       header: "Statut Modération",

@@ -2,7 +2,7 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Ticket, Plus, Edit, Trash2, CheckCircle2, XCircle, Percent, DollarSign } from "lucide-react";
+import { Ticket, Plus, Edit, Trash2, CheckCircle2, XCircle } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 import AdminDataTable, { ColumnDef } from "../../../components/admin/AdminDataTable";
 import AdminModal from "../../../components/admin/AdminModal";

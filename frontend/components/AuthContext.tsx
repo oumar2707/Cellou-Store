@@ -81,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Rehydrate from localStorage on mount
+  // Session restaurée au chargement
   useEffect(() => {
     const savedToken = localStorage.getItem("cellou_token") || localStorage.getItem("cellou_admin_token");
     if (savedToken) {

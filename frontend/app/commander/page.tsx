@@ -2,10 +2,18 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  User, MapPin, CreditCard, CheckCircle2, ArrowRight, ArrowLeft,
-  ShieldCheck, Truck, ShoppingBag, AlertCircle, Phone, Mail, Sparkles, Send
+  User,
+  MapPin,
+  CreditCard,
+  CheckCircle2,
+  ArrowRight,
+  ArrowLeft,
+  ShoppingBag,
+  AlertCircle,
+  Phone,
+  Mail,
+  Send
 } from "lucide-react";
 
 import Header from "../../components/Header";
@@ -21,11 +29,10 @@ export default function CommanderPage() {
   const { user, token } = useAuth();
   const { cart, finalAmount, clearCart, coupon } = useCart();
   const site = useSiteSettings();
-  const router = useRouter();
 
   const [step, setStep] = useState<number>(1);
 
-  // Form State
+  // Formulaire
   const [customerInfo, setCustomerInfo] = useState({
     full_name: "",
     email: "",
@@ -47,7 +54,7 @@ export default function CommanderPage() {
   const [error, setError] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<any | null>(null);
 
-  // Pre-fill user details if logged in
+  // Coordonnées préremplies si le client est connecté
   useEffect(() => {
     if (user) {
       setCustomerInfo({
@@ -66,7 +73,7 @@ export default function CommanderPage() {
     }
   }, [user]);
 
-  // Fetch saved customer addresses if logged in
+  // Adresses enregistrées du client connecté
   const fetchAddresses = useCallback(async () => {
     if (!token) return;
     try {
@@ -97,7 +104,7 @@ export default function CommanderPage() {
   }, [fetchAddresses]);
 
 
-  // Handle Order Submit
+  // Validation de la commande
   const handleFinalizeOrder = async () => {
     setLoading(true);
     setError(null);
@@ -314,7 +321,7 @@ export default function CommanderPage() {
                   }}
                   className="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl text-xs font-bold shadow-md shadow-primary/20 flex items-center space-x-2"
                 >
-                  <span>Continuer vers l'adresse</span>
+                  <span>Continuer vers l&apos;adresse</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

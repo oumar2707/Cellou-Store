@@ -2,7 +2,7 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Plus, Tag, Trash2, CheckCircle2, AlertCircle, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Plus, Tag, Trash2, CheckCircle2, AlertCircle, Upload, Loader2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 
 export default function AdminCategories() {
@@ -11,7 +11,7 @@ export default function AdminCategories() {
   const [loading, setLoading] = useState(true);
   const [uploadingImg, setUploadingImg] = useState(false);
   
-  // Form State
+  // Formulaire
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
@@ -157,7 +157,7 @@ export default function AdminCategories() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Form to create */}
+        {/* Formulaire de création */}
         <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-2xl p-6 space-y-4">
           <h3 className="font-bold text-sm flex items-center space-x-2 border-b border-border dark:border-white/5 pb-3">
             <Plus className="w-4 h-4 text-primary" />
@@ -231,7 +231,7 @@ export default function AdminCategories() {
           </form>
         </div>
 
-        {/* List of categories */}
+        {/* Liste des catégories */}
         <div className="lg:col-span-2">
           {loading ? (
             <div className="space-y-4">

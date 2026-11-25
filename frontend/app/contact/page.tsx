@@ -22,7 +22,7 @@ function ContactContent() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Quote form state
+  // Formulaire de devis
   const [quoteForm, setQuoteForm] = useState({
     full_name: "",
     email: "",
@@ -32,7 +32,7 @@ function ContactContent() {
     service_id: null as number | null,
   });
 
-  // Contact form state
+  // Formulaire de contact
   const [contactForm, setContactForm] = useState({
     full_name: "",
     email: "",
@@ -41,7 +41,7 @@ function ContactContent() {
     message: "",
   });
 
-  // Set active tab & pre-fill from URL params
+  // Onglet actif et préremplissage depuis l'URL
   useEffect(() => {
     const type = searchParams.get("type");
     const productId = searchParams.get("product");

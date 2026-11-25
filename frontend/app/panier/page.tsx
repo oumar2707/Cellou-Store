@@ -58,7 +58,7 @@ export default function PanierPage() {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight">
-                Votre Panier d'Achat
+                Votre Panier d&apos;Achat
               </h1>
               <p className="text-xs text-muted">
                 {cart.length > 0 ? `${cart.length} article(s) sélectionné(s)` : "Votre panier est actuellement vide"}
@@ -86,7 +86,7 @@ export default function PanierPage() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               
-              {/* Left Column: Item List */}
+              {/* Colonne gauche : articles */}
               <div className="lg:col-span-2 space-y-4">
                 <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
                   <div className="flex items-center justify-between border-b border-border pb-4 mb-4">
@@ -159,7 +159,7 @@ export default function PanierPage() {
                               </button>
                             </div>
 
-                            {/* Subtotal & Delete */}
+                            {/* Sous-total et suppression */}
                             <div className="text-right min-w-[90px]">
                               <p className="text-sm font-black text-primary">
                                 {(prod.price * item.quantity).toLocaleString("fr-FR")} GNF

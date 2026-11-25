@@ -43,7 +43,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // Local storage fallback
+    // Favoris du navigateur
     try {
       const saved = localStorage.getItem("cellou_wishlist");
       if (saved) {

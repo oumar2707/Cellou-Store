@@ -3,9 +3,16 @@
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { 
-  FileText, MessageSquare, Mail, Trash2, CheckCircle2, 
-  Clock, AlertCircle, RefreshCw, ChevronRight, User, Phone, X, Copy, Send
+import {
+  FileText,
+  MessageSquare,
+  Mail,
+  CheckCircle2,
+  Clock,
+  RefreshCw,
+  Phone,
+  X,
+  Copy
 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 
@@ -23,7 +30,7 @@ export default function LeadsInbox() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
-  // Modal State for replying to quotes/contacts
+  // Fenêtre de réponse aux devis et messages
   const [replyLead, setReplyLead] = useState<{
     id: number;
     type: "quote" | "contact";
@@ -446,7 +453,7 @@ L'équipe Cellou Store`;
                 <thead>
                   <tr className="bg-card dark:bg-white/5 border-b border-border dark:border-white/10 text-muted">
                     <th className="p-4 font-bold uppercase tracking-wider">Adresse email</th>
-                    <th className="p-4 font-bold uppercase tracking-wider">Date d'inscription</th>
+                    <th className="p-4 font-bold uppercase tracking-wider">Date d&apos;inscription</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border dark:divide-white/5">
@@ -488,7 +495,7 @@ L'équipe Cellou Store`;
             {/* Demande initiale du client */}
             <div className="bg-foreground/5 rounded-2xl p-4 border border-border space-y-1">
               <span className="text-[11px] font-bold text-primary uppercase tracking-wider">Message du client :</span>
-              <p className="text-xs text-foreground/80 italic">"{replyLead.user_message}"</p>
+              <p className="text-xs text-foreground/80 italic">&quot;{replyLead.user_message}&quot;</p>
             </div>
 
             {/* Form Inputs */}

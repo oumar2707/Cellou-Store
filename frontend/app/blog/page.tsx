@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { BookOpen, Calendar, ArrowRight, User, Sparkles, Clock, Compass } from "lucide-react";
+import { BookOpen, Calendar, ArrowRight, Clock, Compass } from "lucide-react";
 
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";

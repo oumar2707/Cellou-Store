@@ -160,7 +160,7 @@ export default function AdminSettings() {
         </div>
 
         <div>
-          <label className="block text-muted mb-1.5 font-bold uppercase">Horaires d'Ouverture</label>
+          <label className="block text-muted mb-1.5 font-bold uppercase">Horaires d&apos;Ouverture</label>
           <input
             type="text"
             value={form.store_hours}

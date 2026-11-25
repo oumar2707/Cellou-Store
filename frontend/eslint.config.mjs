@@ -5,6 +5,14 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // Les réponses de l'API sont encore peu typées côté admin : à typer progressivement.
+      "@typescript-eslint/no-explicit-any": "warn",
+      // Chargement de données au montage des pages (fetch dans useEffect).
+      "react-hooks/set-state-in-effect": "warn",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

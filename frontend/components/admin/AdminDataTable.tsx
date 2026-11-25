@@ -42,7 +42,7 @@ export default function AdminDataTable<T extends { id?: any }>({
         const val = item[searchField];
         return val ? String(val).toLowerCase().includes(term) : false;
       }
-      // Search across all text properties
+      // Recherche dans tous les champs texte
       return Object.values(item).some((val) =>
         val ? String(val).toLowerCase().includes(term) : false
       );

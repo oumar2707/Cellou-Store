@@ -220,7 +220,7 @@ export default function AdminBannersPage() {
             <span>Gestion des Bannières & Slides</span>
           </h1>
           <p className="text-muted text-xs mt-1">
-            Gérez les visuels publicitaires et carrousels d'accueil pour promouvoir les offres phares.
+            Gérez les visuels publicitaires et carrousels d&apos;accueil pour promouvoir les offres phares.
           </p>
         </div>
         <button
@@ -262,7 +262,7 @@ export default function AdminBannersPage() {
           </div>
 
           <div>
-            <label className="block text-foreground/80 font-semibold mb-1">URL de l'image *</label>
+            <label className="block text-foreground/80 font-semibold mb-1">URL de l&apos;image *</label>
             <input
               type="url"
               required
@@ -292,7 +292,7 @@ export default function AdminBannersPage() {
                 onChange={(e) => setFormData({ ...formData, position: e.target.value })}
                 className="w-full px-3.5 py-2.5 bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl text-foreground focus:outline-none focus:border-primary"
               >
-                <option value="hero" className="bg-card">Bannière d'Accueil (Hero)</option>
+                <option value="hero" className="bg-card">Bannière d&apos;Accueil (Hero)</option>
                 <option value="sidebar" className="bg-card">Barre Latérale (Sidebar)</option>
                 <option value="footer_banner" className="bg-card">Bas de page (Footer)</option>
               </select>

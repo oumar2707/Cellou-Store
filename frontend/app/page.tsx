@@ -504,7 +504,7 @@ export default function Home() {
                   <Sparkles className="w-4 h-4" aria-hidden="true" /> Nouveautés
                 </p>
                 <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Nouveaux arrivages en boutique</h2>
-                <p className="text-muted text-sm mt-2">Montres, lunettes, casquettes, sacs : les dernières pépites de {STORE.name}.</p>
+                <p className="text-muted text-sm mt-2">Montres, lunettes, casquettes et sacs arrivés récemment en boutique.</p>
               </div>
               <Link href="/boutique" className="flex items-center text-primary text-sm font-bold hover:underline">
                 Voir toute la boutique <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
@@ -540,8 +540,7 @@ export default function Home() {
           <section className="py-14 sm:py-20 bg-background overflow-hidden">
             <motion.div {...reveal} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
               <p className="text-primary text-sm font-bold tracking-wider uppercase">À la une</p>
-              <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Les incontournables</h2>
-              <p className="text-muted text-sm mt-2">Survolez pour mettre le défilement en pause.</p>
+              <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Les plus demandés</h2>
             </motion.div>
             <div className="pause-on-hover">
               <div className="flex w-max gap-4 sm:gap-6 animate-marquee-slow px-4">

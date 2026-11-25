@@ -2,7 +2,7 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { UserCheck, ShieldAlert, Lock, Unlock, Mail, Phone, MapPin } from "lucide-react";
+import { UserCheck, Lock, Unlock } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 import AdminDataTable, { ColumnDef } from "../../../components/admin/AdminDataTable";
 import AdminModal from "../../../components/admin/AdminModal";
@@ -179,7 +179,7 @@ export default function AdminCustomersPage() {
             <span>Gestion des Clients</span>
           </h1>
           <p className="text-muted text-xs mt-1">
-            Répertoire client, historique d'achats et contrôle des accès.
+            Répertoire client, historique d&apos;achats et contrôle des accès.
           </p>
         </div>
       </div>
@@ -218,8 +218,8 @@ export default function AdminCustomersPage() {
               </div>
             ) : (
               <p className="text-foreground/80">
-                Êtes-vous sûr de vouloir débloquer l'accès de ce client ? Motif de blocage précédent :{" "}
-                <span className="text-rose-400 italic">"{selectedCustomer.block_reason || "Non spécifié"}"</span>
+                Êtes-vous sûr de vouloir débloquer l&apos;accès de ce client ? Motif de blocage précédent :{" "}
+                <span className="text-rose-400 italic">&quot;{selectedCustomer.block_reason || "Non spécifié"}&quot;</span>
               </p>
             )}
 

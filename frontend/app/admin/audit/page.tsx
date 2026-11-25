@@ -2,7 +2,7 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { ShieldCheck, History, Filter, User, Calendar, Activity } from "lucide-react";
+import { ShieldCheck, Filter, User, Calendar } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 import AdminDataTable, { ColumnDef } from "../../../components/admin/AdminDataTable";
 import AdminToast, { ToastMessage } from "../../../components/admin/AdminToast";
@@ -19,7 +19,7 @@ interface AuditLogItem {
 }
 
 export default function AdminAuditLogsPage() {
-  const { token, user } = useAuth();
+  const { token } = useAuth();
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -129,7 +129,7 @@ export default function AdminAuditLogsPage() {
         <div>
           <h1 className="text-2xl font-display font-extrabold flex items-center space-x-2.5">
             <ShieldCheck className="w-6 h-6 text-primary" />
-            <span>Journal d'Audit & Sécurité</span>
+            <span>Journal d&apos;Audit & Sécurité</span>
           </h1>
           <p className="text-muted text-xs mt-1">
             Traçabilité complète des actions administratives effectuées sur le back-office ({total} entrée(s)).

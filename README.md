@@ -1,300 +1,174 @@
-# 📱 AOD Mobile Connect & Tech (AOD-MCT)
+# Cellou Store
 
-<div align="center">
+Site e-commerce de **Cellou Store**, boutique de téléphones et d'accessoires située au Marché Central de Labé (Guinée), en face d'OraBank.
 
-  ![AOD Mobile Connect & Tech Banner](https://img.shields.io/badge/AOD-Mobile_Connect_%26_Tech-0A2540?style=for-the-badge&logo=codeforces&logoColor=white)
+> Achetez • Profitez • Restez Connecté !
 
-  **Plateforme E-Commerce, Vitrine Tech & Panneau d'Administration Multi-Services**
+**Démo :** _lien à venir_ · [celloustore.com](https://celloustore.com)
 
-  [![Next.js](https://img.shields.io/badge/Frontend-Next.js_16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
-  [![FastAPI](https://img.shields.io/badge/Backend-FastAPI_0.100+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-  [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL_16-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-  [![TailwindCSS](https://img.shields.io/badge/Styling-TailwindCSS_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-  [![TypeScript](https://img.shields.io/badge/Language-TypeScript_5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-  [![Python](https://img.shields.io/badge/Language-Python_3.11+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-  [![Docker](https://img.shields.io/badge/Deployment-Docker_%26_Nginx-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
+<!-- Captures d'écran : ajouter les images dans docs/captures/ puis décommenter
+![Accueil](docs/captures/accueil.png)
+![Fiche produit](docs/captures/fiche-produit.png)
+![Back-office](docs/captures/admin.png)
+-->
 
-  [🚀 Démarrage Rapide](#-d%C3%A9marrage-rapide) • [✨ Fonctionnalités](#-fonctionnalit%C3%A9s) • [🏗 Architecture](#-architecture-technique) • [📚 API Docs](#-documentation-api) • [🐳 Déploiement](#-d%C3%A9ploiement-docker)
+## Fonctionnalités
 
-</div>
+**Boutique**
+- Catalogue par rayons : téléphones, accessoires, montres, lunettes, casquettes, sacs, ordinateurs, réseau
+- Fiche produit avec variantes, avis clients et commande directe sur WhatsApp
+- Panier, codes promo vérifiés par le serveur, commande avec ou sans compte
+- Espace client : profil, adresses, favoris, historique des commandes et des demandes
+- Formulaires de contact et de devis, newsletter, FAQ, blog
+- Thème clair / sombre, interface pensée d'abord pour le mobile
+- Assistant de questions-réponses (adresse, paiement, produits en stock)
 
----
+**Back-office**
+- Tableau de bord (ventes, commandes, clients, ruptures de stock)
+- Gestion des produits, catégories, marques, stocks, commandes et clients
+- Coupons, bannières, avis, FAQ, blog, demandes de devis
+- Coordonnées de la boutique modifiables depuis les paramètres
+- Rôles (super admin, admin, gestionnaire, éditeur) et journal d'audit
 
-## 📖 Présentation du Projet
+**Sécurité**
+- Prix, remises et stock recalculés côté serveur à chaque commande
+- Mots de passe hachés (bcrypt), sessions JWT, vérification de l'adresse e-mail
+- Limitation des tentatives de connexion et des formulaires
+- Contenu HTML du blog nettoyé, fichiers téléversés contrôlés
 
-**AOD Mobile Connect & Tech** est une solution web full-stack haut de gamme conçue spécifiquement pour la présentation, la vente de smartphones & gadgets électroniques.
+## Stack technique
 
-La plateforme intègre une vitrine client ultra-fluide avec prise en charge du mode sombre/clair, des parcours de réservation directe via WhatsApp/Formulaires, et un tableau de bord d'administration complet sécurisé par token JWT.
+| Partie | Technologies |
+| --- | --- |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion |
+| Backend | Python 3.11+, FastAPI, SQLAlchemy 2, Alembic, Pydantic |
+| Base de données | PostgreSQL (Neon en production) |
+| Services | Cloudinary (images), Resend (e-mails), reCAPTCHA v3 |
+| Hébergement prévu | Vercel (frontend), Render (API), Neon (base) |
 
----
-
-## ✨ Fonctionnalités Clés
-
-### 🛒 Vitrine Client (Public)
-- **Catalogue Produits E-Commerce** : Filtres par catégorie, recherche dynamique, fiches détaillées, comparatifs et prix en GNF.
-- **Services & Réparations** : Réservation et demande de devis en ligne pour la réparation d'écrans, déblocage, maintenance PC/Smartphones.
-- **Offres & Promotions** : Bannière promotionnelle dynamique avec compte à rebours et remises en temps réel.
-- **Conversion Directe WhatsApp** : Intégration d'un bouton flottant et de commandes rapides directement acheminées vers WhatsApp Business.
-- **Centre d'Aide & FAQ** : Réponses aux questions fréquentes par catégorie avec accordéon interactif.
-- **Blog & Actualités Tech** : Articles de conseils, guides d'achat et actualités de la boutique.
-- **SEO & Performance** : Optimisation SEO complète (Meta OpenGraph, Sitemap dynamique, Robots.txt, balisage Schema.org JSON-LD).
-
-### 🔐 Panneau d'Administration (Dashboard)
-- **Authentification Sécurisée** : Connexion par Token JWT sécurisé (OAuth2 Password Bearer) avec hachage Bcrypt.
-- **Gestion du Catalogue (CRUD)** : Ajout, modification et suppression des produits, catégories et promotions.
-- **Gestion des Demandes (Leads)** : Suivi et traitement des messages de contact, devis de réparation et requêtes d'assistance.
-- **Gestion des Services & FAQ** : Contrôle dynamique du contenu de la FAQ et des prestations proposées.
-- **Statistiques & KPIs** : Vue d'ensemble sur le volume de demandes, l'inventaire des produits et les activités récentes.
-- **Paramètres Généraux** : Configuration dynamique des coordonnées (Téléphone, WhatsApp, Horaires, Adresse, Devises).
-
----
-
-## 🏗 Architecture Technique
-
-Le projet adopte une architecture découplée **Client-Serveur (API RESTful)** :
+## Structure
 
 ```
-                     ┌─────────────────────────────────────────┐
-                     │          Utilisateur / Navigateur       │
-                     └────────────────────┬────────────────────┘
-                                          │
-                                   HTTP / HTTPS
-                                          │
-                     ┌────────────────────▼────────────────────┐
-                     │         Nginx Reverse Proxy (80)        │
-                     └──────────┬───────────────────┬──────────┘
-                                │                   │
-             ┌──────────────────▼──┐             ┌──▼──────────────────┐
-             │ Next.js Frontend    │             │ FastAPI Backend     │
-             │ (React 19 / TS)     │             │ (Python 3.11+)      │
-             │ Port: 3000          │             │ Port: 8000          │
-             └─────────────────────┘             └──────────┬──────────┘
-                                                            │
-                                                     SQLAlchemy ORM
-                                                            │
-                                                 ┌──────────▼──────────┐
-                                                 │ PostgreSQL DB       │
-                                                 │ Port: 5432          │
-                                                 └─────────────────────┘
+AOD-MCT/
+├── backend/            API FastAPI
+│   ├── app/
+│   │   ├── core/       configuration, sécurité, limitation de débit
+│   │   ├── models/     modèles SQLAlchemy
+│   │   ├── routers/    routes de l'API
+│   │   ├── schemas/    validation Pydantic
+│   │   └── services/   e-mails, prix, images
+│   ├── alembic/        migrations
+│   ├── scripts/        outils (vérification de la base)
+│   ├── tests/          tests pytest
+│   ├── seed.py         données de démonstration
+│   └── seed_extra.py   rayons et produits supplémentaires
+├── frontend/           site Next.js
+│   ├── app/            pages (boutique, compte, admin…)
+│   ├── components/     composants partagés
+│   ├── public/         images (produits, marque)
+│   └── utils/          accès à l'API, configuration
+└── infra/              configuration Docker / Nginx (optionnelle)
 ```
 
-### 🛠 Stack Technologique Detailed
+## Installation locale
 
-| Composant | Technologie | Description |
-| :--- | :--- | :--- |
-| **Frontend** | [Next.js 16 App Router](https://nextjs.org/) | Framework React avec rendu côté serveur (SSR) et Turbopack |
-| **UI & Styles** | [TailwindCSS v4](https://tailwindcss.com/) + [Framer Motion](https://www.framer.com/motion/) | Interface responsive, animations fluides et thèmes Dark/Light |
-| **Icons** | [Lucide React](https://lucide.dev/) | Bibliothèque d'icônes vectorielles modernes |
-| **Backend** | [FastAPI](https://fastapi.tiangolo.com/) | Framework Web Python haute performance asynchrone |
-| **Base de données** | [PostgreSQL 16](https://www.postgresql.org/) | SGBD Relationnel robuste et évolutif |
-| **ORM & Migrations** | [SQLAlchemy](https://www.sqlalchemy.org/) + [Alembic](https://alembic.sqlalchemy.org/) | Mapping objet-relationnel et versionnement du schéma de BD |
-| **Sécurité** | PyJWT + Passlib (Bcrypt) | Authentification par jetons JWT avec gestion d'expiration |
-| **DevOps & Containers** | Docker + Docker Compose + Nginx | Conteneurisation et Reverse Proxy de production |
+Prérequis : Node.js 20+, Python 3.11+, PostgreSQL 14+.
 
----
-
-## 📁 Structure du Projet
+### Backend
 
 ```bash
-AOD_MCT/
-├── 📂 backend/                      # API REST FastAPI (Python)
-│   ├── 📂 alembic/                  # Migrations de base de données
-│   ├── 📂 app/
-│   │   ├── 📂 core/                 # Configuration (.env) & Sécurité (JWT)
-│   │   ├── 📂 db/                   # Connexion SQLAlchemy & Session
-│   │   ├── 📂 models/               # Modèles de tables PostgreSQL
-│   │   ├── 📂 routers/              # Endpoints API REST (Auth, Products, Leads...)
-│   │   ├── 📂 schemas/              # Validation Pydantic
-│   │   └── main.py                  # Point d'entrée de l'application FastAPI
-│   ├── alembic.ini                  # Configuration Alembic
-│   ├── requirements.txt             # Dépendances Python
-│   ├── seed.py                      # Script d'injection des données initiales
-│   └── test_db.py                   # Script de vérification de la BD
-│
-├── 📂 frontend/                     # Application Frontend Next.js (TypeScript)
-│   ├── 📂 app/                      # Pages & Routes (App Router)
-│   │   ├── 📂 admin/                # Dashboard Administrateur (Privé)
-│   │   ├── 📂 boutique/             # Catalogue produits & fiches
-│   │   ├── 📂 services/             # Prestations & réservations
-│   │   ├── 📂 blog/                 # Articles & actualités
-│   │   ├── 📂 contact/              # Formulaire de contact & géolocalisation
-│   │   ├── layout.tsx               # Disposition globale & Thème
-│   │   └── page.tsx                 # Page d'accueil principale
-│   ├── 📂 components/               # Composants UI réutilisables (Header, Footer, WhatsApp...)
-│   ├── 📂 utils/                    # Client API Axios/Fetch & helpers
-│   ├── package.json                 # Scripts & dépendances Node
-│   └── tsconfig.json                # Configuration TypeScript
-│
-├── 📂 infra/                        # Infrastructure & Déploiement
-│   ├── docker-compose.yml           # Fichier Docker Compose Multi-Services
-│   ├── nginx.conf                   # Configuration du Reverse Proxy Nginx
-│   └── .env.example                 # Modèle de variables d'environnement
-│
-├── .gitignore                       # Règles d'exclusion Git
-└── README.md                        # Documentation officielle du projet
+cd backend
+python -m venv venv
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # Linux / macOS
+pip install -r requirements-dev.txt
 ```
 
----
+Créer un fichier `backend/.env` :
 
-## 🚀 Démarrage Rapide (Développement Local)
+```env
+ENVIRONMENT=development
+SECRET_KEY=une_cle_longue_et_aleatoire
+POSTGRES_SERVER=localhost
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=votre_mot_de_passe
+POSTGRES_DB=aod_mct_db
+FRONTEND_URL=http://localhost:3000
+BACKEND_PUBLIC_URL=http://localhost:8000
+```
 
-### Prérequis
-
-Assurez-vous d'avoir installé les outils suivants sur votre machine :
-- **Node.js** (v18+) & **npm**
-- **Python** (v3.10+)
-- **PostgreSQL** (v14+) running sur le port 5432 (ou via Docker)
-- **Git**
-
----
-
-### 1️⃣ Cloner le Dépôt
+Puis :
 
 ```bash
-git clone https://github.com/oumar2707/AOD-MCT.git
-cd AOD-MCT
+python scripts/check_db.py              # vérifie la connexion et crée la base
+python -m alembic upgrade head          # crée les tables
+SEED_ADMIN_EMAIL=vous@exemple.com SEED_ADMIN_PASSWORD=mot-de-passe-long python seed.py
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
----
+L'API est disponible sur http://localhost:8000 et sa documentation sur http://localhost:8000/docs.
 
-### 2️⃣ Configuration du Backend (FastAPI)
+### Frontend
 
-1. **Accéder au dossier backend** :
-   ```bash
-   cd backend
-   ```
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-2. **Créer et activer un environnement virtuel Python** :
-   ```bash
-   # Windows (PowerShell)
-   python -m venv venv
-   .\venv\Scripts\activate
+Le site est disponible sur http://localhost:3000 et le back-office sur http://localhost:3000/admin/login.
 
-   # Linux / macOS
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
+## Variables d'environnement
 
-3. **Installer les dépendances** :
-   ```bash
-   pip install -r requirements.txt
-   ```
+**Backend**
 
-4. **Configurer les variables d'environnement** (`.env`) :
-   Créer un fichier `.env` dans le dossier `backend` :
-   ```env
-   PROJECT_NAME="AOD Mobile Connect & Tech"
-   ENVIRONMENT=development
-   SECRET_KEY="votre_cle_secrete_ultra_securisee"
-   FRONTEND_URL=http://localhost:3000
-   BACKEND_PUBLIC_URL=http://localhost:8000
-   POSTGRES_SERVER=localhost
-   POSTGRES_USER=postgres
-   POSTGRES_PASSWORD=votre_mot_de_passe
-   POSTGRES_DB=aod_mct_db
-   POSTGRES_PORT=5432
+| Variable | Rôle |
+| --- | --- |
+| `ENVIRONMENT` | `development` ou `production` |
+| `SECRET_KEY` | Clé de signature des sessions (obligatoire en production) |
+| `DATABASE_URL` | URL PostgreSQL complète (Neon), sinon `POSTGRES_*` |
+| `BACKEND_CORS_ORIGINS` | Domaines autorisés, séparés par des virgules |
+| `FRONTEND_URL` | Adresse du site (liens des e-mails) |
+| `BACKEND_PUBLIC_URL` | Adresse publique de l'API |
+| `RESEND_API_KEY` | Envoi des e-mails (mot de passe oublié, confirmation) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Stockage des images |
+| `RECAPTCHA_SECRET` | Protection anti-spam des formulaires |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Premier compte administrateur |
 
-   DEFAULT_WHATSAPP="+224621000000"
-   DEFAULT_PHONE="+224621000000"
-   DEFAULT_EMAIL="contact@aodmobileconnect.com"
-   DEFAULT_CITY="Conakry"
-   DEFAULT_ADDRESS="Dixinn, Conakry, Guinée"
-   DEFAULT_HOURS="Lundi - Samedi: 8h30 - 19h00"
-   DEFAULT_CURRENCY="GNF"
-   ```
+**Frontend**
 
-5. **Exécuter les migrations de base de données** :
-   ```bash
-   python -m alembic upgrade head
-   ```
+| Variable | Rôle |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | Adresse de l'API (ex. `https://api.celloustore.com/api/v1`) |
+| `NEXT_PUBLIC_SITE_URL` | Adresse publique du site |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Clé publique reCAPTCHA (facultatif) |
 
-6. **(Optionnel) Alimenter la base de données avec des données initiales** :
-   ```bash
-   # Le compte super admin est créé à partir de variables d'environnement (jamais dans le code)
-   SEED_ADMIN_EMAIL="vous@exemple.com" SEED_ADMIN_PASSWORD="un-mot-de-passe-long" python seed.py
-   ```
-   Le catalogue de démonstration n'est injecté que si la table des produits est vide.
+## Tests et qualité
 
-7. **Lancer les tests automatisés** :
-   ```bash
-   pip install -r requirements-dev.txt
-   python -m pytest
-   ```
+```bash
+cd backend && python -m pytest       # tests de l'API
+cd frontend && npm run lint          # lint
+cd frontend && npm run build         # build de production
+```
 
-8. **Lancer le serveur de développement FastAPI** :
-   ```bash
-   python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-   ```
-   > 🌐 L'API est maintenant accessible sur : `http://127.0.0.1:8000`
+## API
 
----
+Documentation interactive : `/docs` (désactivée en production). Principales routes, préfixées par `/api/v1` :
 
-### 3️⃣ Configuration du Frontend (Next.js)
+| Méthode | Route | Accès |
+| --- | --- | --- |
+| `POST` | `/auth/login`, `/auth/register` | Public |
+| `GET` | `/products/`, `/products/{slug}` | Public |
+| `POST` | `/orders/` | Public |
+| `GET` | `/coupons/validate` | Public |
+| `POST` | `/assistant/query` | Public |
+| `GET` | `/account/orders` | Client connecté |
+| `GET` | `/products/admin/all`, `/stats/` | Équipe |
 
-1. **Ouvrir un nouveau terminal et accéder au dossier frontend** :
-   ```bash
-   cd frontend
-   ```
+## Auteur
 
-2. **Installer les dépendances Node.js** :
-   ```bash
-   npm install
-   ```
+Alpha Oumar Diallo, Cellou Store, Marché Central, Labé (Guinée)
+Contact : dialoalphoumar021@gmail.com · +224 629 19 52 03 / +224 622 37 33 31
 
-3. **Lancer le serveur de développement Next.js** :
-   ```bash
-   npm run dev
-   ```
-   > 🌐 L'application web est désormais disponible sur : `http://localhost:3000`
-
----
-
-## 📚 Documentation API
-
-La documentation interactive de l'API REST est générée automatiquement par FastAPI :
-
-- 📄 **Swagger UI (Interactive)** : [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- 📑 **ReDoc (Spécification)** : [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
-
-### Principaux Endpoints API
-
-| Méthode | Endpoint | Description | Accès |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/login` | Connexion administrateur et génération de Token JWT | Public |
-| `GET` | `/api/v1/products/` | Liste des produits avec pagination et filtres | Public |
-| `POST` | `/api/v1/products/` | Création d'un nouveau produit | Admin |
-| `GET` | `/api/v1/services/` | Liste des prestations de service et réparation | Public |
-| `POST` | `/api/v1/leads/` | Envoi d'une demande de devis ou de contact | Public |
-| `GET` | `/api/v1/leads/` | Consultation de la liste des demandes reçues | Admin |
-| `GET` | `/api/v1/stats/` | Statistiques globales du tableau de bord | Admin |
-
----
-
-
----
-
-## 🤝 Contribution
-
-Les contributions au projet sont les bienvenues ! Pour contribuer :
-
-1. Forkez le projet.
-2. Créez votre branche de fonctionnalité (`git checkout -b feature/SuperNouvelleFonctionnalite`).
-3. Commitez vos modifications (`git commit -m 'feat: Ajout d'une nouvelle fonctionnalité'`).
-4. Pushez vers la branche (`git push origin feature/SuperNouvelleFonctionnalite`).
-5. Ouvrez une **Pull Request**.
-
----
-
-## 📜 Licence & Contact
-
-Développé par **Alpha Oumar Diallo** pour **Cellou Store**.
-
-- 📍 **Localisation** : Labé, Guinée
-- 📧 **Email** : `dialoalphoumar021@gmail.com`
-- 💻 **GitHub** : [@oumar2707](https://github.com/oumar2707)
-
----
-
-<div align="center">
-  <sub>Fait avec ❤️ et passion pour la technologie en Guinée 🇬🇳</sub>
-</div>
+Projet personnel, tous droits réservés.

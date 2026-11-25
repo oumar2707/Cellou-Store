@@ -1,13 +1,6 @@
-/**
- * Configuration centrale des URL.
- *
- * - NEXT_PUBLIC_API_URL : URL de l'API vue par le navigateur.
- *   En production derrière Nginx, utilisez "/api/v1" (même domaine que le site).
- *   ⚠️ Les variables NEXT_PUBLIC_* sont figées au moment du `next build`.
- * - INTERNAL_API_URL : URL de l'API vue par le serveur Next.js (sitemap, rendu serveur),
- *   par ex. "http://backend:8000/api/v1" dans Docker. Facultatif.
- * - NEXT_PUBLIC_SITE_URL : URL publique du site (sitemap, liens de partage).
- */
+// NEXT_PUBLIC_API_URL : API vue par le navigateur (fixée au build).
+// INTERNAL_API_URL : API vue par le serveur Next.js (facultatif).
+// NEXT_PUBLIC_SITE_URL : adresse publique du site.
 const DEFAULT_API_URL = "http://localhost:8000/api/v1";
 
 const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;

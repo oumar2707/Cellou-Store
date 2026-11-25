@@ -4,10 +4,30 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard, ShoppingBag, Wrench, FileText, HelpCircle,
-  Inbox, Settings, Users, Tag, LogOut, Menu, X,
-  Smartphone, ChevronRight, Bell, ShoppingCart, Award, UserCheck,
-  PackageCheck, Ticket, Star, Image, FileSpreadsheet, ShieldAlert, Sun, Moon
+  LayoutDashboard,
+  ShoppingBag,
+  Wrench,
+  FileText,
+  HelpCircle,
+  Inbox,
+  Settings,
+  Users,
+  Tag,
+  LogOut,
+  Menu,
+  X,
+  Smartphone,
+  ChevronRight,
+  ShoppingCart,
+  Award,
+  UserCheck,
+  PackageCheck,
+  Ticket,
+  Star,
+  Image,
+  ShieldAlert,
+  Sun,
+  Moon
 } from "lucide-react";
 import { AuthProvider, useAuth } from "../../components/AuthContext";
 import { ThemeProvider, useTheme } from "../../components/ThemeContext";
@@ -35,7 +55,6 @@ const navItems = [
 function AdminSidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const router = useRouter();
 
   const handleLogout = () => {

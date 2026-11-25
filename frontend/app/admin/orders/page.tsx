@@ -2,7 +2,7 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { ShoppingCart, Eye, FileText, CheckCircle, Clock, Truck, XCircle } from "lucide-react";
+import { ShoppingCart, Eye, FileText } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 import AdminDataTable, { ColumnDef } from "../../../components/admin/AdminDataTable";
 import AdminModal from "../../../components/admin/AdminModal";
@@ -229,7 +229,7 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            {/* Items List */}
+            {/* Articles */}
             <div>
               <h4 className="font-bold text-foreground/80 mb-2 uppercase tracking-wider text-[11px]">Articles commandés</h4>
               <div className="bg-card dark:bg-white/5 border border-border dark:border-white/5 rounded-xl divide-y divide-border dark:divide-white/5">

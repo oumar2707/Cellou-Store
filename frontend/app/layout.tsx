@@ -5,7 +5,7 @@ import { AuthProvider } from "../components/AuthContext";
 import { CartProvider } from "../components/CartContext";
 import { WishlistProvider } from "../components/WishlistContext";
 import { SiteSettingsProvider } from "../components/SiteSettingsContext";
-import AIChatbot from "../components/AIChatbot";
+import ChatAssistant from "../components/ChatAssistant";
 import { SITE_URL } from "../utils/config";
 import { STORE } from "../utils/site";
 import "./globals.css";
@@ -92,7 +92,7 @@ export default function RootLayout({
               <CartProvider>
                 <WishlistProvider>
                   <div id="contenu" className="flex flex-col flex-grow">{children}</div>
-                  <AIChatbot />
+                  <ChatAssistant />
                 </WishlistProvider>
               </CartProvider>
             </AuthProvider>

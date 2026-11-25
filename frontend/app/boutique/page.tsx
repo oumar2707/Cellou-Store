@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, Filter, MessageCircle, FileText, ShoppingCart, ShoppingBag, Eye, Heart, Check } from "lucide-react";
+import { Search, Filter, ShoppingCart, ShoppingBag, Eye, Heart, Check } from "lucide-react";
 import Link from "next/link";
 
 import Header from "../../components/Header";
@@ -35,7 +35,7 @@ function BoutiqueContent() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
-  // Read initial filter from URL query params
+  // Filtre initial lu dans l'URL
   useEffect(() => {
     const cat = searchParams.get("category");
     if (cat) {
@@ -65,7 +65,7 @@ function BoutiqueContent() {
     loadCatalog();
   }, [selectedCategory]);
 
-  // Filter products locally by search term
+  // Recherche locale dans les produits
   const filteredProducts = products.filter((prod) => {
     const matchesSearch =
       prod.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -98,7 +98,7 @@ function BoutiqueContent() {
             </p>
           </div>
 
-          {/* Search and Filters panel */}
+          {/* Recherche et filtres */}
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Sidebar Filters (Desktop) */}
             <aside className="w-full lg:w-64 shrink-0 space-y-6">
@@ -162,7 +162,7 @@ function BoutiqueContent() {
                   <ShoppingBag className="w-12 h-12 text-muted mx-auto" />
                   <h3 className="font-bold text-lg">Aucun produit trouvé</h3>
                   <p className="text-muted text-sm max-w-md mx-auto">
-                    Nous n'avons pas trouvé de produits correspondant à vos critères de recherche.
+                    Nous n&apos;avons pas trouvé de produits correspondant à vos critères de recherche.
                   </p>
                   <button
                     onClick={() => {

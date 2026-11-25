@@ -2,7 +2,7 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Plus, Users, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 
 export default function AdminUsers() {
@@ -12,7 +12,7 @@ export default function AdminUsers() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Form State
+  // Formulaire
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
@@ -107,7 +107,7 @@ export default function AdminUsers() {
     <div className="space-y-8 text-foreground">
       <div>
         <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion des Utilisateurs</h1>
-        <p className="text-muted text-xs mt-1">Gérez les comptes d'administration et d'édition.</p>
+        <p className="text-muted text-xs mt-1">Gérez les comptes d&apos;administration et d&apos;édition.</p>
       </div>
 
       {success && (
@@ -184,7 +184,7 @@ export default function AdminUsers() {
           </form>
         </div>
 
-        {/* Users list */}
+        {/* Liste des utilisateurs */}
         <div className="lg:col-span-2">
           {loading ? (
             <div className="space-y-4">

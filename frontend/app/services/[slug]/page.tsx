@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, MessageCircle, FileText, CheckCircle2, Clock, ShieldCheck, HelpCircle } from "lucide-react";
+import { ArrowLeft, MessageCircle, FileText, Clock, ShieldCheck } from "lucide-react";
 
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
@@ -64,7 +64,7 @@ export default function ServiceDetail({ params }: PageProps) {
           <div className="text-center space-y-6 max-w-md px-4">
             <h1 className="text-2xl font-bold font-display">Service introuvable</h1>
             <p className="text-muted text-sm leading-relaxed">
-              Le service demandé n'existe pas ou a été modifié.
+              Le service demandé n&apos;existe pas ou a été modifié.
             </p>
             <Link
               href="/services"
@@ -80,7 +80,7 @@ export default function ServiceDetail({ params }: PageProps) {
     );
   }
 
-  // Parse methodology steps if present, otherwise use defaults
+  // Étapes de la prestation (valeurs par défaut sinon)
   const methodologySteps = service.methodology
     ? service.methodology.split("->").map((s: string) => s.trim())
     : [
@@ -122,7 +122,7 @@ export default function ServiceDetail({ params }: PageProps) {
                 <div className="flex flex-wrap gap-6 text-sm text-muted mt-4">
                   <span className="flex items-center">
                     <Clock className="w-4 h-4 mr-1.5 text-primary" />
-                    Durée d'intervention : <strong className="text-foreground ml-1">{service.duration_estimate || service.duration || "Variable"}</strong>
+                    Durée d&apos;intervention : <strong className="text-foreground ml-1">{service.duration_estimate || service.duration || "Variable"}</strong>
                   </span>
                   <span className="flex items-center">
                     <ShieldCheck className="w-4 h-4 mr-1.5 text-primary" />

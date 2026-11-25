@@ -1,13 +1,7 @@
 import { API_BASE_URL } from "./config";
 export { API_BASE_URL };
 
-/**
- * Accès en lecture à l'API publique.
- *
- * Aucune donnée fictive n'est renvoyée : si l'API ne répond pas, les fonctions
- * renvoient une liste vide (ou null) et les pages affichent un état vide,
- * pour ne jamais montrer de faux produits ou de faux avis aux clients.
- */
+// Lecture de l'API publique : en cas d'erreur, liste vide ou null.
 async function fetchJson<T>(path: string, fallback: T): Promise<T> {
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {

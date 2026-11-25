@@ -4,10 +4,28 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  User as UserIcon, Package, Heart, MapPin, Settings, LogOut,
-  Clock, CheckCircle, Truck, XCircle, ShoppingBag, Plus, Trash2,
-  Edit3, ShieldCheck, Camera, ChevronRight, AlertCircle, RefreshCw, Key,
-  Sparkles, ExternalLink, Bell, MessageSquare, FileText
+  User as UserIcon,
+  Package,
+  Heart,
+  MapPin,
+  Settings,
+  LogOut,
+  Clock,
+  CheckCircle,
+  Truck,
+  XCircle,
+  ShoppingBag,
+  Plus,
+  Trash2,
+  Edit3,
+  ShieldCheck,
+  ChevronRight,
+  AlertCircle,
+  RefreshCw,
+  Sparkles,
+  Bell,
+  MessageSquare,
+  FileText
 } from "lucide-react";
 
 
@@ -31,7 +49,7 @@ function CompteContent() {
 
   const activeTab = searchParams.get("tab") || "profile";
 
-  // State for Profile update
+  // Profil
   const [profileData, setProfileData] = useState({
     full_name: "",
     email: "",
@@ -43,7 +61,7 @@ function CompteContent() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
 
-  // State for Password change
+  // Mot de passe
   const [pwdData, setPwdData] = useState({
     current_password: "",
     new_password: "",
@@ -52,13 +70,13 @@ function CompteContent() {
   const [pwdSaving, setPwdSaving] = useState(false);
   const [pwdMsg, setPwdMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  // State for Orders
+  // Commandes
   const [orders, setOrders] = useState<any[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
   const [orderFilter, setOrderFilter] = useState<string>("all");
 
-  // State for Addresses
+  // Adresses
   const [addresses, setAddresses] = useState<any[]>([]);
   const [addressesLoading, setAddressesLoading] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
@@ -72,14 +90,14 @@ function CompteContent() {
     is_default: false
   });
 
-  // Redirect to login if unauthenticated
+  // Redirection vers la connexion si non connecté
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/compte/connexion");
     }
   }, [user, isLoading, router]);
 
-  // Sync user data to profile form
+  // Formulaire de profil prérempli
   useEffect(() => {
     if (user) {
       setProfileData({
@@ -93,7 +111,7 @@ function CompteContent() {
     }
   }, [user]);
 
-  // Fetch Orders
+  // Commandes
   const fetchOrders = useCallback(async () => {
     if (!token) return;
     setOrdersLoading(true);
@@ -112,7 +130,7 @@ function CompteContent() {
     }
   }, [token]);
 
-  // Fetch Addresses
+  // Adresses
   const fetchAddresses = useCallback(async () => {
     if (!token) return;
     setAddressesLoading(true);
@@ -131,11 +149,11 @@ function CompteContent() {
     }
   }, [token]);
 
-  // State for Customer Leads / Requests & Notifications
+  // Demandes et notifications du client
   const [myRequests, setMyRequests] = useState<{ quotes: any[]; contacts: any[] }>({ quotes: [], contacts: [] });
   const [requestsLoading, setRequestsLoading] = useState(false);
 
-  // Fetch Requests & Notifications
+  // Chargement des demandes
   const fetchMyRequests = useCallback(async () => {
     if (!token) return;
     setRequestsLoading(true);
@@ -185,7 +203,7 @@ function CompteContent() {
     }
   };
 
-  // Handlers
+  // Actions
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
@@ -507,7 +525,7 @@ function CompteContent() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5 sm:col-span-2">
                           <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                            URL de l'Avatar / Photo de profil
+                            URL de l&apos;Avatar / Photo de profil
                           </label>
                           <div className="flex items-center space-x-3">
                             <input
@@ -630,7 +648,7 @@ function CompteContent() {
                         <Bell className="w-12 h-12 text-muted mx-auto mb-3 opacity-40" />
                         <h3 className="text-base font-bold text-foreground">Aucune demande envoyée</h3>
                         <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                          Vous n'avez pas encore effectué de demande de devis ou envoyé de message de contact.
+                          Vous n&apos;avez pas encore effectué de demande de devis ou envoyé de message de contact.
                         </p>
                         <Link
                           href="/contact"
@@ -689,7 +707,7 @@ function CompteContent() {
                                     <div className="space-y-1">
                                       <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Votre message initial :</span>
                                       <p className="text-xs text-foreground bg-card p-3 rounded-xl border border-border italic">
-                                        "{q.message || "Demande de prix pour cet équipement."}"
+                                        &quot;{q.message || "Demande de prix pour cet équipement."}&quot;
                                       </p>
                                     </div>
 
@@ -786,7 +804,7 @@ function CompteContent() {
                           Mes Commandes
                         </h2>
                         <p className="text-xs text-muted">
-                          Suivez l'historique et le statut de livraison de vos commandes.
+                          Suivez l&apos;historique et le statut de livraison de vos commandes.
                         </p>
                       </div>
 
@@ -824,7 +842,7 @@ function CompteContent() {
                         <Package className="w-12 h-12 text-muted mx-auto mb-3 opacity-40" />
                         <h3 className="text-base font-bold text-foreground">Aucune commande trouvée</h3>
                         <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                          Vous n'avez pas encore passé de commande ou aucun achat ne correspond à ce filtre.
+                          Vous n&apos;avez pas encore passé de commande ou aucun achat ne correspond à ce filtre.
                         </p>
                         <Link
                           href="/boutique"
@@ -909,7 +927,7 @@ function CompteContent() {
                         <Heart className="w-12 h-12 text-muted mx-auto mb-3 opacity-40" />
                         <h3 className="text-base font-bold text-foreground">Votre liste de souhaits est vide</h3>
                         <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                          Ajoutez vos smartphones et équipements préférés à vos favoris en cliquant sur l'icône de cœur dans la boutique.
+                          Ajoutez vos smartphones et équipements préférés à vos favoris en cliquant sur l&apos;icône de cœur dans la boutique.
                         </p>
                         <Link
                           href="/boutique"

@@ -26,7 +26,7 @@ export default function AdminBrandsPage() {
   const [editingBrand, setEditingBrand] = useState<BrandItem | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Form states
+  // Formulaire
   const [formData, setFormData] = useState({
     name: "",
     slug: "",

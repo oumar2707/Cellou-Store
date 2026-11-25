@@ -15,11 +15,11 @@ export default function AdminProducts() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Modal control
+  // Fenêtre d'édition
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
 
-  // Form State
+  // Formulaire
   const [form, setForm] = useState({
     name: "",
     slug: "",
@@ -234,7 +234,7 @@ export default function AdminProducts() {
         </div>
       )}
 
-      {/* Product List Table */}
+      {/* Tableau des produits */}
       {loading ? (
         <div className="space-y-4">
           {Array(4).fill(0).map((_, i) => (
