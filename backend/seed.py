@@ -8,8 +8,10 @@ from app.models.category import Category
 from app.models.product import Product, ProductImage, ProductVariant
 from app.models.service import Service
 from app.models.faq import FAQItem
+from seed_extra import seed_extra_products
 from app.models.testimonial import Testimonial
 from app.models.blog import BlogPost, BlogCategory
+from app.models.faq import FAQItem
 
 from app.core.security import get_password_hash
 
@@ -19,6 +21,7 @@ def seed_db():
         print("Seeding database with full 22-product catalog & blog articles...")
 
         # 1. Super Admin : identifiants lus dans l'environnement (jamais dans le code)
+        admin = None
         admin_email = os.getenv("SEED_ADMIN_EMAIL", "").strip().lower()
         admin_password = os.getenv("SEED_ADMIN_PASSWORD", "")
         admin_name = os.getenv("SEED_ADMIN_NAME", "Super Admin")
@@ -43,17 +46,14 @@ def seed_db():
             print("SEED_ADMIN_EMAIL non défini : aucun super admin créé.")
 
         # 2. Site Settings
+        # Clés lues par le site public et modifiables dans Admin > Paramètres
         settings_to_seed = {
-            "whatsapp_number": "+224629195203",
-            "phone_number": "+224629195203",
-            "contact_email": "dialoalphoumar021@gmail.com",
-
-            "address": "Dixinn / Kaloum, Conakry, Guinée",
-            "city": "Conakry",
-            "opening_hours": "Lundi - Samedi: 8h30 - 19h00",
-            "local_currency": "GNF",
-            "facebook_url": "https://facebook.com/aodmobileconnect",
-            "instagram_url": "https://instagram.com/aodmobileconnect"
+            "store_address": "Marché Central, en face d'OraBank, Labé, Guinée",
+            "store_phone": "+224 629 19 52 03",
+            "store_phone_secondary": "+224 622 37 33 31",
+            "store_whatsapp": "+224629195203",
+            "store_email": "dialoalphoumar021@gmail.com",
+            "store_hours": "Ouvert 7j/7",
         }
 
         for key, val in settings_to_seed.items():
@@ -92,7 +92,8 @@ def seed_db():
             print("ERREUR : SEED_RESET_PRODUCTS est interdit en production.")
             sys.exit(1)
         if db.query(Product).count() > 0 and not reset:
-            print("Des produits existent déjà : catalogue de démonstration ignoré.")
+            added = seed_extra_products(db, categories_map)
+            print(f"Des produits existent déjà : catalogue conservé, {added} nouveau(x) produit(s) ajouté(s).")
             print("Seeding terminé (paramètres et compte admin uniquement).")
             return
         db.query(ProductImage).delete()
@@ -109,8 +110,8 @@ def seed_db():
                 "slug": "samsung-galaxy-s24-ultra",
                 "short_description": "Smartphone haut de gamme Samsung avec IA intégrée (Galaxy AI) et stylet S Pen.",
                 "description": "Le Galaxy S24 Ultra est le fleuron de Samsung, doté d'un capteur photo exceptionnel de 200 Mpx, d'un écran AMOLED 120Hz et du puissant processeur Snapdragon 8 Gen 3.",
-                "price": 15800000.0,
-                "compare_at_price": 16800000.0,
+                "price": 6700000.0,
+                "compare_at_price": 7000000.0,
                 "stock_quantity": 6,
                 "sku": "SAMS24U-256",
                 "brand": "Samsung",
@@ -126,8 +127,8 @@ def seed_db():
                 "slug": "iphone-15-pro-max-256gb",
                 "short_description": "Le dernier smartphone d'Apple avec châssis en titane et puce A17 Pro.",
                 "description": "L'iPhone 15 Pro Max possède un design en titane de qualité aérospatiale, solide et ultra-léger. Zoom optique 5x et bouton Action personnalisable.",
-                "price": 16500000.0,
-                "compare_at_price": 17500000.0,
+                "price": 6600000.0,
+                "compare_at_price": 6900000.0,
                 "stock_quantity": 5,
                 "sku": "IPH15PM-256",
                 "brand": "Apple",
@@ -143,8 +144,8 @@ def seed_db():
                 "slug": "iphone-15-128gb-bleu",
                 "short_description": "Design en verre teinté dans la masse et aluminium, Dynamic Island intégrée.",
                 "description": "L'iPhone 15 intègre la Dynamic Island, un objectif principal 48 Mpx pour des photos ultra-haute résolution et le connecteur USB-C universel.",
-                "price": 11500000.0,
-                "compare_at_price": 12200000.0,
+                "price": 5200000.0,
+                "compare_at_price": 5500000.0,
                 "stock_quantity": 8,
                 "sku": "IPH15-128-BLU",
                 "brand": "Apple",
@@ -160,8 +161,8 @@ def seed_db():
                 "slug": "samsung-galaxy-a54-5g-256gb",
                 "short_description": "Le roi du rapport qualité/prix avec écran Super AMOLED 120Hz.",
                 "description": "Le Galaxy A54 5G offre une étanchéité IP67, une grande batterie de 5000 mAh et une triple caméra polyvalente avec stabilisation optique.",
-                "price": 4200000.0,
-                "compare_at_price": 4600000.0,
+                "price": 2300000.0,
+                "compare_at_price": 2500000.0,
                 "stock_quantity": 12,
                 "sku": "SAM-A54-256",
                 "brand": "Samsung",
@@ -177,7 +178,7 @@ def seed_db():
                 "slug": "google-pixel-8-pro-128gb",
                 "short_description": "La meilleure expérience photo pure Android propulsée par la puce Google Tensor G3.",
                 "description": "Écran Super Actua ultra-lumineux, traitement d'image par IA inégalé (Gomme Magique, Meilleure Prise), et 7 ans de mises à jour Android garanties.",
-                "price": 12800000.0,
+                "price": 4000000.0,
                 "stock_quantity": 4,
                 "sku": "PIX8P-128",
                 "brand": "Google",
@@ -193,8 +194,8 @@ def seed_db():
                 "slug": "xiaomi-13-pro-5g",
                 "short_description": "Appareil photo professionnel signé Leica, charge ultra-rapide 120W.",
                 "description": "Co-développé avec Leica, le Xiaomi 13 Pro intègre un capteur photo 1 pouce, un écran 120Hz Dolby Vision et une batterie rechargée à 100% en 19 minutes.",
-                "price": 9800000.0,
-                "compare_at_price": 10500000.0,
+                "price": 4200000.0,
+                "compare_at_price": 4500000.0,
                 "stock_quantity": 7,
                 "sku": "XIA13P-256",
                 "brand": "Xiaomi",
@@ -212,8 +213,8 @@ def seed_db():
                 "slug": "hp-probook-450-g10",
                 "short_description": "PC portable professionnel 15.6 pouces puissant et sécurisé.",
                 "description": "Idéal pour les entreprises et professionnels, le HP ProBook 450 G10 intègre un processeur Intel Core i7 de 13e génération, 16 Go de RAM et 512 Go SSD.",
-                "price": 9500000.0,
-                "compare_at_price": 10500000.0,
+                "price": 6500000.0,
+                "compare_at_price": 6900000.0,
                 "stock_quantity": 8,
                 "sku": "HP-PB450G10",
                 "brand": "HP",
@@ -229,8 +230,8 @@ def seed_db():
                 "slug": "macbook-pro-16-m3-max",
                 "short_description": "Station de travail Apple surpuissante pour créateurs et ingénieurs.",
                 "description": "Équipé de la puce M3 Max (CPU 16 cœurs, GPU 40 cœurs), écran Liquid Retina XDR 120Hz et jusqu'à 22 heures d'autonomie exceptionnelle.",
-                "price": 34000000.0,
-                "compare_at_price": 36000000.0,
+                "price": 24000000.0,
+                "compare_at_price": 26000000.0,
                 "stock_quantity": 3,
                 "sku": "MBP16-M3MAX",
                 "brand": "Apple",
@@ -246,7 +247,7 @@ def seed_db():
                 "slug": "dell-xps-15-oled-i9",
                 "short_description": "Ultrabook haut de gamme avec écran tactile 3.5K OLED et RTX 4060.",
                 "description": "Le Dell XPS 15 associe un châssis en aluminium usiné CNC à un magnifique écran OLED 3.5K. Parfait pour le montage vidéo et la conception graphique.",
-                "price": 22500000.0,
+                "price": 14500000.0,
                 "stock_quantity": 4,
                 "sku": "DELL-XPS15-I9",
                 "brand": "Dell",
@@ -262,7 +263,7 @@ def seed_db():
                 "slug": "lenovo-thinkpad-x1-carbon-gen-11",
                 "short_description": "Le portable professionnel de référence ultra-léger et ultra-résistant.",
                 "description": "Poids de seulement 1.12 kg, châssis renforcé en fibre de carbone, clavier légendaire et sécurité certifiée Intel vPro.",
-                "price": 18500000.0,
+                "price": 9800000.0,
                 "stock_quantity": 5,
                 "sku": "LEN-X1C11",
                 "brand": "Lenovo",
@@ -278,8 +279,8 @@ def seed_db():
                 "slug": "asus-rog-zephyrus-g14-gaming",
                 "short_description": "PC portable Gamer compact 14 pouces avec écran Nebula 165Hz et RTX 4070.",
                 "description": "Performances de jeu déchaînées grâce au Ryzen 9 et RTX 4070 dans un format transportable au quotidien avec batterie longue durée.",
-                "price": 21000000.0,
-                "compare_at_price": 23000000.0,
+                "price": 11500000.0,
+                "compare_at_price": 12500000.0,
                 "stock_quantity": 3,
                 "sku": "ASUS-ROG-G14",
                 "brand": "Asus",
@@ -295,7 +296,7 @@ def seed_db():
                 "slug": "ipad-air-m2-11-128gb",
                 "short_description": "La puissance de la puce M2 dans un écran Liquid Retina immersif.",
                 "description": "Compatible Apple Pencil Pro et Magic Keyboard. Idéal pour la prise de note, le dessin numérique et la productivité en mobilité.",
-                "price": 8900000.0,
+                "price": 4900000.0,
                 "stock_quantity": 7,
                 "sku": "IPAD-AIR-M2",
                 "brand": "Apple",
@@ -313,8 +314,8 @@ def seed_db():
                 "slug": "tp-link-archer-c6",
                 "short_description": "Routeur Gigabit double bande Wi-Fi AC1200 à haute portée.",
                 "description": "Le routeur Archer C6 crée un réseau fiable et rapide alimenté par la technologie Wi-Fi AC. 4 antennes externes pour une couverture optimale.",
-                "price": 650000.0,
-                "compare_at_price": 750000.0,
+                "price": 400000.0,
+                "compare_at_price": 450000.0,
                 "stock_quantity": 15,
                 "sku": "TPL-C6",
                 "brand": "TP-Link",
@@ -330,7 +331,7 @@ def seed_db():
                 "slug": "routeur-5g-cpe-huawei",
                 "short_description": "Modem Routeur 5G/4G+ très haut débit avec logement carte SIM.",
                 "description": "Profitez d'une connexion Internet ultra-rapide jusqu'à 1.6 Gbps grâce à la technologie 5G. Idéal pour les PME et résidences sans fibre optique.",
-                "price": 2800000.0,
+                "price": 1400000.0,
                 "stock_quantity": 9,
                 "sku": "HUA-5G-CPE",
                 "brand": "Huawei",
@@ -346,7 +347,7 @@ def seed_db():
                 "slug": "tp-link-deco-x50-mesh-wifi-6-pack-de-2",
                 "short_description": "Système Mesh Wi-Fi 6 couvant jusqu'à 420 m² sans zone morte.",
                 "description": "Éliminez toutes les zones sans Wi-Fi chez vous ou dans vos locaux professionnels avec des vitesses Wi-Fi 6 allant jusqu'à 3000 Mbps.",
-                "price": 2100000.0,
+                "price": 1450000.0,
                 "stock_quantity": 6,
                 "sku": "TPL-DECO-X50",
                 "brand": "TP-Link",
@@ -364,8 +365,8 @@ def seed_db():
                 "slug": "apple-airpods-pro-2",
                 "short_description": "Réduction active du bruit 2x plus efficace et boîtier MagSafe USB-C.",
                 "description": "Les AirPods Pro 2 offrent une qualité sonore exceptionnelle avec l'Audio spatial personnalisé et l'égalisation adaptative.",
-                "price": 3200000.0,
-                "compare_at_price": 3500000.0,
+                "price": 1800000.0,
+                "compare_at_price": 2000000.0,
                 "stock_quantity": 12,
                 "sku": "APP-PRO2-USBC",
                 "brand": "Apple",
@@ -381,7 +382,7 @@ def seed_db():
                 "slug": "casque-sony-wh-1000xm5",
                 "short_description": "Le meilleur casque sans fil à réduction de bruit du marché.",
                 "description": "Autonomie de 30 heures, microphones multidirectionnels pour des appels limpides et son haute résolution LDAC.",
-                "price": 4500000.0,
+                "price": 2600000.0,
                 "stock_quantity": 6,
                 "sku": "SONY-XM5-BLK",
                 "brand": "Sony",
@@ -397,8 +398,8 @@ def seed_db():
                 "slug": "apple-watch-ultra-2-titane-49mm",
                 "short_description": "La montre de sport et d'aventure ultime avec GPS double fréquence.",
                 "description": "Boîtier en titane de 49 mm résistant aux chocs, écran le plus lumineux d'Apple (3000 nits) et autonomie jusqu'à 72 heures en mode économie.",
-                "price": 10800000.0,
-                "compare_at_price": 11500000.0,
+                "price": 6000000.0,
+                "compare_at_price": 6500000.0,
                 "stock_quantity": 4,
                 "sku": "AW-ULTRA2-49",
                 "brand": "Apple",
@@ -414,7 +415,7 @@ def seed_db():
                 "slug": "enceinte-bluetooth-jbl-charge-5",
                 "short_description": "Son Pro Original JBL avec étanchéité IP67 et Powerbank intégrée.",
                 "description": "20 heures d'autonomie pour faire la fête partout, résiste à l'eau et à la poussière. Permet de recharger votre smartphone.",
-                "price": 1850000.0,
+                "price": 1000000.0,
                 "stock_quantity": 10,
                 "sku": "JBL-CHARGE5",
                 "brand": "JBL",
@@ -430,7 +431,7 @@ def seed_db():
                 "slug": "chargeur-anker-65w-gan",
                 "short_description": "Chargeur universel 3 ports (2x USB-C + 1x USB-A) pour PC et Smartphones.",
                 "description": "Technologie GaNPrime compacte permettant de recharger votre MacBook Pro et votre smartphone simultanément à vitesse maximale.",
-                "price": 450000.0,
+                "price": 380000.0,
                 "stock_quantity": 20,
                 "sku": "ANK-65W-GAN",
                 "brand": "Anker",
@@ -446,7 +447,7 @@ def seed_db():
                 "slug": "souris-logitech-mx-master-3s",
                 "short_description": "Souris ergonomique haute précision avec clics silencieux et défilement MagSpeed.",
                 "description": "Capteur 8000 DPI fonctionnant même sur le verre. Idéale pour les développeurs, designers et professionnels exigeants.",
-                "price": 1400000.0,
+                "price": 850000.0,
                 "stock_quantity": 10,
                 "sku": "LOG-MX3S",
                 "brand": "Logitech",
@@ -462,7 +463,7 @@ def seed_db():
                 "slug": "ssd-externe-sandisk-extreme-1to",
                 "short_description": "SSD portable ultra-rapide NVMe 1050 Mo/s résistant aux chutes et à la pluie.",
                 "description": "Transfert de fichiers volumineux en quelques secondes, protection par mot de passe avec chiffrement matériel AES 256 bits.",
-                "price": 1650000.0,
+                "price": 950000.0,
                 "stock_quantity": 15,
                 "sku": "SANDISK-1TB-SSD",
                 "brand": "SanDisk",
@@ -505,37 +506,41 @@ def seed_db():
                 )
                 db.add(img)
 
+        # 4 bis. Rayons des affiches : montres, lunettes, casquettes, sacs & divers...
+        added = seed_extra_products(db, categories_map)
+        print(f"{added} produits des nouveaux rayons ajoutés.")
+
         # 5. Seed Blog Categories & Posts
         print("Seeding Blog & Tech Guides...")
         db.query(BlogPost).delete()
         db.query(BlogCategory).delete()
         db.commit()
 
-        guide_cat = BlogCategory(name="Guides & Conseils Tech", slug="guides-conseils-tech")
+        guide_cat = BlogCategory(name="Guides & conseils", slug="guides-conseils")
         db.add(guide_cat)
         db.commit()
         db.refresh(guide_cat)
 
         blog_posts = [
             {
-                "title": "Comment choisir son PC portable professionnel à Conakry en 2026 ?",
-                "slug": "comment-choisir-son-pc-portable-professionnel-conakry-2026",
+                "title": "Comment bien choisir son ordinateur portable en 2026 ?",
+                "slug": "comment-bien-choisir-son-ordinateur-portable-2026",
                 "excerpt": "Guide d'achat complet sur la RAM, le processeur, l'autonomie et le stockage adapté au climat et besoins en Guinée.",
                 "content": "Acheter un ordinateur portable en Guinée nécessite de prendre en compte plusieurs facteurs clés : l'autonomie de la batterie en cas de coupure de courant, la résistance du châssis à la poussière et l'efficacité du système de refroidissement. Pour un usage bureautique intensif, nous recommandons un processeur Intel Core i5/i7 ou Apple M2/M3 avec au minimum 16 Go de mémoire RAM et un SSD NVMe de 512 Go pour garantir une fluidité totale.",
                 "cover_image": "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&auto=format&fit=crop&q=80",
                 "is_published": True
             },
             {
-                "title": "5 astuces infaillibles pour booster la couverture Wi-Fi de vos bureaux",
-                "slug": "5-astuces-infaillibles-pour-booster-la-couverture-wifi-de-vos-bureaux",
-                "excerpt": "Éliminez les zones mortes et optimisez le débit de vos routeurs TP-Link et Huawei avec nos conseils d'experts.",
-                "content": "Un signal Wi-Fi faible ralentit toute votre équipe. Pour y remédier : 1. Placez votre routeur en hauteur et au centre des locaux. 2. Évitez les obstacles en béton armé. 3. Basculez sur la bande 5 GHz plus rapide pour la bureautique. 4. Adoptez la technologie Wi-Fi Mesh (TP-Link Deco) si vous avez plusieurs étages.",
+                "title": "5 astuces pour améliorer la couverture Wi-Fi chez vous",
+                "slug": "5-astuces-pour-ameliorer-la-couverture-wifi",
+                "excerpt": "Éliminez les zones mortes et profitez au mieux de votre routeur grâce à quelques gestes simples.",
+                "content": "Un signal Wi-Fi faible ralentit tous vos appareils. Pour y remédier : 1. Placez votre routeur en hauteur et au centre des locaux. 2. Évitez les obstacles en béton armé. 3. Utilisez la bande 5 GHz, plus rapide, pour les appareils proches. 4. Optez pour un système Wi-Fi Mesh si votre logement a plusieurs étages. 5. Redémarrez votre routeur de temps en temps et gardez-le à jour.",
                 "cover_image": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&auto=format&fit=crop&q=80",
                 "is_published": True
             },
             {
-                "title": "Samsung S24 Ultra vs iPhone 15 Pro Max : Le duel des Titans à Conakry",
-                "slug": "samsung-s24-ultra-vs-iphone-15-pro-max-le-duel-des-titans-conakry",
+                "title": "Samsung S24 Ultra ou iPhone 15 Pro Max : lequel choisir ?",
+                "slug": "samsung-s24-ultra-ou-iphone-15-pro-max",
                 "excerpt": "Comparatif détaillé sur l'autonomie, la qualité photo, le système et la valeur de revente en Guinée.",
                 "content": "Entre le titane aérospatial de l'iPhone 15 Pro Max et le stylet S Pen couplé aux outils Galaxy AI du Samsung S24 Ultra, le choix dépend de vos priorités. L'iPhone brille en vidéo et intégration de l'écosystème Mac, tandis que le S24 Ultra surpasse en polyvalence photo (zoom 100x) et productivité.",
                 "cover_image": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&auto=format&fit=crop&q=80",
@@ -557,7 +562,20 @@ def seed_db():
             db.add(post)
         db.commit()
 
-        print("Database seeded with 22 diverse tech products & rich blog posts!")
+        # 6. FAQ de démonstration (créée seulement si elle est vide)
+        if db.query(FAQItem).count() == 0:
+            faq_items = [
+                ("Où se trouve la boutique ?", "Cellou Store est situé au Marché Central de Labé, en face d'OraBank. Nous sommes ouverts 7 jours sur 7."),
+                ("Comment passer commande ?", "Ajoutez vos produits au panier puis validez votre commande sur le site, ou écrivez-nous directement sur WhatsApp au +224 629 19 52 03."),
+                ("Quels moyens de paiement acceptez-vous ?", "Espèces, Orange Money / Mobile Money et virement bancaire. Les instructions vous sont communiquées après la commande."),
+                ("Puis-je récupérer ma commande en boutique ?", "Oui, le retrait en boutique à Labé est gratuit. Pour une livraison, contactez-nous afin d'en convenir ensemble."),
+                ("Vos produits sont-ils authentiques ?", "Oui, nos produits sont vérifiés avant la vente. Les conditions de garantie dépendent de chaque produit : demandez-les avant votre achat."),
+            ]
+            for position, (question, answer) in enumerate(faq_items, start=1):
+                db.add(FAQItem(question=question, answer=answer, category="Général", position=position, is_active=True))
+            db.commit()
+
+        print("Données de démonstration Cellou Store créées (produits, articles, FAQ).")
 
 
     except Exception as e:

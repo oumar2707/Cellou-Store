@@ -8,7 +8,7 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: aod_mct_db
+    container_name: cellou_db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
@@ -23,13 +23,13 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - aod_net
+      - cellou_net
 
   backend:
     build:
       context: ../backend
       dockerfile: Dockerfile
-    container_name: aod_mct_backend
+    container_name: cellou_backend
     restart: unless-stopped
     env_file:
       - .env
@@ -44,7 +44,7 @@ services:
       db:
         condition: service_healthy
     networks:
-      - aod_net
+      - cellou_net
 
   frontend:
     build:
@@ -54,18 +54,18 @@ services:
         NEXT_PUBLIC_API_URL: /api/v1
         NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost}
         NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
-    container_name: aod_mct_frontend
+    container_name: cellou_frontend
     restart: unless-stopped
     environment:
       INTERNAL_API_URL: http://backend:8000/api/v1
     depends_on:
       - backend
     networks:
-      - aod_net
+      - cellou_net
 
   nginx:
     image: nginx:1.27-alpine
-    container_name: aod_mct_nginx
+    container_name: cellou_nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -77,12 +77,12 @@ services:
       - frontend
       - backend
     networks:
-      - aod_net
+      - cellou_net
 
 volumes:
   pgdata:
   uploads:
 
 networks:
-  aod_net:
+  cellou_net:
     driver: bridge

@@ -1,5 +1,7 @@
+from datetime import datetime
 from typing import Any, List
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.banner import Banner
@@ -10,7 +12,27 @@ from app.services.audit import log_action
 router = APIRouter(prefix="/banners", tags=["banners"])
 
 @router.get("/", response_model=List[BannerOut])
-def list_banners(db: Session = Depends(get_db)) -> Any:
+def list_active_banners(db: Session = Depends(get_db)) -> Any:
+    """Bannières visibles sur le site (public) : actives et dans leur période de diffusion."""
+    now = datetime.now()
+    return (
+        db.query(Banner)
+        .filter(
+            Banner.is_active == True,  # noqa: E712
+            or_(Banner.start_date.is_(None), Banner.start_date <= now),
+            or_(Banner.end_date.is_(None), Banner.end_date >= now),
+        )
+        .order_by(Banner.position.asc(), Banner.created_at.desc())
+        .all()
+    )
+
+
+@router.get("/all", response_model=List[BannerOut])
+def list_all_banners(
+    db: Session = Depends(get_db),
+    current_user: Any = Depends(active_editeur)
+) -> Any:
+    """Toutes les bannières, y compris inactives (back-office)."""
     return db.query(Banner).order_by(Banner.position.asc(), Banner.created_at.desc()).all()
 
 @router.post("/", response_model=BannerOut)

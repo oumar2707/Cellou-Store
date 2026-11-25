@@ -46,13 +46,13 @@ def send_verification_email(user: User) -> None:
     link = f"{settings.FRONTEND_URL}/compte/verifier-email?token={token}"
     html = f"""
     <h2>Bonjour {esc(user.full_name)},</h2>
-    <p>Merci pour votre inscription sur <strong>AOD Mobile Connect &amp; Tech</strong>.</p>
+    <p>Merci pour votre inscription sur <strong>Cellou Store</strong>.</p>
     <p>Confirmez votre adresse e-mail en cliquant sur le lien ci-dessous
     (valable {settings.EMAIL_VERIFY_EXPIRE_HOURS} heures) :</p>
     <p><a href="{esc(link)}">Confirmer mon adresse e-mail</a></p>
     <p>Si vous n'êtes pas à l'origine de cette inscription, ignorez cet e-mail.</p>
     """
-    send_email(user.email, "Confirmez votre adresse e-mail - AOD", html)
+    send_email(user.email, "Confirmez votre adresse e-mail - Cellou Store", html)
 
 
 @router.post("/login", response_model=Token, dependencies=[Depends(login_limit)])
@@ -126,7 +126,7 @@ def register_customer(
             email=email,
             phone=customer_in.phone,
             address=customer_in.address,
-            city=customer_in.city or "Conakry"
+            city=customer_in.city or settings.DEFAULT_CITY
         ))
         db.commit()
 
@@ -199,13 +199,13 @@ def forgot_password(
     html = f"""
     <h2>Bonjour {esc(user.full_name)},</h2>
     <p>Vous avez demandé la réinitialisation de votre mot de passe
-    <strong>AOD Mobile Connect &amp; Tech</strong>.</p>
+    <strong>Cellou Store</strong>.</p>
     <p><a href="{esc(link)}">Choisir un nouveau mot de passe</a>
     (lien valable {settings.PASSWORD_RESET_EXPIRE_HOURS} heures, utilisable une seule fois).</p>
     <p>Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail :
     votre mot de passe actuel reste inchangé.</p>
     """
-    send_email(email, "Réinitialisation de votre mot de passe - AOD", html)
+    send_email(email, "Réinitialisation de votre mot de passe - Cellou Store", html)
 
     return {"message": GENERIC_RESET_MESSAGE}
 

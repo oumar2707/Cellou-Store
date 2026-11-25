@@ -11,7 +11,7 @@ class Customer(Base):
     email = Column(String, nullable=False, unique=True, index=True)
     phone = Column(String, nullable=True)
     address = Column(String, nullable=True)
-    city = Column(String, nullable=True, default="Conakry")
+    city = Column(String, nullable=True, default="Labé")
     avatar_url = Column(String, nullable=True)
     is_blocked = Column(Boolean, default=False)
     block_reason = Column(String, nullable=True)

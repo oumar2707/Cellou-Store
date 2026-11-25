@@ -11,7 +11,7 @@ class CustomerRegister(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     phone: Optional[str] = Field(default=None, max_length=30)
     address: Optional[str] = Field(default=None, max_length=300)
-    city: Optional[str] = Field(default="Conakry", max_length=80)
+    city: Optional[str] = Field(default="Labé", max_length=80)
 
 # Profile update
 class CustomerProfileUpdate(BaseModel):
@@ -44,7 +44,7 @@ class CustomerAddressBase(BaseModel):
     full_name: str
     phone: str
     address: str
-    city: str = "Conakry"
+    city: str = "Labé"
     is_default: bool = False
 
 class CustomerAddressCreate(CustomerAddressBase):

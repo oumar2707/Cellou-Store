@@ -11,7 +11,7 @@ class CustomerAddress(Base):
     full_name = Column(String, nullable=False)
     phone = Column(String, nullable=False)
     address = Column(String, nullable=False)
-    city = Column(String, nullable=False, default="Conakry")
+    city = Column(String, nullable=False, default="Labé")
     is_default = Column(Boolean, default=False)
     created_at = Column(DateTime, server_default=func.now())
 

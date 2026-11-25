@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 from typing import Any, Optional
@@ -6,8 +7,10 @@ from fastapi import APIRouter, UploadFile, File, HTTPException, status, Depends
 
 from app.core.config import settings
 from app.routers.deps import active_editor
+from app.services.cloudinary_upload import cloudinary_enabled, upload_to_cloudinary
 
 router = APIRouter(prefix="/upload", tags=["upload"])
+logger = logging.getLogger(__name__)
 
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -51,7 +54,22 @@ async def upload_image(
             detail="Le fichier doit être une image JPG, PNG, WEBP ou GIF."
         )
 
-    unique_filename = f"{uuid.uuid4().hex}{ext}"
+    unique_id = uuid.uuid4().hex
+    unique_filename = f"{unique_id}{ext}"
+
+    # Stockage durable (Cloudinary) si configuré, sinon disque local
+    if cloudinary_enabled():
+        url = upload_to_cloudinary(contents, unique_id)
+        if not url:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="L'envoi de l'image a échoué. Réessayez dans un instant."
+            )
+        return {"url": url, "filename": unique_filename}
+
+    if settings.is_production:
+        logger.warning("Cloudinary non configuré : l'image est stockée sur le disque local (non durable sur Render).")
+
     filepath = os.path.join(UPLOAD_DIR, unique_filename)
     try:
         with open(filepath, "wb") as f:

@@ -1,4 +1,4 @@
-# Checklist de mise en production — AOD MCT
+# Checklist de mise en production — Cellou Store
 
 ## 1. Avant le premier déploiement
 

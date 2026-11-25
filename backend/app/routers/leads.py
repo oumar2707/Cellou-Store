@@ -66,7 +66,7 @@ def create_quote_request(
     # 4. Send Transactional Emails
     client_html = f"""
     <h2>Bonjour {esc(quote.full_name)},</h2>
-    <p>Nous avons bien reçu votre demande de devis pour <strong>AOD Mobile Connect & Tech</strong>.</p>
+    <p>Nous avons bien reçu votre demande de devis pour <strong>Cellou Store</strong>.</p>
     <p><strong>Détails du devis :</strong></p>
     <ul>
         <li>{f"Produit : {esc(product_name)}" if product_name else ""}</li>
@@ -76,9 +76,9 @@ def create_quote_request(
     <p>Un technicien va étudier votre demande et vous répondra dans les plus brefs délais (généralement sous 24h).</p>
     <br/>
     <p>Cordialement,</p>
-    <p>L'équipe AOD Mobile Connect & Tech</p>
+    <p>L'équipe Cellou Store</p>
     """
-    send_email(quote.email, "Confirmation de votre demande de devis - AOD", client_html)
+    send_email(quote.email, "Confirmation de votre demande de devis - Cellou Store", client_html)
 
     # Admin notification
     admin_html = f"""
@@ -206,10 +206,10 @@ def patch_quote_request_status(
         prod_title = quote.product.name if quote.product else (quote.service.name if quote.service else "votre demande")
         html_msg = f"""
         <h2>Bonjour {esc(quote.full_name)},</h2>
-        <p>Votre demande de devis concernant <strong>"{esc(prod_title)}"</strong> a été traitée par notre équipe AOD Mobile Connect & Tech.</p>
-        <p>Notre équipe vous a adressé notre meilleure offre. Vous pouvez consulter vos messages sur votre <a href="{settings.FRONTEND_URL}/compte?tab=requests">Espace Client AOD MCT</a> ou répondre directement via WhatsApp au +224 629 19 52 03.</p>
+        <p>Votre demande de devis concernant <strong>"{esc(prod_title)}"</strong> a été traitée par notre équipe Cellou Store.</p>
+        <p>Notre équipe vous a adressé notre meilleure offre. Vous pouvez consulter vos messages sur votre <a href="{settings.FRONTEND_URL}/compte?tab=requests">Espace client Cellou Store</a> ou répondre directement via WhatsApp au +224 629 19 52 03.</p>
         <br/>
-        <p>Cordialement,<br/><strong>L'équipe AOD Mobile Connect & Tech</strong></p>
+        <p>Cordialement,<br/><strong>L'équipe Cellou Store</strong></p>
         """
         send_email(quote.email, f"Devis Traité - {prod_title}", html_msg)
 
@@ -305,10 +305,10 @@ def patch_contact_message_status(
     if is_read:
         html_msg = f"""
         <h2>Bonjour {esc(message.full_name)},</h2>
-        <p>Notre équipe AOD Mobile Connect & Tech a traité votre message concernant : <strong>"{esc(message.subject)}"</strong>.</p>
-        <p>Vous pouvez consulter le suivi de vos messages dans votre <a href="{settings.FRONTEND_URL}/compte?tab=requests">Espace Client AOD MCT</a>.</p>
+        <p>Notre équipe Cellou Store a traité votre message concernant : <strong>"{esc(message.subject)}"</strong>.</p>
+        <p>Vous pouvez consulter le suivi de vos messages dans votre <a href="{settings.FRONTEND_URL}/compte?tab=requests">Espace client Cellou Store</a>.</p>
         <br/>
-        <p>Cordialement,<br/><strong>L'équipe AOD Mobile Connect & Tech</strong></p>
+        <p>Cordialement,<br/><strong>L'équipe Cellou Store</strong></p>
         """
         send_email(message.email, f"Message Traité - {esc(message.subject)}", html_msg)
 

@@ -1,4 +1,5 @@
-from typing import Any, Dict
+from datetime import datetime, timedelta
+from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -13,6 +14,14 @@ from app.models.lead import QuoteRequest, ContactMessage, NewsletterSubscriber
 from app.routers.deps import active_editeur
 
 router = APIRouter(prefix="/stats", tags=["stats"])
+
+
+def _growth(current: float, previous: float) -> Optional[float]:
+    """Évolution en % des 30 derniers jours par rapport aux 30 jours précédents.
+    None quand il n'y a pas de période de comparaison (évite un chiffre trompeur)."""
+    if not previous:
+        return None
+    return round((current - previous) / previous * 100, 1)
 
 @router.get("/", response_model=Dict[str, Any])
 def read_dashboard_stats(
@@ -32,6 +41,21 @@ def read_dashboard_stats(
     
     # Revenue calculations
     total_revenue = db.query(func.sum(Order.total_amount)).filter(Order.payment_status == "paye").scalar() or 0.0
+
+    # Évolution réelle : 30 derniers jours vs 30 jours précédents
+    now = datetime.now()
+    start_cur, start_prev = now - timedelta(days=30), now - timedelta(days=60)
+
+    def _sum_revenue(a, b):
+        return db.query(func.sum(Order.total_amount)).filter(
+            Order.payment_status == "paye", Order.created_at >= a, Order.created_at < b).scalar() or 0.0
+
+    def _count(model, a, b):
+        return db.query(func.count(model.id)).filter(model.created_at >= a, model.created_at < b).scalar() or 0
+
+    revenue_growth = _growth(_sum_revenue(start_cur, now), _sum_revenue(start_prev, start_cur))
+    orders_growth = _growth(_count(Order, start_cur, now), _count(Order, start_prev, start_cur))
+    customers_growth = _growth(_count(Customer, start_cur, now), _count(Customer, start_prev, start_cur))
 
     # Leads breakdown
     total_quotes = db.query(func.count(QuoteRequest.id)).scalar() or 0
@@ -69,15 +93,15 @@ def read_dashboard_stats(
         "revenue": {
             "total": total_revenue,
             "currency": "GNF",
-            "growth": 12.5
+            "growth": revenue_growth
         },
         "orders": {
             "total": total_orders,
-            "growth": 8.4
+            "growth": orders_growth
         },
         "customers": {
             "total": total_customers,
-            "growth": 15.0
+            "growth": customers_growth
         },
         "products": {
             "total": total_products,

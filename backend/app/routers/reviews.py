@@ -32,6 +32,28 @@ def list_reviews(
         })
     return result
 
+@router.get("/product/{product_id}")
+def list_product_reviews(product_id: int, db: Session = Depends(get_db)) -> Any:
+    """Avis approuvés d'un produit (public), avec la note moyenne."""
+    reviews = (
+        db.query(Review)
+        .filter(Review.product_id == product_id, Review.is_approved == True)  # noqa: E712
+        .order_by(Review.created_at.desc())
+        .limit(50)
+        .all()
+    )
+    return [
+        {
+            "id": rv.id,
+            "client_name": rv.client_name,
+            "rating": rv.rating,
+            "comment": rv.comment,
+            "admin_reply": rv.admin_reply,
+            "created_at": rv.created_at,
+        }
+        for rv in reviews
+    ]
+
 @router.post("/", response_model=ReviewOut, dependencies=[Depends(public_form_limit)])
 def create_review(
     review_in: ReviewCreate,

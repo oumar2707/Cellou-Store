@@ -2,6 +2,7 @@ from typing import List, Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -116,8 +117,19 @@ def get_current_customer(
             email=current_user.email
         )
         db.add(customer)
-        db.commit()
-        db.refresh(customer)
+        try:
+            db.commit()
+            db.refresh(customer)
+        except IntegrityError:
+            # Requêtes simultanées (panier, favoris, profil chargés en même temps) :
+            # une autre requête vient de créer le profil, on le récupère.
+            db.rollback()
+            customer = db.query(Customer).filter(Customer.user_id == current_user.id).first()
+            if not customer:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Création du profil client en cours, veuillez réessayer.",
+                )
 
     if customer.is_blocked:
         raise HTTPException(

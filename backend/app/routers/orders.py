@@ -20,7 +20,7 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 
 def generate_order_number(db: Session) -> str:
     for _ in range(10):
-        number = f"AOD-{secrets.token_hex(4).upper()}"
+        number = f"CS-{secrets.token_hex(4).upper()}"
         if not db.query(Order.id).filter(Order.order_number == number).first():
             return number
     raise HTTPException(status_code=500, detail="Impossible de générer un numéro de commande.")

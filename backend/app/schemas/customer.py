@@ -7,7 +7,7 @@ class CustomerBase(BaseModel):
     email: str
     phone: Optional[str] = None
     address: Optional[str] = None
-    city: Optional[str] = "Conakry"
+    city: Optional[str] = "Labé"
     is_blocked: bool = False
     block_reason: Optional[str] = None
 

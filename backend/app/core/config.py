@@ -1,13 +1,37 @@
-from typing import List, Optional
+from typing import Annotated, List, Optional
 from pydantic import field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _INSECURE_SECRET = "dev_only_insecure_secret_key_change_me"
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "db", ""}
+
+
+def normalize_database_url(url: str) -> str:
+    """
+    Rend une URL PostgreSQL utilisable par SQLAlchemy + psycopg 3 :
+    - « postgres:// » (format Heroku/Render) -> « postgresql+psycopg:// »
+    - SSL obligatoire (sslmode=require) pour toute base distante, comme Neon.
+    """
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    elif not url.startswith("postgresql+"):
+        return url  # autre base (ex. SQLite) : inchangée
+
+    parts = urlsplit(url)
+    query = dict(parse_qsl(parts.query))
+    if (parts.hostname or "") not in _LOCAL_HOSTS and "sslmode" not in query:
+        query["sslmode"] = "require"
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
-    PROJECT_NAME: str = "AOD Mobile Connect & Tech"
+    PROJECT_NAME: str = "Cellou Store"
+    STORE_SLOGAN: str = "Achetez • Profitez • Restez Connecté !"
 
     # "development" ou "production"
     ENVIRONMENT: str = "development"
@@ -29,7 +53,7 @@ class Settings(BaseSettings):
     @property
     def sync_database_url(self) -> str:
         if self.DATABASE_URL:
-            return self.DATABASE_URL
+            return normalize_database_url(self.DATABASE_URL)
         return f"postgresql+psycopg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
 
     # PUBLIC URLS
@@ -39,7 +63,8 @@ class Settings(BaseSettings):
     BACKEND_PUBLIC_URL: str = "http://localhost:8000"
 
     # BACKEND CORS (liste séparée par des virgules dans le .env)
-    BACKEND_CORS_ORIGINS: List[str] = [
+    # NoDecode : la valeur « a,b,c » du .env est découpée par le validateur ci-dessous
+    BACKEND_CORS_ORIGINS: Annotated[List[str], NoDecode] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://localhost",
@@ -48,8 +73,12 @@ class Settings(BaseSettings):
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
     def _split_origins(cls, v):
-        if isinstance(v, str) and not v.strip().startswith("["):
-            return [o.strip() for o in v.split(",") if o.strip()]
+        if isinstance(v, str):
+            text = v.strip()
+            if text.startswith("["):
+                import json
+                return json.loads(text)
+            return [o.strip().rstrip("/") for o in text.split(",") if o.strip()]
         return v
 
     # UPLOADS
@@ -58,7 +87,7 @@ class Settings(BaseSettings):
     # CONTACT & INTEGRATIONS
     RECAPTCHA_SECRET: Optional[str] = None
     RESEND_API_KEY: Optional[str] = None
-    EMAILS_FROM_EMAIL: str = "no-reply@aodmobileconnect.com"
+    EMAILS_FROM_EMAIL: str = "Cellou Store <no-reply@celloustore.com>"
 
     # CLOUDINARY
     CLOUDINARY_CLOUD_NAME: Optional[str] = None
@@ -67,12 +96,13 @@ class Settings(BaseSettings):
 
     # BUSINESS DEFAULTS
     DEFAULT_WHATSAPP: str = "+224629195203"
-    DEFAULT_PHONE: str = "+224629195203"
+    DEFAULT_PHONE: str = "+224 629 19 52 03"
+    DEFAULT_PHONE_SECONDARY: str = "+224 622 37 33 31"
     DEFAULT_EMAIL: str = "dialoalphoumar021@gmail.com"
 
-    DEFAULT_CITY: str = "Conakry"
-    DEFAULT_ADDRESS: str = "Dixinn, Conakry, Guinée"
-    DEFAULT_HOURS: str = "Lundi - Samedi: 8h30 - 19h00"
+    DEFAULT_CITY: str = "Labé"
+    DEFAULT_ADDRESS: str = "Marché Central, en face d'OraBank, Labé, Guinée"
+    DEFAULT_HOURS: str = "Ouvert 7j/7"
     DEFAULT_CURRENCY: str = "GNF"
 
     model_config = SettingsConfigDict(
