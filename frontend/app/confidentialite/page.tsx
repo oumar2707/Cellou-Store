@@ -35,6 +35,10 @@ export default function ConfidentialitePage() {
         Le site enregistre dans votre navigateur votre panier, vos favoris, votre choix de thème (clair ou sombre) et,
         si vous êtes connecté, votre session. Aucun cookie publicitaire n&apos;est utilisé.
       </p>
+      <p>
+        Le plan d&apos;accès affiché sur le site est fourni par Google Maps, qui peut déposer ses propres cookies
+        lorsque la carte se charge.
+      </p>
 
       <h2>Sécurité</h2>
       <p>

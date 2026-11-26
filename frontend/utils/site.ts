@@ -11,8 +11,11 @@ export const STORE = {
   phone: "+224 629 19 52 03",
   phoneSecondary: "+224 622 37 33 31",
   whatsapp: "+224629195203",
+  telegram: "+224629195203",
   email: "dialoalphoumar021@gmail.com",
   hours: "Ouvert 7j/7",
+  /** Position exacte de la boutique (Google Maps) */
+  geo: { lat: 11.315982, lng: -12.276055 },
   domain: "celloustore.com",
 } as const;
 
@@ -21,6 +24,7 @@ export type StoreSettings = {
   phone: string;
   phoneSecondary: string;
   whatsapp: string;
+  telegram: string;
   email: string;
   hours: string;
 };
@@ -30,6 +34,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   phone: STORE.phone,
   phoneSecondary: STORE.phoneSecondary,
   whatsapp: STORE.whatsapp,
+  telegram: STORE.telegram,
   email: STORE.email,
   hours: STORE.hours,
 };
@@ -40,6 +45,7 @@ export const SETTINGS_KEYS: Record<keyof StoreSettings, string> = {
   phone: "store_phone",
   phoneSecondary: "store_phone_secondary",
   whatsapp: "store_whatsapp",
+  telegram: "store_telegram",
   email: "store_email",
   hours: "store_hours",
 };
@@ -47,6 +53,11 @@ export const SETTINGS_KEYS: Record<keyof StoreSettings, string> = {
 /** "+224 629 19 52 03" -> "+224629195203" (pour les liens tel:) */
 export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+/** Lien Telegram vers un numéro : t.me/+224... */
+export function telegramHref(number: string): string {
+  return `https://t.me/+${number.replace(/\D/g, "")}`;
 }
 
 /** Lien WhatsApp : wa.me attend uniquement des chiffres, sans "+". */

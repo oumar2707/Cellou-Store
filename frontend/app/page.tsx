@@ -31,11 +31,13 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import WhatsAppIcon from "../components/WhatsAppIcon";
+import TelegramIcon from "../components/TelegramIcon";
+import StoreMap from "../components/StoreMap";
 import Pagination, { usePagination } from "../components/Pagination";
 import { useSiteSettings } from "../components/SiteSettingsContext";
 import { useCart } from "../components/CartContext";
 import { getActiveBanners, getCategories, getProducts, getTestimonials } from "../utils/api";
-import { STORE, telHref, whatsappHref } from "../utils/site";
+import { STORE, telHref, telegramHref, whatsappHref } from "../utils/site";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const PLACEHOLDER_IMAGE = "/brand/product-placeholder.svg";
@@ -224,6 +226,8 @@ export default function Home() {
       addressLocality: STORE.city,
       addressCountry: "GN",
     },
+    geo: { "@type": "GeoCoordinates", latitude: STORE.geo.lat, longitude: STORE.geo.lng },
+    hasMap: `https://www.google.com/maps?q=${STORE.geo.lat},${STORE.geo.lng}`,
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -637,9 +641,11 @@ export default function Home() {
                   </ul>
                 </div>
 
+                <div className="space-y-5">
+                <StoreMap className="h-64 sm:h-80" />
                 <div className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 text-center space-y-4">
                   <h3 className="text-lg font-bold">Une question sur un produit ?</h3>
-                  <p className="text-blue-100 text-sm">Écrivez-nous sur WhatsApp ou via le formulaire de contact.</p>
+                  <p className="text-blue-100 text-sm">Écrivez-nous sur WhatsApp, sur Telegram ou via le formulaire de contact.</p>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                     <a
                       href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, j'ai une question.`)}
@@ -649,6 +655,14 @@ export default function Home() {
                     >
                       <WhatsAppIcon className="w-4 h-4" /> WhatsApp
                     </a>
+                    <a
+                      href={telegramHref(site.telegram)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 bg-[#229ED9] hover:bg-[#1c8cc2] text-white px-6 py-3 rounded-2xl text-sm font-bold"
+                    >
+                      <TelegramIcon className="w-4 h-4" /> Telegram
+                    </a>
                     <Link
                       href="/contact"
                       className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-2xl text-sm font-bold"
@@ -656,6 +670,7 @@ export default function Home() {
                       Formulaire de contact
                     </Link>
                   </div>
+                </div>
                 </div>
               </div>
             </motion.div>

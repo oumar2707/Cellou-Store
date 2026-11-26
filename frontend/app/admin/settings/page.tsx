@@ -17,6 +17,7 @@ export default function AdminSettings() {
     store_phone: "",
     store_phone_secondary: "",
     store_whatsapp: "",
+    store_telegram: "",
     store_email: "",
     store_hours: ""
   });
@@ -34,6 +35,7 @@ export default function AdminSettings() {
             store_phone: data.store_phone || "",
             store_phone_secondary: data.store_phone_secondary || "",
             store_whatsapp: data.store_whatsapp || "",
+            store_telegram: data.store_telegram || "",
             store_email: data.store_email || "",
             store_hours: data.store_hours || ""
           });
@@ -137,6 +139,16 @@ export default function AdminSettings() {
               type="text"
               value={form.store_whatsapp}
               onChange={(e) => setForm(f => ({ ...f, store_whatsapp: e.target.value }))}
+              className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
+            />
+          </div>
+          <div>
+            <label className="block text-muted mb-1.5 font-bold uppercase">Telegram (numéro international)</label>
+            <input
+              type="text"
+              value={form.store_telegram}
+              onChange={(e) => setForm(f => ({ ...f, store_telegram: e.target.value }))}
+              placeholder="+224629195203"
               className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
             />
           </div>

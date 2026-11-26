@@ -4,7 +4,7 @@ import { API_BASE_URL } from "../../utils/config";
 import { getRecaptchaToken } from "../../utils/recaptcha";
 import { apiErrorMessage } from "../../utils/errors";
 import { useSiteSettings } from "../../components/SiteSettingsContext";
-import { STORE, telHref, whatsappHref } from "../../utils/site";
+import { STORE, telHref, telegramHref, whatsappHref } from "../../utils/site";
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Send, AlertCircle, Phone, Mail, MapPin, Clock } from "lucide-react";
@@ -13,6 +13,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
 import WhatsAppIcon from "../../components/WhatsAppIcon";
+import TelegramIcon from "../../components/TelegramIcon";
 import { useToast } from "../../components/ToastContext";
 
 type FormType = "contact" | "devis";
@@ -186,6 +187,16 @@ function ContactContent() {
                 >
                   <WhatsAppIcon className="w-5 h-5" />
                   <span>Nous écrire sur WhatsApp</span>
+                </a>
+
+                <a
+                  href={telegramHref(site.telegram)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center space-x-2 bg-[#229ED9] hover:bg-[#1c8cc2] text-white py-4 rounded-2xl font-bold shadow-md shadow-sky-500/20 transition-all w-full"
+                >
+                  <TelegramIcon className="w-5 h-5" />
+                  <span>Nous écrire sur Telegram</span>
                 </a>
               </aside>
 

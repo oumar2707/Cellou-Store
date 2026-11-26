@@ -6,7 +6,9 @@ import Link from "next/link";
 import { Mail, Phone, MapPin, Send, AlertCircle, Clock } from "lucide-react";
 import Logo from "./Logo";
 import { useSiteSettings } from "./SiteSettingsContext";
-import { STORE, telHref } from "../utils/site";
+import { STORE, telHref, telegramHref } from "../utils/site";
+import TelegramIcon from "./TelegramIcon";
+import StoreMap from "./StoreMap";
 import { getCategories } from "../utils/api";
 import { apiErrorMessage } from "../utils/errors";
 import { useToast } from "./ToastContext";
@@ -81,6 +83,15 @@ export default function Footer() {
               >
                 <Mail className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
                 <span>{site.email}</span>
+              </a>
+              <a
+                href={telegramHref(site.telegram)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-3 text-sm text-gray-300 hover:text-accent transition-colors"
+              >
+                <TelegramIcon className="w-4 h-4 text-accent shrink-0" />
+                <span>Telegram</span>
               </a>
               <div className="flex items-start space-x-3 text-sm text-gray-300">
                 <MapPin className="w-4 h-4 text-accent mt-0.5 shrink-0" aria-hidden="true" />
@@ -163,6 +174,15 @@ export default function Footer() {
               </p>
             )}
           </div>
+        </div>
+
+        {/* Plan d'accès */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <div>
+            <h2 className="text-lg font-bold font-display mb-2 text-white">Nous trouver</h2>
+            <p className="text-gray-300 text-sm leading-relaxed">{site.address}</p>
+          </div>
+          <StoreMap className="h-56 lg:col-span-2" />
         </div>
 
         <hr className="border-white/5 my-8" />
