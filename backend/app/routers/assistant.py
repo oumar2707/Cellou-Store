@@ -75,6 +75,7 @@ def query_assistant(data: ChatQuery, db: Session = Depends(get_db)):
             reply=f"📍 **{store['name']}** se trouve au **{store['address']}**.\n\n"
                   f"🕒 **Horaires** : {store['hours']}.\n"
                   f"📞 **Téléphone / WhatsApp** : {phones}\n"
+                  f"✈️ **Telegram** : {store['telegram']}\n"
                   f"✉️ **E-mail** : {store['email']}",
             suggestions=["Quels smartphones avez-vous ?", "Comment payer ?", "Avez-vous des codes promo ?"],
         )

@@ -10,6 +10,7 @@ _KEYS = {
     "phone": "store_phone",
     "phone_secondary": "store_phone_secondary",
     "whatsapp": "store_whatsapp",
+    "telegram": "store_telegram",
     "email": "store_email",
     "hours": "store_hours",
 }
@@ -24,6 +25,7 @@ def store_info(db: Session) -> dict:
         "phone": settings.DEFAULT_PHONE,
         "phone_secondary": settings.DEFAULT_PHONE_SECONDARY,
         "whatsapp": settings.DEFAULT_WHATSAPP,
+        "telegram": settings.DEFAULT_TELEGRAM,
         "email": settings.DEFAULT_EMAIL,
         "hours": settings.DEFAULT_HOURS,
     }

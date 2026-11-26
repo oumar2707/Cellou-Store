@@ -96,6 +96,7 @@ class Settings(BaseSettings):
 
     # BUSINESS DEFAULTS
     DEFAULT_WHATSAPP: str = "+224629195203"
+    DEFAULT_TELEGRAM: str = "+224629195203"
     DEFAULT_PHONE: str = "+224 629 19 52 03"
     DEFAULT_PHONE_SECONDARY: str = "+224 622 37 33 31"
     DEFAULT_EMAIL: str = "dialoalphoumar021@gmail.com"

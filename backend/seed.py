@@ -52,6 +52,7 @@ def seed_db():
             "store_phone": "+224 629 19 52 03",
             "store_phone_secondary": "+224 622 37 33 31",
             "store_whatsapp": "+224629195203",
+            "store_telegram": "+224629195203",
             "store_email": "dialoalphoumar021@gmail.com",
             "store_hours": "Ouvert 7j/7",
         }
