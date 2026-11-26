@@ -33,12 +33,8 @@ def detect_image_type(data: bytes) -> Optional[str]:
     return None
 
 
-@router.post("/image")
-async def upload_image(
-    file: UploadFile = File(...),
-    current_user: Any = Depends(active_editor)
-):
-    """Téléverse une image (JPG, PNG, WEBP, GIF) et renvoie son URL publique."""
+async def read_upload(file: UploadFile) -> bytes:
+    """Lit le fichier envoyé en refusant tout ce qui dépasse la taille maximale."""
     max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
     contents = await file.read(max_bytes + 1)
     if len(contents) > max_bytes:
@@ -46,7 +42,11 @@ async def upload_image(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=f"L'image ne doit pas dépasser {settings.MAX_UPLOAD_SIZE_MB} Mo."
         )
+    return contents
 
+
+def store_image(contents: bytes) -> dict:
+    """Vérifie que le contenu est une vraie image, la stocke et renvoie {url, filename}."""
     ext = detect_image_type(contents)
     if not ext:
         raise HTTPException(
@@ -82,3 +82,12 @@ async def upload_image(
 
     image_url = f"{settings.BACKEND_PUBLIC_URL.rstrip('/')}/uploads/{unique_filename}"
     return {"url": image_url, "filename": unique_filename}
+
+
+@router.post("/image")
+async def upload_image(
+    file: UploadFile = File(...),
+    current_user: Any = Depends(active_editor)
+):
+    """Téléverse une image (JPG, PNG, WEBP, GIF) et renvoie son URL publique."""
+    return store_image(await read_upload(file))

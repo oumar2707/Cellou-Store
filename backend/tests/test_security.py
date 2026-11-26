@@ -241,6 +241,27 @@ def test_upload_rejects_svg_and_fake_images(client, db):
     os.remove(os.path.join(UPLOAD_DIR, ok.json()["filename"]))
 
 
+def test_customer_avatar_upload(client, db):
+    make_user(db, "client@test.com")
+    h = login(client, "client@test.com")
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+    files = {"file": ("a.png", png, "image/png")}
+    # Sans connexion : refusé
+    assert client.post(f"{API}/account/me/avatar", files=files).status_code == 401
+    # Un faux fichier image est refusé
+    bad = client.post(f"{API}/account/me/avatar", headers=h, files={"file": ("a.png", b"<html>", "image/png")})
+    assert bad.status_code == 400
+    # Un client ne peut toujours pas utiliser l'envoi d'images de l'administration
+    assert client.post(f"{API}/upload/image", headers=h, files=files).status_code == 403
+    ok = client.post(f"{API}/account/me/avatar", headers=h, files=files)
+    assert ok.status_code == 200 and ok.json()["avatar_url"].endswith(".png")
+    import os
+    from app.routers.upload import UPLOAD_DIR
+    os.remove(os.path.join(UPLOAD_DIR, ok.json()["avatar_url"].rsplit("/", 1)[1]))
+    removed = client.delete(f"{API}/account/me/avatar", headers=h)
+    assert removed.status_code == 200 and removed.json()["avatar_url"] is None
+
+
 # ---------------------------------------------------------------- e-mails
 def test_contact_email_is_html_escaped(client, emails):
     r = client.post(f"{API}/leads/contact", json={

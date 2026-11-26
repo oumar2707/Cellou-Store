@@ -1,5 +1,5 @@
 from typing import Any, List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.user import User
@@ -20,6 +20,8 @@ from app.schemas.account import (
 )
 from app.routers.deps import get_current_user, get_current_customer
 from app.core import security
+from app.core.rate_limit import avatar_upload_limit
+from app.routers.upload import read_upload, store_image
 
 router = APIRouter(prefix="/account", tags=["account"])
 
@@ -123,6 +125,33 @@ def update_my_account(
 
     return get_my_account(customer=customer, current_user=current_user)
 
+
+@router.post("/me/avatar", dependencies=[Depends(avatar_upload_limit)])
+async def upload_my_avatar(
+    file: UploadFile = File(...),
+    customer: Customer = Depends(get_current_customer),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+) -> Any:
+    """Téléverse la photo de profil du client et l'enregistre sur son compte."""
+    stored = store_image(await read_upload(file))
+    customer.avatar_url = stored["url"]
+    db.commit()
+    db.refresh(customer)
+    return get_my_account(customer=customer, current_user=current_user)
+
+
+@router.delete("/me/avatar")
+def delete_my_avatar(
+    customer: Customer = Depends(get_current_customer),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+) -> Any:
+    """Retire la photo de profil du client."""
+    customer.avatar_url = None
+    db.commit()
+    db.refresh(customer)
+    return get_my_account(customer=customer, current_user=current_user)
 
 # --------------------------------------------------------------------------
 # ADRESSES DU CLIENT
