@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, MessageCircle, FileText, ShoppingCart, CheckCircle, AlertTriangle, Check } from "lucide-react";
+import { ArrowLeft, FileText, ShoppingCart, CheckCircle, AlertTriangle, Check } from "lucide-react";
 
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import WhatsAppButton from "../../../components/WhatsAppButton";
+import WhatsAppIcon from "../../../components/WhatsAppIcon";
 import { getProductBySlug, getProducts } from "../../../utils/api";
 import { useCart } from "../../../components/CartContext";
 import { useSiteSettings } from "../../../components/SiteSettingsContext";
@@ -298,7 +299,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                     rel="noopener noreferrer"
                     className="flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-3.5 rounded-xl font-bold shadow-md shadow-green-500/10 transition-all text-sm"
                   >
-                    <MessageCircle className="w-4 h-4 fill-white" />
+                    <WhatsAppIcon className="w-4 h-4" />
                     <span>Commander sur WhatsApp</span>
                   </a>
                 </div>
@@ -397,7 +398,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                             rel="noopener noreferrer"
                             className="flex items-center justify-center space-x-1 bg-[#25D366] text-white py-2 rounded-xl text-xs font-bold transition-all"
                           >
-                            <MessageCircle className="w-3 h-3 fill-white" />
+                            <WhatsAppIcon className="w-3 h-3" />
                             <span>WhatsApp</span>
                           </a>
                         </div>

@@ -7,11 +7,13 @@ import { BookOpen, Calendar, ArrowRight, Clock, Compass } from "lucide-react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
+import Pagination, { usePagination } from "../../components/Pagination";
 import { getBlogPosts } from "../../utils/api";
 
 export default function BlogPage() {
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const pager = usePagination(posts, 9);
 
   useEffect(() => {
     getBlogPosts().then((data) => {
@@ -45,7 +47,7 @@ export default function BlogPage() {
         </section>
 
         {/* BLOG POSTS GRID */}
-        <section className="py-16">
+        <section id="articles" className="py-16 scroll-mt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -57,7 +59,7 @@ export default function BlogPage() {
               <p className="text-center text-muted py-12">Aucun article publié pour le moment. Revenez bientôt !</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                {posts.map((post) => {
+                {pager.pageItems.map((post) => {
                   const imageUrl = post.cover_image || post.image_url || "/brand/product-placeholder.svg";
 
                   return (
@@ -122,6 +124,16 @@ export default function BlogPage() {
                 })}
               </div>
             )}
+            <Pagination
+              page={pager.page}
+              pageCount={pager.pageCount}
+              onPageChange={pager.setPage}
+              scrollTargetId="articles"
+              total={pager.total}
+              from={pager.from}
+              to={pager.to}
+              itemLabel="articles"
+            />
           </div>
         </section>
 

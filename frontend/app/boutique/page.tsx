@@ -8,9 +8,12 @@ import Link from "next/link";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
+import Pagination, { paginate, useCenterActive } from "../../components/Pagination";
 import { getProducts, getCategories } from "../../utils/api";
 import { useCart } from "../../components/CartContext";
 import { useWishlist } from "../../components/WishlistContext";
+
+const PAGE_SIZE = 12;
 
 function BoutiqueContent() {
   const searchParams = useSearchParams();
@@ -34,6 +37,7 @@ function BoutiqueContent() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const categoryRowRef = useCenterActive<HTMLDivElement>(`${selectedCategory}-${categories.length}`);
 
   // Filtre initial lu dans l'URL
   useEffect(() => {
@@ -74,6 +78,21 @@ function BoutiqueContent() {
     return matchesSearch;
   });
 
+  // Page courante dans l'URL (?page=2) : le bouton « retour » du navigateur la conserve
+  const setPage = (p: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (p <= 1) params.delete("page");
+    else params.set("page", String(p));
+    const qs = params.toString();
+    router.push(qs ? `/boutique?${qs}` : "/boutique", { scroll: false });
+  };
+  const pager = paginate(filteredProducts, PAGE_SIZE, Number(searchParams.get("page")) || 1, setPage);
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    if (searchParams.get("page")) setPage(1);
+  };
+
   const handleCategorySelect = (slug: string) => {
     setSelectedCategory(slug);
     if (slug === "all") {
@@ -102,19 +121,20 @@ function BoutiqueContent() {
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Sidebar Filters (Desktop) */}
             <aside className="w-full lg:w-64 shrink-0 space-y-6">
-              <div className="bg-card border border-border rounded-2xl p-5 shadow-sm">
-                <div className="flex items-center space-x-2 pb-4 border-b border-border mb-4">
+              <div className="lg:bg-card lg:border lg:border-border lg:rounded-2xl lg:p-5 lg:shadow-sm">
+                <div className="hidden lg:flex items-center space-x-2 pb-4 border-b border-border mb-4">
                   <Filter className="w-4 h-4 text-primary" />
                   <h3 className="font-bold text-sm">Catégories</h3>
                 </div>
 
-                <div className="space-y-1.5">
+                <div ref={categoryRowRef} className="relative flex lg:flex-col gap-2 lg:gap-1.5 overflow-x-auto lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0 [scrollbar-width:none]">
                   <button
                     onClick={() => handleCategorySelect("all")}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
+                    data-active={selectedCategory === "all"}
+                    className={`shrink-0 whitespace-nowrap lg:w-full text-left px-4 lg:px-3 py-2 rounded-full lg:rounded-xl text-sm font-semibold transition-all border lg:border-0 ${
                       selectedCategory === "all"
-                        ? "bg-primary text-white"
-                        : "text-foreground/80 hover:bg-foreground/5 hover:text-primary"
+                        ? "bg-primary text-white border-primary"
+                        : "bg-card lg:bg-transparent border-border text-foreground/80 hover:bg-foreground/5 hover:text-primary"
                     }`}
                   >
                     Toutes
@@ -123,10 +143,11 @@ function BoutiqueContent() {
                     <button
                       key={cat.id}
                       onClick={() => handleCategorySelect(cat.slug)}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
+                      data-active={selectedCategory === cat.slug}
+                      className={`shrink-0 whitespace-nowrap lg:w-full text-left px-4 lg:px-3 py-2 rounded-full lg:rounded-xl text-sm font-semibold transition-all border lg:border-0 ${
                         selectedCategory === cat.slug
-                          ? "bg-primary text-white"
-                          : "text-foreground/80 hover:bg-foreground/5 hover:text-primary"
+                          ? "bg-primary text-white border-primary"
+                          : "bg-card lg:bg-transparent border-border text-foreground/80 hover:bg-foreground/5 hover:text-primary"
                       }`}
                     >
                       {cat.name}
@@ -137,7 +158,7 @@ function BoutiqueContent() {
             </aside>
 
             {/* Catalog content */}
-            <div className="flex-grow space-y-6">
+            <div id="catalogue" className="flex-grow space-y-6 scroll-mt-28">
               {/* Search Bar */}
               <div className="relative">
                 <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
@@ -145,7 +166,7 @@ function BoutiqueContent() {
                   type="text"
                   placeholder="Rechercher un modèle, une marque (iPhone, Samsung, TP-Link...)"
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   className="w-full bg-card border border-border rounded-2xl pl-12 pr-4 py-3.5 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-sm"
                 />
               </div>
@@ -177,7 +198,7 @@ function BoutiqueContent() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredProducts.map((prod) => {
+                  {pager.pageItems.map((prod) => {
                     const imageUrl = prod.images?.[0]?.url || "/brand/product-placeholder.svg";
                     const isFav = isInWishlist(prod.id);
 
@@ -277,6 +298,17 @@ function BoutiqueContent() {
                     );
                   })}
                 </div>
+              )}
+              {!loading && (
+                <Pagination
+                  page={pager.page}
+                  pageCount={pager.pageCount}
+                  onPageChange={pager.setPage}
+                  scrollTargetId="catalogue"
+                  total={pager.total}
+                  from={pager.from}
+                  to={pager.to}
+                />
               )}
             </div>
           </div>

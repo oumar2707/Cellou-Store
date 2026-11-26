@@ -2,15 +2,17 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, Trash2, AlertCircle } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
+import { useToast } from "../../../components/ToastContext";
+import PasswordInput from "../../../components/PasswordInput";
 
 export default function AdminUsers() {
   const { token, user } = useAuth();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const toast = useToast();
 
   // Formulaire
   const [email, setEmail] = useState("");
@@ -40,7 +42,6 @@ export default function AdminUsers() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
     try {
       const res = await fetch(`${API_BASE_URL}/users/`, {
         method: "POST",
@@ -62,7 +63,7 @@ export default function AdminUsers() {
         throw new Error(err.detail || "Impossible de créer le compte.");
       }
 
-      setSuccess("Utilisateur créé avec succès.");
+      toast.success("Utilisateur créé avec succès.");
       setEmail("");
       setFullName("");
       setPassword("");
@@ -76,14 +77,13 @@ export default function AdminUsers() {
   const handleDelete = async (id: number) => {
     if (!confirm("Voulez-vous supprimer ce compte ?")) return;
     setError("");
-    setSuccess("");
     try {
       const res = await fetch(`${API_BASE_URL}/users/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
-        setSuccess("Utilisateur supprimé.");
+        toast.success("Utilisateur supprimé.");
         loadUsers();
       } else {
         throw new Error("Erreur lors de la suppression.");
@@ -109,13 +109,6 @@ export default function AdminUsers() {
         <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion des Utilisateurs</h1>
         <p className="text-muted text-xs mt-1">Gérez les comptes d&apos;administration et d&apos;édition.</p>
       </div>
-
-      {success && (
-        <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 rounded-xl text-sm">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{success}</span>
-        </div>
-      )}
 
       {error && (
         <div className="flex items-center space-x-2 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm">
@@ -155,12 +148,13 @@ export default function AdminUsers() {
             </div>
             <div>
               <label className="block text-muted mb-1.5 font-bold uppercase">Mot de Passe *</label>
-              <input
-                type="password" required
+              <PasswordInput
+                autoComplete="new-password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Ex: AodDiallo2026!"
-                className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
+                className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl pl-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               />
             </div>
             <div>

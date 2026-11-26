@@ -2,14 +2,15 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Settings, CheckCircle2, AlertCircle, Save } from "lucide-react";
+import { Settings, AlertCircle, Save } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
+import { useToast } from "../../../components/ToastContext";
 
 export default function AdminSettings() {
   const { token } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const toast = useToast();
 
   const [form, setForm] = useState({
     store_address: "",
@@ -49,7 +50,6 @@ export default function AdminSettings() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
     try {
       const res = await fetch(`${API_BASE_URL}/settings/`, {
@@ -65,7 +65,7 @@ export default function AdminSettings() {
         throw new Error("Erreur lors de la mise à jour des paramètres.");
       }
 
-      setSuccess("Paramètres du site mis à jour avec succès !");
+      toast.success("Paramètres du site mis à jour avec succès !");
     } catch (err: any) {
       setError(err.message || "Une erreur est survenue.");
     }
@@ -87,13 +87,6 @@ export default function AdminSettings() {
         <h1 className="text-2xl font-display font-extrabold tracking-tight">Paramètres du Site</h1>
         <p className="text-muted text-xs mt-1">Mettez à jour les coordonnées affichées sur le site.</p>
       </div>
-
-      {success && (
-        <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 rounded-xl text-sm">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{success}</span>
-        </div>
-      )}
 
       {error && (
         <div className="flex items-center space-x-2 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm">

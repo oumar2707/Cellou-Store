@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ShoppingBag, Trash2, Plus, Minus, ArrowRight, ArrowLeft,
-  Tag, ShieldCheck, Truck, AlertCircle, CheckCircle2
+  Tag, ShieldCheck, Truck, AlertCircle
 } from "lucide-react";
 
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
 import { useCart } from "../../components/CartContext";
+import { useToast } from "../../components/ToastContext";
 
 export default function PanierPage() {
   const {
@@ -29,19 +30,22 @@ export default function PanierPage() {
 
   const router = useRouter();
   const [couponCode, setCouponCode] = useState("");
-  const [couponMsg, setCouponMsg] = useState<{ success: boolean; text: string } | null>(null);
+  const toast = useToast();
+  const [couponError, setCouponError] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!couponCode.trim()) return;
     setCouponLoading(true);
-    setCouponMsg(null);
+    setCouponError(null);
 
     const res = await applyCoupon(couponCode);
-    setCouponMsg({ success: res.success, text: res.message });
     if (res.success) {
       setCouponCode("");
+      toast.success("Code promo appliqué", res.message);
+    } else {
+      setCouponError(res.message);
     }
     setCouponLoading(false);
   };
@@ -240,12 +244,10 @@ export default function PanierPage() {
                         </button>
                       </div>
 
-                      {couponMsg && (
-                        <p className={`text-[11px] font-semibold flex items-center space-x-1 ${
-                          couponMsg.success ? "text-emerald-500" : "text-red-500"
-                        }`}>
-                          {couponMsg.success ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
-                          <span>{couponMsg.text}</span>
+                      {couponError && (
+                        <p role="alert" className="text-[11px] font-semibold flex items-center space-x-1 text-red-500">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          <span>{couponError}</span>
                         </p>
                       )}
                     </form>

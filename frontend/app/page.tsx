@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Clock,
   ArrowRight,
-  MessageCircle,
   Star,
   MapPin,
   ShoppingBag,
@@ -31,6 +30,8 @@ import {
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
+import WhatsAppIcon from "../components/WhatsAppIcon";
+import Pagination, { usePagination } from "../components/Pagination";
 import { useSiteSettings } from "../components/SiteSettingsContext";
 import { useCart } from "../components/CartContext";
 import { getActiveBanners, getCategories, getProducts, getTestimonials } from "../utils/api";
@@ -153,9 +154,9 @@ function ProductCard({ prod, index = 0, compact = false }: { prod: any; index?: 
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Commander ${prod.name} sur WhatsApp`}
-            className="inline-flex items-center justify-center w-10 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl transition-colors"
+            className="inline-flex items-center justify-center w-10 bg-[#25D366] hover:bg-[#1ebe5b] text-white rounded-xl transition-colors"
           >
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            <WhatsAppIcon className="w-[18px] h-[18px]" />
           </a>
         </div>
       </div>
@@ -208,6 +209,7 @@ export default function Home() {
   }, []);
 
   const floatingCards = arrivals.slice(0, 3);
+  const homeProducts = usePagination(arrivals.length > 0 ? arrivals : featured, 8);
 
   const localBusinessJsonLd = {
     "@context": "https://schema.org",
@@ -300,17 +302,6 @@ export default function Home() {
                       Voir la boutique
                     </Link>
                   </motion.div>
-                  <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
-                    <a
-                      href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, j'aimerais avoir des informations.`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/25 px-8 py-4 rounded-2xl font-bold transition-colors"
-                    >
-                      <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                      Commander sur WhatsApp
-                    </a>
-                  </motion.div>
                 </div>
 
                 <ul className="flex flex-wrap justify-center lg:justify-start gap-3 pt-4 text-sm">
@@ -326,7 +317,6 @@ export default function Home() {
               <div className="hidden lg:block relative h-[460px]" aria-hidden={floatingCards.length === 0}>
                 {floatingCards.map((p: any, i: number) => {
                   const pos = ["top-0 right-10 w-56", "top-40 left-0 w-52", "bottom-0 right-0 w-48"][i];
-                  const floatClass = i === 1 ? "animate-float-slow" : "animate-float";
                   return (
                     <motion.div
                       key={p.id}
@@ -335,11 +325,9 @@ export default function Home() {
                       transition={{ duration: 0.6, delay: 0.3 + i * 0.15 }}
                       className={`absolute ${pos}`}
                     >
-                      {/* Le flottement est sur un élément interne pour ne pas entrer en conflit avec l'animation d'entrée */}
-                      <div className={floatClass} style={{ animationDelay: `${i * 1.2}s` }}>
                       <Link
                         href={`/boutique/${p.slug}`}
-                        className="block bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-3 shadow-2xl hover:bg-white/20 transition-colors"
+                        className="block bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-3 shadow-2xl transition-[transform,background-color] duration-300 hover:bg-white/20 hover:-translate-y-1"
                       >
                         <img
                           src={p.images?.[0]?.url || PLACEHOLDER_IMAGE}
@@ -349,7 +337,6 @@ export default function Home() {
                         <p className="mt-2 text-sm font-bold line-clamp-1">{p.name}</p>
                         <p className="text-accent text-sm font-extrabold">{p.price.toLocaleString("fr-FR")} GNF</p>
                       </Link>
-                      </div>
                     </motion.div>
                   );
                 })}
@@ -425,7 +412,7 @@ export default function Home() {
                 whileHover={{ y: -6 }}
                 className="bg-card border border-border rounded-3xl p-4 sm:p-6 shadow-sm hover:shadow-xl hover:shadow-primary/10 transition-shadow"
               >
-                <span className="inline-flex p-3 rounded-2xl bg-primary/10 text-primary animate-float" style={{ animationDelay: `${i * 0.7}s` }}>
+                <span className="inline-flex p-3 rounded-2xl bg-primary/10 text-primary">
                   <Icon className="w-6 h-6" aria-hidden="true" />
                 </span>
                 <h2 className="font-bold text-sm sm:text-base mt-4">{title}</h2>
@@ -496,7 +483,7 @@ export default function Home() {
         )}
 
         {/* ================= Nouveautés en boutique ================= */}
-        <section className="py-14 sm:py-20 bg-card border-y border-border">
+        <section id="nouveautes" className="py-14 sm:py-20 bg-card border-y border-border scroll-mt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div {...reveal} className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-10">
               <div>
@@ -526,11 +513,22 @@ export default function Home() {
                 </a>
               </div>
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-                {(arrivals.length > 0 ? arrivals : featured).slice(0, 8).map((prod, i) => (
-                  <ProductCard key={prod.id} prod={prod} index={i} />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                  {homeProducts.pageItems.map((prod, i) => (
+                    <ProductCard key={prod.id} prod={prod} index={i} />
+                  ))}
+                </div>
+                <Pagination
+                  page={homeProducts.page}
+                  pageCount={homeProducts.pageCount}
+                  onPageChange={homeProducts.setPage}
+                  scrollTargetId="nouveautes"
+                  total={homeProducts.total}
+                  from={homeProducts.from}
+                  to={homeProducts.to}
+                />
+              </>
             )}
           </div>
         </section>
@@ -639,7 +637,7 @@ export default function Home() {
                   </ul>
                 </div>
 
-                <div className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 text-center space-y-4 animate-float-slow">
+                <div className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 text-center space-y-4">
                   <h3 className="text-lg font-bold">Une question sur un produit ?</h3>
                   <p className="text-blue-100 text-sm">Écrivez-nous sur WhatsApp ou via le formulaire de contact.</p>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -649,7 +647,7 @@ export default function Home() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-6 py-3 rounded-2xl text-sm font-bold"
                     >
-                      <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp
+                      <WhatsAppIcon className="w-4 h-4" /> WhatsApp
                     </a>
                     <Link
                       href="/contact"

@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import { MessageCircle } from "lucide-react";
 import { useSiteSettings } from "./SiteSettingsContext";
 import { STORE, whatsappHref } from "../utils/site";
+import WhatsAppIcon from "./WhatsAppIcon";
 
+// Bouton flottant WhatsApp : immobile au repos, il ne s'anime qu'au survol.
 export default function WhatsAppButton() {
   const site = useSiteSettings();
   const whatsappUrl = whatsappHref(
@@ -17,19 +18,18 @@ export default function WhatsAppButton() {
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-50 flex items-center justify-center bg-[#25D366] text-white p-4 rounded-full shadow-2xl hover:bg-[#20ba5a] transition-all transform hover:scale-110 hover:-translate-y-1 active:scale-95 group focus:outline-none focus-visible:ring-4 focus-visible:ring-green-300"
       aria-label="Nous écrire sur WhatsApp"
+      className="group fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 ring-1 ring-black/5 transition-[transform,box-shadow,background-color] duration-300 ease-out hover:bg-[#1ebe5b] hover:-translate-y-1 hover:shadow-xl hover:shadow-[#25D366]/40 active:translate-y-0 active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40"
     >
-      {/* Pulse rings */}
-      <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#25D366] opacity-40 animate-ping motion-reduce:animate-none group-hover:hidden"></span>
-      <span aria-hidden="true" className="absolute inset-0 rounded-full border-2 border-white/20 scale-100 group-hover:scale-105 transition-transform duration-300"></span>
+      <WhatsAppIcon className="w-6 h-6 sm:w-7 sm:h-7 transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-12" />
 
-      {/* Tooltip */}
-      <span aria-hidden="true" className="hidden sm:block absolute right-16 bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap shadow-md border border-white/5">
-        Besoin d&apos;aide ? Écrivez-nous !
+      {/* Info-bulle qui glisse au survol */}
+      <span
+        aria-hidden="true"
+        className="hidden sm:block absolute right-full mr-3 whitespace-nowrap rounded-xl bg-secondary px-3 py-1.5 text-xs font-bold text-white shadow-lg opacity-0 translate-x-2 transition-all duration-300 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0"
+      >
+        Écrivez-nous sur WhatsApp
       </span>
-
-      <MessageCircle aria-hidden="true" className="w-6 h-6 shrink-0 relative z-10 fill-white" />
     </a>
   );
 }

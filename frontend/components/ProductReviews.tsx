@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Star, CheckCircle2, AlertCircle } from "lucide-react";
+import { Star, AlertCircle } from "lucide-react";
 import { API_BASE_URL } from "../utils/config";
 import { getProductReviews } from "../utils/api";
 import { apiErrorMessage } from "../utils/errors";
+import { useToast } from "./ToastContext";
 
 type Review = {
   id: number;
@@ -34,7 +35,8 @@ export default function ProductReviews({ productId, productName }: { productId: 
   const [name, setName] = useState("");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const toast = useToast();
+  const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -59,7 +61,8 @@ export default function ProductReviews({ productId, productName }: { productId: 
         const data = await res.json().catch(() => ({}));
         throw new Error(apiErrorMessage(data.detail, "Impossible d'envoyer votre avis."));
       }
-      setStatus("sent");
+      setStatus("idle");
+      toast.success("Merci pour votre avis !", "Il sera publié après validation par la boutique.");
       setName("");
       setComment("");
       setRating(5);
@@ -154,12 +157,6 @@ export default function ProductReviews({ productId, productName }: { productId: 
             <p role="alert" className="flex items-center gap-2 text-xs text-red-500 font-semibold">
               <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               {error}
-            </p>
-          )}
-          {status === "sent" && (
-            <p role="status" className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              Merci ! Votre avis sera publié après validation par la boutique.
             </p>
           )}
 

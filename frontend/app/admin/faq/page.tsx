@@ -2,15 +2,16 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, HelpCircle, X } from "lucide-react";
+import { Plus, Edit2, Trash2, AlertCircle, HelpCircle, X } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
+import { useToast } from "../../../components/ToastContext";
 
 export default function AdminFAQ() {
   const { token } = useAuth();
   const [faqs, setFaqs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const toast = useToast();
 
   // Fenêtre d'édition
   const [modalOpen, setModalOpen] = useState(false);
@@ -63,7 +64,6 @@ export default function AdminFAQ() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
     const payload = {
       ...form,
@@ -90,7 +90,7 @@ export default function AdminFAQ() {
         throw new Error(err.detail || "Erreur lors de l'enregistrement de la FAQ.");
       }
 
-      setSuccess("FAQ enregistrée avec succès !");
+      toast.success("FAQ enregistrée avec succès !");
       setModalOpen(false);
       loadFaqs();
     } catch (err: any) {
@@ -101,14 +101,13 @@ export default function AdminFAQ() {
   const handleDelete = async (id: number) => {
     if (!confirm("Voulez-vous supprimer cette question ?")) return;
     setError("");
-    setSuccess("");
     try {
       const res = await fetch(`${API_BASE_URL}/faq/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
-        setSuccess("Question supprimée.");
+        toast.success("Question supprimée.");
         loadFaqs();
       } else {
         throw new Error("Erreur de suppression.");
@@ -134,13 +133,6 @@ export default function AdminFAQ() {
           <span>Ajouter une question</span>
         </button>
       </div>
-
-      {success && (
-        <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 rounded-xl text-sm">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{success}</span>
-        </div>
-      )}
 
       {error && (
         <div className="flex items-center space-x-2 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm">

@@ -2,8 +2,9 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Plus, Tag, Trash2, CheckCircle2, AlertCircle, Upload, Loader2 } from "lucide-react";
+import { Plus, Tag, Trash2, AlertCircle, Upload, Loader2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
+import { useToast } from "../../../components/ToastContext";
 
 export default function AdminCategories() {
   const { token } = useAuth();
@@ -18,7 +19,7 @@ export default function AdminCategories() {
   const [imageUrl, setImageUrl] = useState("");
   
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const toast = useToast();
 
   const loadCategories = async () => {
     if (!token) return;
@@ -69,7 +70,7 @@ export default function AdminCategories() {
       if (res.ok) {
         const data = await res.json();
         setImageUrl(data.url);
-        setSuccess("Image de catégorie téléversée !");
+        toast.success("Image de catégorie téléversée !");
       } else {
         const err = await res.json();
         throw new Error(err.detail || "Erreur de téléversement");
@@ -84,7 +85,6 @@ export default function AdminCategories() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
     try {
       const res = await fetch(`${API_BASE_URL}/categories/`, {
@@ -101,7 +101,7 @@ export default function AdminCategories() {
         throw new Error(err.detail || "Impossible de créer la catégorie.");
       }
 
-      setSuccess("Catégorie créée avec succès.");
+      toast.success("Catégorie créée avec succès.");
       setName("");
       setSlug("");
       setDescription("");
@@ -115,7 +115,6 @@ export default function AdminCategories() {
   const handleDelete = async (id: number) => {
     if (!confirm("Voulez-vous supprimer cette catégorie ?")) return;
     setError("");
-    setSuccess("");
 
     try {
       const res = await fetch(`${API_BASE_URL}/categories/${id}`, {
@@ -124,7 +123,7 @@ export default function AdminCategories() {
       });
 
       if (res.ok) {
-        setSuccess("Catégorie supprimée.");
+        toast.success("Catégorie supprimée.");
         loadCategories();
       } else {
         throw new Error("Une erreur s'est produite lors de la suppression.");
@@ -141,13 +140,6 @@ export default function AdminCategories() {
         <h1 className="text-2xl font-display font-extrabold tracking-tight">Gestion des Catégories</h1>
         <p className="text-muted text-xs mt-1">Gérez les rayons et catégories du catalogue.</p>
       </div>
-
-      {success && (
-        <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 rounded-xl text-sm">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{success}</span>
-        </div>
-      )}
 
       {error && (
         <div className="flex items-center space-x-2 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm">

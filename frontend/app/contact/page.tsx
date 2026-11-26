@@ -7,11 +7,13 @@ import { useSiteSettings } from "../../components/SiteSettingsContext";
 import { STORE, telHref, whatsappHref } from "../../utils/site";
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Send, CheckCircle2, AlertCircle, Phone, Mail, MapPin, Clock, MessageCircle } from "lucide-react";
+import { Send, AlertCircle, Phone, Mail, MapPin, Clock } from "lucide-react";
 
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
+import WhatsAppIcon from "../../components/WhatsAppIcon";
+import { useToast } from "../../components/ToastContext";
 
 type FormType = "contact" | "devis";
 
@@ -19,7 +21,8 @@ function ContactContent() {
   const searchParams = useSearchParams();
   const site = useSiteSettings();
   const [activeTab, setActiveTab] = useState<FormType>("contact");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const toast = useToast();
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
   // Formulaire de devis
@@ -69,7 +72,8 @@ function ContactContent() {
         const err = await res.json().catch(() => ({}));
         throw new Error(apiErrorMessage(err.detail, "Erreur lors de l'envoi de la demande de devis."));
       }
-      setStatus("success");
+      setStatus("idle");
+      toast.success("Demande de devis envoyée", "Nous vous répondrons rapidement.");
       setQuoteForm({ full_name: "", email: "", phone: "", message: "", product_id: null, service_id: null });
     } catch (err: any) {
       setStatus("error");
@@ -92,7 +96,8 @@ function ContactContent() {
         const err = await res.json().catch(() => ({}));
         throw new Error(apiErrorMessage(err.detail, "Erreur lors de l'envoi de votre message."));
       }
-      setStatus("success");
+      setStatus("idle");
+      toast.success("Message envoyé", "Merci, nous vous répondrons très bientôt.");
       setContactForm({ full_name: "", email: "", phone: "", subject: "", message: "" });
     } catch (err: any) {
       setStatus("error");
@@ -179,7 +184,7 @@ function ContactContent() {
                   rel="noopener noreferrer"
                   className="flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-4 rounded-2xl font-bold shadow-md shadow-green-500/20 transition-all w-full"
                 >
-                  <MessageCircle className="w-5 h-5 fill-white" aria-hidden="true" />
+                  <WhatsAppIcon className="w-5 h-5" />
                   <span>Nous écrire sur WhatsApp</span>
                 </a>
               </aside>
@@ -214,17 +219,6 @@ function ContactContent() {
                   </button>
                 </div>
 
-                {/* Success message */}
-                {status === "success" && (
-                  <div role="status" className="flex items-center space-x-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-5 py-4 rounded-2xl mb-6 text-sm font-semibold">
-                    <CheckCircle2 className="w-5 h-5 shrink-0" />
-                    <span>
-                      {activeTab === "devis"
-                        ? "Votre demande de devis a été envoyée ! Nous vous répondrons rapidement."
-                        : "Votre message a bien été envoyé. Merci, nous vous répondrons bientôt !"}
-                    </span>
-                  </div>
-                )}
 
                 {/* Error message */}
                 {status === "error" && (

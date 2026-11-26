@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, ChevronDown, ChevronUp, HelpCircle, MessageCircle } from "lucide-react";
+import { Search, ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
 
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -9,6 +9,7 @@ import WhatsAppButton from "../../components/WhatsAppButton";
 import { getFAQ } from "../../utils/api";
 import { useSiteSettings } from "../../components/SiteSettingsContext";
 import { STORE, whatsappHref } from "../../utils/site";
+import WhatsAppIcon from "../../components/WhatsAppIcon";
 
 export default function FAQPage() {
   const [faqs, setFaqs] = useState<any[]>([]);
@@ -141,7 +142,7 @@ export default function FAQPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md shadow-green-500/10 transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4 fill-white" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span>Poser ma question sur WhatsApp</span>
                 </a>
               </div>

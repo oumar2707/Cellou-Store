@@ -3,16 +3,18 @@
 import { API_BASE_URL } from "../utils/config";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, Clock } from "lucide-react";
+import { Mail, Phone, MapPin, Send, AlertCircle, Clock } from "lucide-react";
 import Logo from "./Logo";
 import { useSiteSettings } from "./SiteSettingsContext";
 import { STORE, telHref } from "../utils/site";
 import { getCategories } from "../utils/api";
 import { apiErrorMessage } from "../utils/errors";
+import { useToast } from "./ToastContext";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const toast = useToast();
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const site = useSiteSettings();
   const [categories, setCategories] = useState<{ name: string; slug: string }[]>([]);
@@ -40,8 +42,9 @@ export default function Footer() {
         throw new Error(apiErrorMessage(err.detail, "Une erreur s'est produite. Veuillez réessayer."));
       }
 
-      setStatus("success");
+      setStatus("idle");
       setEmail("");
+      toast.success("Inscription confirmée", "Merci ! Vous recevrez nos nouveautés et nos offres.");
     } catch (err: unknown) {
       setStatus("error");
       setErrorMessage(err instanceof Error ? err.message : "Impossible de s'abonner.");
@@ -152,12 +155,6 @@ export default function Footer() {
               </button>
             </form>
 
-            {status === "success" && (
-              <p className="flex items-center text-green-400 text-xs mt-3 space-x-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Inscription réussie ! Merci.</span>
-              </p>
-            )}
 
             {status === "error" && (
               <p className="flex items-center text-red-400 text-xs mt-3 space-x-1.5">

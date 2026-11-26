@@ -2,8 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useAuth, API_BASE } from "./AuthContext";
-import { Check, X, ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { useToast } from "./ToastContext";
 
 export type CartItemType = {
   id: number | string;
@@ -33,14 +32,6 @@ export type CouponType = {
   min_order_amount?: number;
 };
 
-export type ToastNotification = {
-  id: number;
-  title: string;
-  productName: string;
-  image?: string;
-  price?: number;
-};
-
 type CartContextType = {
   cart: CartItemType[];
   cartCount: number;
@@ -48,8 +39,6 @@ type CartContextType = {
   discountAmount: number;
   finalAmount: number;
   coupon: CouponType | null;
-  toast: ToastNotification | null;
-  setToast: (toast: ToastNotification | null) => void;
   addToCart: (product: any, variant?: any, quantity?: number) => Promise<void>;
   updateQuantity: (itemId: number | string, quantity: number) => Promise<void>;
   removeFromCart: (itemId: number | string) => Promise<void>;
@@ -65,8 +54,6 @@ const CartContext = createContext<CartContextType>({
   discountAmount: 0,
   finalAmount: 0,
   coupon: null,
-  toast: null,
-  setToast: () => {},
   addToCart: async () => {},
   updateQuantity: async () => {},
   removeFromCart: async () => {},
@@ -79,17 +66,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { token, user } = useAuth();
   const [cart, setCart] = useState<CartItemType[]>([]);
   const [coupon, setCoupon] = useState<CouponType | null>(null);
-  const [toast, setToast] = useState<ToastNotification | null>(null);
-
-  // Auto hide toast after 4 seconds
-  useEffect(() => {
-    if (toast) {
-      const timer = setTimeout(() => {
-        setToast(null);
-      }, 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [toast]);
+  const toast = useToast();
 
   // Panier du compte si connecté, sinon panier du navigateur
   const loadCart = useCallback(async () => {
@@ -178,13 +155,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return updated;
     });
 
-    // 2. Trigger sleek notification Toast
-    setToast({
-      id: Date.now(),
-      title: "Produit ajouté au panier !",
-      productName: product.name,
+    // 2. Notification « produit ajouté »
+    toast.show({
+      type: "success",
+      title: "Ajouté au panier",
+      message: unitPrice ? `${product.name} · ${Number(unitPrice).toLocaleString("fr-FR")} GNF` : product.name,
       image: imageUrl,
-      price: unitPrice
+      action: { label: "Voir mon panier", href: "/panier" },
     });
 
     // 3. Synchronisation avec le compte
@@ -334,8 +311,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         discountAmount,
         finalAmount,
         coupon,
-        toast,
-        setToast,
         addToCart,
         updateQuantity,
         removeFromCart,
@@ -346,51 +321,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* Notification « produit ajouté » */}
-      {toast && (
-        <div role="status" aria-live="polite" className="fixed bottom-24 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-96 z-50 bg-card border-2 border-primary/40 rounded-2xl p-4 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-300">
-          <div className="flex items-start space-x-3">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-card overflow-hidden shrink-0 border border-border">
-              <img src={toast.image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-            </div>
-
-            <div className="flex-grow space-y-1">
-              <div className="flex items-center space-x-1.5 text-xs font-bold text-emerald-500">
-                <Check className="w-4 h-4 text-emerald-500 stroke-[3]" />
-                <span>{toast.title}</span>
-              </div>
-              <h4 className="text-xs font-extrabold text-foreground line-clamp-1">
-                {toast.productName}
-              </h4>
-              {toast.price && (
-                <p className="text-xs font-black text-primary">
-                  {toast.price.toLocaleString()} GNF
-                </p>
-              )}
-            </div>
-
-            <button
-              onClick={() => setToast(null)}
-              aria-label="Fermer la notification"
-              className="text-muted hover:text-foreground p-1 rounded-lg hover:bg-foreground/5 transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
-            <span className="text-[11px] text-muted font-medium">Panier ({cartCount} article{cartCount > 1 ? "s" : ""})</span>
-            <Link
-              href="/panier"
-              onClick={() => setToast(null)}
-              className="bg-primary hover:bg-primary-hover text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all inline-flex items-center space-x-1 shadow-sm shadow-primary/20"
-            >
-              <span>Voir mon panier</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      )}
     </CartContext.Provider>
   );
 }

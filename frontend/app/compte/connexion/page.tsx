@@ -9,6 +9,7 @@ import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import WhatsAppButton from "../../../components/WhatsAppButton";
 import { useAuth } from "../../../components/AuthContext";
+import PasswordInput from "../../../components/PasswordInput";
 
 export default function ConnexionPage() {
   const { login } = useAuth();
@@ -102,13 +103,13 @@ export default function ConnexionPage() {
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
                     <Lock className="w-4 h-4" />
                   </div>
-                  <input
-                    type="password"
+                  <PasswordInput
+                    autoComplete="current-password"
                     required
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full pl-10 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                   />
                 </div>
               </div>

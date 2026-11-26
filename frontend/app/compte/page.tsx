@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -25,7 +25,9 @@ import {
   Sparkles,
   Bell,
   MessageSquare,
-  FileText
+  FileText,
+  Camera,
+  Loader2
 } from "lucide-react";
 
 
@@ -37,6 +39,26 @@ import { useCart } from "../../components/CartContext";
 import { useWishlist } from "../../components/WishlistContext";
 import { useSiteSettings } from "../../components/SiteSettingsContext";
 import { whatsappHref } from "../../utils/site";
+import PasswordInput from "../../components/PasswordInput";
+import { useToast } from "../../components/ToastContext";
+import Pagination, { usePagination, useCenterActive } from "../../components/Pagination";
+
+/** Recadre la photo en carré et la réduit (les photos de téléphone pèsent souvent plusieurs Mo). */
+async function resizeImage(file: File, size: number): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const target = Math.min(size, side);
+  const canvas = document.createElement("canvas");
+  canvas.width = target;
+  canvas.height = target;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Votre navigateur ne permet pas de traiter cette photo.");
+  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, target, target);
+  bitmap.close();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Impossible de préparer la photo."))), "image/jpeg", 0.85)
+  );
+}
 
 function CompteContent() {
   const { user, token, logout, refreshUser, isLoading } = useAuth();
@@ -55,11 +77,14 @@ function CompteContent() {
     email: "",
     phone: "",
     address: "",
-    city: "Labé",
-    avatar_url: ""
+    city: "Labé"
   });
   const [profileSaving, setProfileSaving] = useState(false);
-  const [profileMsg, setProfileMsg] = useState<string | null>(null);
+  const toast = useToast();
+
+  // Photo de profil
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
 
   // Mot de passe
   const [pwdData, setPwdData] = useState({
@@ -68,7 +93,7 @@ function CompteContent() {
     confirm_password: ""
   });
   const [pwdSaving, setPwdSaving] = useState(false);
-  const [pwdMsg, setPwdMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [pwdError, setPwdError] = useState<string | null>(null);
 
   // Commandes
   const [orders, setOrders] = useState<any[]>([]);
@@ -105,8 +130,7 @@ function CompteContent() {
         email: user.email || "",
         phone: user.customer?.phone || "",
         address: user.customer?.address || "",
-        city: user.customer?.city || "Labé",
-        avatar_url: user.customer?.avatar_url || ""
+        city: user.customer?.city || "Labé"
       });
     }
   }, [user]);
@@ -183,21 +207,21 @@ function CompteContent() {
 
   // E-mail verification
   const [verifySending, setVerifySending] = useState(false);
-  const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
 
   const handleResendVerification = async () => {
     if (!token) return;
     setVerifySending(true);
-    setVerifyMsg(null);
     try {
       const res = await fetch(`${API_BASE}/auth/resend-verification`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json().catch(() => ({}));
-      setVerifyMsg(typeof data.detail === "string" ? data.detail : data.message || "E-mail envoyé.");
+      const text = typeof data.detail === "string" ? data.detail : data.message || "Consultez votre boîte de réception.";
+      if (res.ok) toast.success("E-mail de confirmation envoyé", text);
+      else toast.error("Envoi impossible", text);
     } catch {
-      setVerifyMsg("Impossible d'envoyer l'e-mail pour le moment.");
+      toast.error("Envoi impossible", "Impossible d'envoyer l'e-mail pour le moment.");
     } finally {
       setVerifySending(false);
     }
@@ -208,7 +232,6 @@ function CompteContent() {
     e.preventDefault();
     if (!token) return;
     setProfileSaving(true);
-    setProfileMsg(null);
 
     try {
       const res = await fetch(`${API_BASE}/account/me`, {
@@ -221,8 +244,7 @@ function CompteContent() {
           full_name: profileData.full_name,
           phone: profileData.phone,
           address: profileData.address,
-          city: profileData.city,
-          avatar_url: profileData.avatar_url
+          city: profileData.city
         })
       });
 
@@ -232,27 +254,76 @@ function CompteContent() {
       }
 
       await refreshUser();
-      setProfileMsg("Profil mis à jour avec succès !");
+      toast.success("Profil mis à jour", "Vos informations ont bien été enregistrées.");
     } catch (err: any) {
-      setProfileMsg(`Erreur: ${err.message}`);
+      toast.error("Mise à jour impossible", err.message);
     } finally {
       setProfileSaving(false);
+    }
+  };
+
+  const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // permet de choisir à nouveau la même photo
+    if (!file || !token) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Format non pris en charge", "Choisissez une photo (JPG, PNG ou WEBP).");
+      return;
+    }
+    setAvatarBusy(true);
+    try {
+      const image = await resizeImage(file, 512);
+      const form = new FormData();
+      form.append("file", image, "avatar.jpg");
+      const res = await fetch(`${API_BASE}/account/me/avatar`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(typeof err.detail === "string" ? err.detail : "L'envoi de la photo a échoué.");
+      }
+      await refreshUser();
+      toast.success("Photo de profil mise à jour");
+    } catch (err: any) {
+      toast.error("Envoi impossible", err.message || "L'envoi de la photo a échoué.");
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    if (!token) return;
+    setAvatarBusy(true);
+    try {
+      const res = await fetch(`${API_BASE}/account/me/avatar`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error();
+      await refreshUser();
+      toast.success("Photo de profil retirée");
+    } catch {
+      toast.error("Suppression impossible", "Réessayez dans un instant.");
+    } finally {
+      setAvatarBusy(false);
     }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (pwdData.new_password !== pwdData.confirm_password) {
-      setPwdMsg({ type: "error", text: "Les nouveaux mots de passe ne correspondent pas." });
+      setPwdError("Les nouveaux mots de passe ne correspondent pas.");
       return;
     }
     if (pwdData.new_password.length < 8) {
-      setPwdMsg({ type: "error", text: "Le nouveau mot de passe doit faire au moins 8 caractères." });
+      setPwdError("Le nouveau mot de passe doit faire au moins 8 caractères.");
       return;
     }
 
     setPwdSaving(true);
-    setPwdMsg(null);
+    setPwdError(null);
 
     try {
       const res = await fetch(`${API_BASE}/account/me`, {
@@ -272,10 +343,10 @@ function CompteContent() {
         throw new Error(err.detail || "Erreur lors du changement de mot de passe.");
       }
 
-      setPwdMsg({ type: "success", text: "Mot de passe modifié avec succès !" });
+      toast.success("Mot de passe modifié", "Utilisez-le lors de votre prochaine connexion.");
       setPwdData({ current_password: "", new_password: "", confirm_password: "" });
     } catch (err: any) {
-      setPwdMsg({ type: "error", text: err.message });
+      setPwdError(err.message);
     } finally {
       setPwdSaving(false);
     }
@@ -305,11 +376,13 @@ function CompteContent() {
           body: JSON.stringify(addressForm)
         });
       }
+      toast.success(editingAddress ? "Adresse modifiée" : "Adresse ajoutée");
       setShowAddressModal(false);
       setEditingAddress(null);
       fetchAddresses();
     } catch (e) {
       console.error("Error saving address", e);
+      toast.error("Enregistrement impossible", "Réessayez dans un instant.");
     }
   };
 
@@ -320,6 +393,7 @@ function CompteContent() {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
+      toast.success("Adresse supprimée");
       fetchAddresses();
     } catch (e) {
       console.error("Error deleting address", e);
@@ -338,6 +412,13 @@ function CompteContent() {
       console.error("Error setting default address", e);
     }
   };
+
+  const filteredOrders = orderFilter === "all"
+    ? orders
+    : orders.filter((o) => o.status === orderFilter);
+  const ordersPager = usePagination(filteredOrders, 5, orderFilter);
+  const wishlistPager = usePagination(wishlist, 9);
+  const tabsRef = useCenterActive<HTMLElement>(`${activeTab}-${isLoading}-${!!user}`);
 
   if (isLoading || !user) {
     return (
@@ -358,10 +439,6 @@ function CompteContent() {
     { id: "settings", label: "Paramètres & Sécurité", icon: Settings, count: null },
   ];
 
-
-  const filteredOrders = orderFilter === "all"
-    ? orders
-    : orders.filter((o) => o.status === orderFilter);
 
   const getStatusBadge = (status: string, label: string) => {
     switch (status) {
@@ -390,25 +467,45 @@ function CompteContent() {
           {/* Top Banner Customer Area */}
           <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 mb-8 shadow-sm relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center space-x-5">
-              <div className="relative">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary/10 text-primary border-2 border-primary/20 flex items-center justify-center text-3xl font-black overflow-hidden shadow-inner">
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                disabled={avatarBusy}
+                aria-label="Changer ma photo de profil"
+                className="group relative shrink-0 rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+              >
+                <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary/10 text-primary border-2 border-primary/20 flex items-center justify-center text-3xl font-black overflow-hidden shadow-inner">
                   {user.customer?.avatar_url ? (
-                    <img
-                  loading="lazy"
-                  decoding="async" src={user.customer.avatar_url} alt="" className="w-full h-full object-cover" />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img decoding="async" src={user.customer.avatar_url} alt="" className="w-full h-full object-cover" />
                   ) : (
                     user.full_name?.charAt(0).toUpperCase() || "C"
                   )}
-                </div>
-              </div>
+                </span>
+                <span className="absolute inset-0 rounded-2xl bg-secondary/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  {avatarBusy ? <Loader2 className="w-6 h-6 animate-spin" /> : <Camera className="w-6 h-6" />}
+                </span>
+                <span className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-primary text-white border-2 border-card flex items-center justify-center shadow-md">
+                  {avatarBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+                </span>
+              </button>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleAvatarSelected}
+                className="hidden"
+              />
               <div className="space-y-1">
                 <div className="flex items-center space-x-2">
                   <h1 className="text-xl sm:text-2xl font-display font-extrabold tracking-tight">
                     Bonjour, {user.full_name} !
                   </h1>
-                  <span className="bg-primary/10 text-primary text-xs font-bold px-2.5 py-0.5 rounded-full border border-primary/20">
-                    Client Véride
-                  </span>
+                  {user.email_verified !== false && (
+                    <span className="inline-flex items-center gap-1 bg-primary/10 text-primary text-xs font-bold px-2.5 py-0.5 rounded-full border border-primary/20">
+                      <ShieldCheck className="w-3.5 h-3.5" /> Compte vérifié
+                    </span>
+                  )}
                 </div>
                 <p className="text-xs sm:text-sm text-muted">{user.email}</p>
                 <p className="text-xs text-muted flex items-center space-x-1 pt-1">
@@ -436,7 +533,6 @@ function CompteContent() {
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>
                   Confirmez votre adresse e-mail via le lien reçu pour accéder à l&apos;historique de vos commandes et demandes.
-                  {verifyMsg && <span className="block mt-1 text-foreground">{verifyMsg}</span>}
                 </span>
               </div>
               <button
@@ -451,25 +547,27 @@ function CompteContent() {
           )}
 
           {/* Main Layout: Left Sidebar + Right Content */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 lg:gap-8">
             
             {/* Sidebar Navigation */}
-            <div className="lg:col-span-1 space-y-2">
-              <div className="bg-card border border-border rounded-2xl p-3 shadow-sm space-y-1 sticky top-28">
+            {/* Mobile : onglets qui défilent à l'horizontale ; ordinateur : menu vertical fixe */}
+            <div className="lg:col-span-1 min-w-0">
+              <nav ref={tabsRef} aria-label="Mon compte" className="flex lg:flex-col gap-2 lg:gap-1 overflow-x-auto -mx-4 px-4 pb-1 lg:m-0 lg:p-3 lg:pb-3 lg:bg-card lg:border lg:border-border lg:rounded-2xl lg:shadow-sm lg:sticky lg:top-28 [scrollbar-width:none]">
                 {menuItems.map((item) => {
                   const Icon = item.icon;
                   const active = activeTab === item.id;
                   return (
                     <button
                       key={item.id}
-                      onClick={() => router.push(`/compte?tab=${item.id}`)}
-                      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-left ${
+                      onClick={() => router.push(`/compte?tab=${item.id}`, { scroll: false })}
+                      aria-current={active ? "page" : undefined}
+                      className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-4 py-2.5 lg:py-3 rounded-full lg:rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-left border lg:border-0 ${
                         active
-                          ? "bg-primary text-white shadow-md shadow-primary/20"
-                          : "text-foreground/80 hover:bg-primary/10 hover:text-primary"
+                          ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
+                          : "bg-card lg:bg-transparent border-border text-foreground/80 hover:bg-primary/10 hover:text-primary"
                       }`}
                     >
-                      <div className="flex items-center space-x-3">
+                      <div className="flex items-center space-x-2 lg:space-x-3">
                         <Icon className={`w-4 h-4 ${active ? "text-white" : "text-primary"}`} />
                         <span>{item.label}</span>
                       </div>
@@ -484,20 +582,20 @@ function CompteContent() {
                   );
                 })}
 
-                <hr className="border-border my-2" />
+                <hr className="hidden lg:block border-border my-2" />
 
                 <button
                   onClick={logout}
-                  className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-red-500 hover:bg-red-500/10 transition-colors text-left"
+                  className="shrink-0 lg:w-full flex items-center space-x-2 lg:space-x-3 px-4 py-2.5 lg:py-3 rounded-full lg:rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-red-500 border border-red-500/30 lg:border-0 hover:bg-red-500/10 transition-colors text-left"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Se déconnecter</span>
                 </button>
-              </div>
+              </nav>
             </div>
 
             {/* Right Tab Content */}
-            <div className="lg:col-span-3">
+            <div id="compte-contenu" className="lg:col-span-3 scroll-mt-28">
 
               {/* TAB 1: PROFILE */}
               {activeTab === "profile" && (
@@ -510,31 +608,42 @@ function CompteContent() {
                       Mettez à jour vos coordonnées et votre photo de profil.
                     </p>
 
-                    {profileMsg && (
-                      <div className={`p-4 rounded-xl mb-6 text-xs font-semibold flex items-center space-x-2 ${
-                        profileMsg.startsWith("Erreur")
-                          ? "bg-red-500/10 text-red-500 border border-red-500/20"
-                          : "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                      }`}>
-                        <CheckCircle className="w-4 h-4 shrink-0" />
-                        <span>{profileMsg}</span>
-                      </div>
-                    )}
-
                     <form onSubmit={handleUpdateProfile} className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-1.5 sm:col-span-2">
-                          <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                            URL de l&apos;Avatar / Photo de profil
-                          </label>
-                          <div className="flex items-center space-x-3">
-                            <input
-                              type="url"
-                              placeholder="https://... (lien vers votre photo)"
-                              value={profileData.avatar_url}
-                              onChange={(e) => setProfileData({ ...profileData, avatar_url: e.target.value })}
-                              className="flex-1 px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
-                            />
+                        <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-background border border-border">
+                          <span className="w-16 h-16 shrink-0 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center text-2xl font-black overflow-hidden">
+                            {user.customer?.avatar_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={user.customer.avatar_url} alt="Votre photo de profil" className="w-full h-full object-cover" />
+                            ) : (
+                              user.full_name?.charAt(0).toUpperCase() || "C"
+                            )}
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-foreground">Photo de profil</p>
+                            <p className="text-xs text-muted mt-0.5">JPG, PNG ou WEBP. Elle est recadrée et allégée automatiquement.</p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => avatarInputRef.current?.click()}
+                              disabled={avatarBusy}
+                              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-primary/20 transition-colors disabled:opacity-60"
+                            >
+                              {avatarBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+                              {user.customer?.avatar_url ? "Changer" : "Ajouter une photo"}
+                            </button>
+                            {user.customer?.avatar_url && (
+                              <button
+                                type="button"
+                                onClick={handleAvatarRemove}
+                                disabled={avatarBusy}
+                                aria-label="Retirer la photo de profil"
+                                className="p-2.5 rounded-xl border border-border text-muted hover:text-red-500 hover:border-red-500/40 transition-colors disabled:opacity-60"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
                           </div>
                         </div>
 
@@ -854,7 +963,7 @@ function CompteContent() {
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        {filteredOrders.map((ord) => (
+                        {ordersPager.pageItems.map((ord) => (
                           <div
                             key={ord.id}
                             className="bg-background border border-border rounded-2xl p-5 hover:border-primary/40 transition-all shadow-sm space-y-4"
@@ -905,6 +1014,17 @@ function CompteContent() {
                             </div>
                           </div>
                         ))}
+                        <Pagination
+                          page={ordersPager.page}
+                          pageCount={ordersPager.pageCount}
+                          onPageChange={ordersPager.setPage}
+                          scrollTargetId="compte-contenu"
+                          total={ordersPager.total}
+                          from={ordersPager.from}
+                          to={ordersPager.to}
+                          itemLabel="commandes"
+                          className="!mt-6"
+                        />
                       </div>
                     )}
                   </div>
@@ -939,7 +1059,7 @@ function CompteContent() {
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {wishlist.map((item) => {
+                        {wishlistPager.pageItems.map((item) => {
                           const prod = item.product || {};
                           return (
                             <div
@@ -989,6 +1109,16 @@ function CompteContent() {
                         })}
                       </div>
                     )}
+                    <Pagination
+                      page={wishlistPager.page}
+                      pageCount={wishlistPager.pageCount}
+                      onPageChange={wishlistPager.setPage}
+                      scrollTargetId="compte-contenu"
+                      total={wishlistPager.total}
+                      from={wishlistPager.from}
+                      to={wishlistPager.to}
+                      className="!mt-6"
+                    />
                   </div>
                 </div>
               )}
@@ -1123,14 +1253,10 @@ function CompteContent() {
                       Modifiez votre mot de passe pour protéger votre compte.
                     </p>
 
-                    {pwdMsg && (
-                      <div className={`p-4 rounded-xl mb-6 text-xs font-semibold flex items-center space-x-2 ${
-                        pwdMsg.type === "error"
-                          ? "bg-red-500/10 text-red-500 border border-red-500/20"
-                          : "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                      }`}>
-                        <ShieldCheck className="w-4 h-4 shrink-0" />
-                        <span>{pwdMsg.text}</span>
+                    {pwdError && (
+                      <div role="alert" className="p-4 rounded-xl mb-6 text-xs font-semibold flex items-center space-x-2 bg-red-500/10 text-red-500 border border-red-500/20">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <span>{pwdError}</span>
                       </div>
                     )}
 
@@ -1139,13 +1265,13 @@ function CompteContent() {
                         <label className="block text-xs font-bold uppercase tracking-wider text-muted">
                           Mot de passe actuel
                         </label>
-                        <input
-                          type="password"
+                        <PasswordInput
+                          autoComplete="current-password"
                           required
                           placeholder="••••••••"
                           value={pwdData.current_password}
-                          onChange={(e) => setPwdData({ ...pwdData, current_password: e.target.value })}
-                          className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                          onChange={(e) => { setPwdData({ ...pwdData, current_password: e.target.value }); setPwdError(null); }}
+                          className="w-full pl-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                         />
                       </div>
 
@@ -1153,13 +1279,13 @@ function CompteContent() {
                         <label className="block text-xs font-bold uppercase tracking-wider text-muted">
                           Nouveau mot de passe
                         </label>
-                        <input
-                          type="password"
+                        <PasswordInput
+                          autoComplete="new-password"
                           required
                           placeholder="••••••••"
                           value={pwdData.new_password}
-                          onChange={(e) => setPwdData({ ...pwdData, new_password: e.target.value })}
-                          className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                          onChange={(e) => { setPwdData({ ...pwdData, new_password: e.target.value }); setPwdError(null); }}
+                          className="w-full pl-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                         />
                       </div>
 
@@ -1167,13 +1293,13 @@ function CompteContent() {
                         <label className="block text-xs font-bold uppercase tracking-wider text-muted">
                           Confirmer le nouveau mot de passe
                         </label>
-                        <input
-                          type="password"
+                        <PasswordInput
+                          autoComplete="new-password"
                           required
                           placeholder="••••••••"
                           value={pwdData.confirm_password}
-                          onChange={(e) => setPwdData({ ...pwdData, confirm_password: e.target.value })}
-                          className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                          onChange={(e) => { setPwdData({ ...pwdData, confirm_password: e.target.value }); setPwdError(null); }}
+                          className="w-full pl-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                         />
                       </div>
 

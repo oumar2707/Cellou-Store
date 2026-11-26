@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeContext";
+import { ToastProvider } from "../components/ToastContext";
 import { AuthProvider } from "../components/AuthContext";
 import { CartProvider } from "../components/CartContext";
 import { WishlistProvider } from "../components/WishlistContext";
@@ -87,16 +88,18 @@ export default function RootLayout({
           Aller au contenu
         </a>
         <ThemeProvider>
-          <SiteSettingsProvider>
-            <AuthProvider>
-              <CartProvider>
-                <WishlistProvider>
-                  <div id="contenu" className="flex flex-col flex-grow">{children}</div>
-                  <ChatAssistant />
-                </WishlistProvider>
-              </CartProvider>
-            </AuthProvider>
-          </SiteSettingsProvider>
+          <ToastProvider>
+            <SiteSettingsProvider>
+              <AuthProvider>
+                <CartProvider>
+                  <WishlistProvider>
+                    <div id="contenu" className="flex flex-col flex-grow">{children}</div>
+                    <ChatAssistant />
+                  </WishlistProvider>
+                </CartProvider>
+              </AuthProvider>
+            </SiteSettingsProvider>
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

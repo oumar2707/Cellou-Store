@@ -2,11 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Tag, Calendar, MessageCircle, ShoppingCart, Ticket, Flame } from "lucide-react";
+import { Tag, Calendar, ShoppingCart, Ticket, Flame } from "lucide-react";
 
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
+import WhatsAppIcon from "../../components/WhatsAppIcon";
+import Pagination, { usePagination } from "../../components/Pagination";
 import { useCart } from "../../components/CartContext";
 import { useSiteSettings } from "../../components/SiteSettingsContext";
 import { API_BASE_URL } from "../../utils/config";
@@ -36,6 +38,7 @@ export default function PromotionsPage() {
     loadData();
   }, []);
 
+  const pager = usePagination(discountedProducts, 12);
   const nothing = !loading && promotions.length === 0 && discountedProducts.length === 0;
 
   return (
@@ -86,7 +89,7 @@ export default function PromotionsPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-5 py-2.5 rounded-xl text-sm font-bold"
                 >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" /> Nous écrire
+                  <WhatsAppIcon className="w-4 h-4" /> Nous écrire
                 </a>
               </div>
             )}
@@ -127,7 +130,7 @@ export default function PromotionsPage() {
                           rel="noopener noreferrer"
                           className="mt-2 inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-2.5 rounded-xl text-sm font-bold"
                         >
-                          <MessageCircle className="w-4 h-4" aria-hidden="true" /> En profiter sur WhatsApp
+                          <WhatsAppIcon className="w-4 h-4" /> En profiter sur WhatsApp
                         </a>
                       </div>
                     </article>
@@ -138,10 +141,10 @@ export default function PromotionsPage() {
 
             {/* Produits à prix réduit */}
             {discountedProducts.length > 0 && (
-              <div>
+              <div id="prix-reduits" className="scroll-mt-28">
                 <h2 className="text-xl sm:text-2xl font-display font-extrabold mb-6">Produits à prix réduit</h2>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-                  {discountedProducts.map((prod) => {
+                  {pager.pageItems.map((prod) => {
                     const savings = prod.compare_at_price - prod.price;
                     const out = (prod.stock_quantity ?? 0) <= 0;
                     return (
@@ -186,6 +189,15 @@ export default function PromotionsPage() {
                     );
                   })}
                 </div>
+                <Pagination
+                  page={pager.page}
+                  pageCount={pager.pageCount}
+                  onPageChange={pager.setPage}
+                  scrollTargetId="prix-reduits"
+                  total={pager.total}
+                  from={pager.from}
+                  to={pager.to}
+                />
               </div>
             )}
           </div>

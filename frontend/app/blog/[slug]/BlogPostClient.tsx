@@ -4,11 +4,12 @@ import { SITE_URL } from "../../../utils/config";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Calendar, User, MessageCircle, BookOpen } from "lucide-react";
+import { ArrowLeft, Calendar, User, BookOpen } from "lucide-react";
 
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import WhatsAppButton from "../../../components/WhatsAppButton";
+import WhatsAppIcon from "../../../components/WhatsAppIcon";
 import { getBlogPostBySlug } from "../../../utils/api";
 import { STORE } from "../../../utils/site";
 
@@ -124,7 +125,7 @@ export default function BlogPostClient({ slug }: { slug: string }) {
                   rel="noopener noreferrer"
                   className="flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-3 rounded-xl text-sm font-bold transition-all w-full"
                 >
-                  <MessageCircle className="w-4 h-4 fill-white" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span>Partager sur WhatsApp</span>
                 </a>
               </div>

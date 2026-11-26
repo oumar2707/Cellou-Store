@@ -2,9 +2,10 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, ShoppingBag, X, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Plus, Edit2, Trash2, AlertCircle, ShoppingBag, X, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
 import { getCategories } from "../../../utils/api";
+import { useToast } from "../../../components/ToastContext";
 
 export default function AdminProducts() {
   const { token } = useAuth();
@@ -13,7 +14,7 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true);
   const [uploadingImg, setUploadingImg] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const toast = useToast();
 
   // Fenêtre d'édition
   const [modalOpen, setModalOpen] = useState(false);
@@ -118,7 +119,7 @@ export default function AdminProducts() {
       if (res.ok) {
         const data = await res.json();
         setForm(f => ({ ...f, image_url: data.url }));
-        setSuccess("Image téléversée avec succès !");
+        toast.success("Image téléversée avec succès !");
       } else {
         const err = await res.json();
         throw new Error(err.detail || "Erreur de téléversement");
@@ -133,7 +134,6 @@ export default function AdminProducts() {
   const handleDelete = async (id: number) => {
     if (!confirm("Voulez-vous vraiment supprimer ce produit ?")) return;
     setError("");
-    setSuccess("");
     try {
       const res = await fetch(`${API_BASE_URL}/products/${id}`, {
         method: "DELETE",
@@ -141,7 +141,7 @@ export default function AdminProducts() {
       });
       if (res.ok) {
         setProducts(prev => prev.filter(p => p.id !== id));
-        setSuccess("Produit supprimé avec succès.");
+        toast.success("Produit supprimé avec succès.");
       } else {
         throw new Error("Erreur lors de la suppression.");
       }
@@ -164,7 +164,6 @@ export default function AdminProducts() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
     const payload: any = {
       ...form,
@@ -195,7 +194,7 @@ export default function AdminProducts() {
         throw new Error(err.detail || "Erreur lors de l'enregistrement.");
       }
 
-      setSuccess("Produit enregistré avec succès !");
+      toast.success("Produit enregistré avec succès !");
       setModalOpen(false);
       loadData();
     } catch (err: any) {
@@ -219,13 +218,6 @@ export default function AdminProducts() {
           <span>Ajouter un produit</span>
         </button>
       </div>
-
-      {success && (
-        <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 rounded-xl text-sm">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{success}</span>
-        </div>
-      )}
 
       {error && (
         <div className="flex items-center space-x-2 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm">

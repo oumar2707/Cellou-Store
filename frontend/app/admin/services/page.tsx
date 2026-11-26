@@ -2,15 +2,16 @@
 
 import { API_BASE_URL } from "../../../utils/config";
 import React, { useState, useEffect } from "react";
-import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, Wrench, X } from "lucide-react";
+import { Plus, Edit2, Trash2, AlertCircle, Wrench, X } from "lucide-react";
 import { useAuth } from "../../../components/AuthContext";
+import { useToast } from "../../../components/ToastContext";
 
 export default function AdminServices() {
   const { token } = useAuth();
   const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const toast = useToast();
 
   // Fenêtre d'édition
   const [modalOpen, setModalOpen] = useState(false);
@@ -88,7 +89,6 @@ export default function AdminServices() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
     const payload = {
       ...form,
@@ -117,7 +117,7 @@ export default function AdminServices() {
         throw new Error(err.detail || "Erreur lors de l'enregistrement du service.");
       }
 
-      setSuccess("Service enregistré avec succès !");
+      toast.success("Service enregistré avec succès !");
       setModalOpen(false);
       loadServices();
     } catch (err: any) {
@@ -128,14 +128,13 @@ export default function AdminServices() {
   const handleDelete = async (id: number) => {
     if (!confirm("Voulez-vous supprimer ce service ?")) return;
     setError("");
-    setSuccess("");
     try {
       const res = await fetch(`${API_BASE_URL}/services/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
-        setSuccess("Service supprimé.");
+        toast.success("Service supprimé.");
         loadServices();
       } else {
         throw new Error("Erreur de suppression.");
@@ -161,13 +160,6 @@ export default function AdminServices() {
           <span>Ajouter un service</span>
         </button>
       </div>
-
-      {success && (
-        <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 rounded-xl text-sm">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{success}</span>
-        </div>
-      )}
 
       {error && (
         <div className="flex items-center space-x-2 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm">

@@ -25,8 +25,9 @@ export async function getProducts(filters?: { category_slug?: string; featured?:
   const params = new URLSearchParams();
   if (filters?.category_slug) params.append("category_slug", filters.category_slug);
   if (filters?.featured !== undefined) params.append("featured", String(filters.featured));
-  const qs = params.toString();
-  return fetchJson<any[]>(`/products/${qs ? `?${qs}` : ""}`, []);
+  // Tout le catalogue (maximum autorisé par l'API) : la pagination se fait à l'affichage
+  params.append("limit", "200");
+  return fetchJson<any[]>(`/products/?${params.toString()}`, []);
 }
 
 export async function getProductBySlug(slug: string): Promise<any | null> {
