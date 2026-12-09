@@ -12,6 +12,7 @@ import Pagination, { paginate, useCenterActive } from "../../components/Paginati
 import { getProducts, getCategories } from "../../utils/api";
 import { useCart } from "../../components/CartContext";
 import { useWishlist } from "../../components/WishlistContext";
+import { useI18n } from "../../components/LanguageContext";
 
 const PAGE_SIZE = 12;
 
@@ -20,6 +21,7 @@ function BoutiqueContent() {
   const router = useRouter();
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { t } = useI18n();
 
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -108,12 +110,12 @@ function BoutiqueContent() {
       <main className="flex-grow pt-24 pb-20 bg-background text-foreground">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header title */}
-          <div className="py-10 text-center md:text-left">
+          <div className="py-10 text-center md:text-start">
             <h1 className="text-3xl md:text-4xl font-display font-extrabold tracking-tight">
-              Boutique Technologique
+              {t.shop.title}
             </h1>
             <p className="text-muted mt-2 text-sm md:text-base max-w-2xl">
-              Découvrez nos smartphones, ordinateurs et routeurs Wi-Fi. Ajoutez vos équipements au panier ou contactez-nous directement via WhatsApp.
+              {t.shop.intro}
             </p>
           </div>
 
@@ -124,27 +126,27 @@ function BoutiqueContent() {
               <div className="lg:bg-card lg:border lg:border-border lg:rounded-2xl lg:p-5 lg:shadow-sm">
                 <div className="hidden lg:flex items-center space-x-2 pb-4 border-b border-border mb-4">
                   <Filter className="w-4 h-4 text-primary" />
-                  <h3 className="font-bold text-sm">Catégories</h3>
+                  <h3 className="font-bold text-sm">{t.shop.categories}</h3>
                 </div>
 
                 <div ref={categoryRowRef} className="relative flex lg:flex-col gap-2 lg:gap-1.5 overflow-x-auto lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0 [scrollbar-width:none]">
                   <button
                     onClick={() => handleCategorySelect("all")}
                     data-active={selectedCategory === "all"}
-                    className={`shrink-0 whitespace-nowrap lg:w-full text-left px-4 lg:px-3 py-2 rounded-full lg:rounded-xl text-sm font-semibold transition-all border lg:border-0 ${
+                    className={`shrink-0 whitespace-nowrap lg:w-full text-start px-4 lg:px-3 py-2 rounded-full lg:rounded-xl text-sm font-semibold transition-all border lg:border-0 ${
                       selectedCategory === "all"
                         ? "bg-primary text-white border-primary"
                         : "bg-card lg:bg-transparent border-border text-foreground/80 hover:bg-foreground/5 hover:text-primary"
                     }`}
                   >
-                    Toutes
+                    {t.shop.all}
                   </button>
                   {categories.map((cat) => (
                     <button
                       key={cat.id}
                       onClick={() => handleCategorySelect(cat.slug)}
                       data-active={selectedCategory === cat.slug}
-                      className={`shrink-0 whitespace-nowrap lg:w-full text-left px-4 lg:px-3 py-2 rounded-full lg:rounded-xl text-sm font-semibold transition-all border lg:border-0 ${
+                      className={`shrink-0 whitespace-nowrap lg:w-full text-start px-4 lg:px-3 py-2 rounded-full lg:rounded-xl text-sm font-semibold transition-all border lg:border-0 ${
                         selectedCategory === cat.slug
                           ? "bg-primary text-white border-primary"
                           : "bg-card lg:bg-transparent border-border text-foreground/80 hover:bg-foreground/5 hover:text-primary"
@@ -161,13 +163,13 @@ function BoutiqueContent() {
             <div id="catalogue" className="flex-grow space-y-6 scroll-mt-28">
               {/* Search Bar */}
               <div className="relative">
-                <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+                <Search className="w-5 h-5 absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
                 <input
                   type="text"
-                  placeholder="Rechercher un modèle, une marque (iPhone, Samsung, TP-Link...)"
+                  placeholder={t.shop.searchPlaceholder}
                   value={searchTerm}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  className="w-full bg-card border border-border rounded-2xl pl-12 pr-4 py-3.5 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full bg-card border border-border rounded-2xl ps-12 pe-4 py-3.5 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-sm"
                 />
               </div>
 
@@ -181,9 +183,9 @@ function BoutiqueContent() {
               ) : filteredProducts.length === 0 ? (
                 <div className="text-center py-20 bg-card border border-border rounded-2xl p-8 space-y-4">
                   <ShoppingBag className="w-12 h-12 text-muted mx-auto" />
-                  <h3 className="font-bold text-lg">Aucun produit trouvé</h3>
+                  <h3 className="font-bold text-lg">{t.shop.noProducts}</h3>
                   <p className="text-muted text-sm max-w-md mx-auto">
-                    Nous n&apos;avons pas trouvé de produits correspondant à vos critères de recherche.
+                    {t.shop.noProductsText}
                   </p>
                   <button
                     onClick={() => {
@@ -193,7 +195,7 @@ function BoutiqueContent() {
                     }}
                     className="bg-primary/10 hover:bg-primary text-primary hover:text-white px-5 py-2 rounded-xl text-sm font-semibold transition-all"
                   >
-                    Réinitialiser les filtres
+                    {t.shop.resetFilters}
                   </button>
                 </div>
               ) : (
@@ -224,12 +226,13 @@ function BoutiqueContent() {
                               e.stopPropagation();
                               toggleWishlist(prod);
                             }}
-                            className={`absolute top-3 right-3 p-2.5 rounded-full backdrop-blur-md shadow-md transition-all z-20 ${
+                            className={`absolute top-3 end-3 p-2.5 rounded-full backdrop-blur-md shadow-md transition-all z-20 ${
                               isFav
                                 ? "bg-red-500 text-white"
                                 : "bg-black/30 text-white hover:bg-red-500 hover:text-white"
                             }`}
-                            title={isFav ? "Retirer des favoris" : "Ajouter aux favoris"}
+                            title={isFav ? t.shop.removeFavorite : t.shop.addFavorite}
+                            aria-label={isFav ? t.shop.removeFavorite : t.shop.addFavorite}
                           >
                             <Heart className={`w-4 h-4 ${isFav ? "fill-white" : ""}`} />
                           </button>
@@ -238,13 +241,13 @@ function BoutiqueContent() {
                             <Link
                               href={`/boutique/${prod.slug}`}
                               className="bg-white text-secondary p-3 rounded-full hover:scale-110 transition-transform shadow-md"
-                              aria-label="Voir la fiche"
+                              aria-label={t.shop.viewProduct}
                             >
                               <Eye className="w-5 h-5" />
                             </Link>
                           </div>
                           {prod.category && (
-                            <span className="absolute top-3 left-3 bg-secondary/80 text-white text-xs font-semibold px-2.5 py-1 rounded-lg backdrop-blur-sm">
+                            <span className="absolute top-3 start-3 bg-secondary/80 text-white text-xs font-semibold px-2.5 py-1 rounded-lg backdrop-blur-sm">
                               {prod.category.name}
                             </span>
                           )}
@@ -275,12 +278,12 @@ function BoutiqueContent() {
                               {addedIds[prod.id] ? (
                                 <>
                                   <Check className="w-3.5 h-3.5 stroke-[3] animate-bounce" />
-                                  <span>Ajouté !</span>
+                                  <span>{t.shop.added}</span>
                                 </>
                               ) : (
                                 <>
                                   <ShoppingCart className="w-3.5 h-3.5" />
-                                  <span>Au Panier</span>
+                                  <span>{t.shop.toCart}</span>
                                 </>
                               )}
                             </button>
@@ -289,7 +292,7 @@ function BoutiqueContent() {
                               className="flex items-center justify-center space-x-1.5 border border-border hover:border-primary text-foreground py-2.5 rounded-xl text-xs font-semibold transition-all"
                             >
                               <Eye className="w-3.5 h-3.5" />
-                              <span>Détails</span>
+                              <span>{t.shop.details}</span>
                             </Link>
                           </div>
 
@@ -321,8 +324,9 @@ function BoutiqueContent() {
 }
 
 export default function Boutique() {
+  const { t } = useI18n();
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-foreground font-bold">Chargement...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-foreground font-bold">{t.common.loading}</div>}>
       <BoutiqueContent />
     </Suspense>
   );

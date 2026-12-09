@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useAuth, API_BASE } from "./AuthContext";
 import { useToast } from "./ToastContext";
+import { useI18n, fmt } from "./LanguageContext";
 
 export type CartItemType = {
   id: number | string;
@@ -67,6 +68,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItemType[]>([]);
   const [coupon, setCoupon] = useState<CouponType | null>(null);
   const toast = useToast();
+  const { t } = useI18n();
 
   // Panier du compte si connecté, sinon panier du navigateur
   const loadCart = useCallback(async () => {
@@ -158,10 +160,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     // 2. Notification « produit ajouté »
     toast.show({
       type: "success",
-      title: "Ajouté au panier",
+      title: t.toast.addedToCart,
       message: unitPrice ? `${product.name} · ${Number(unitPrice).toLocaleString("fr-FR")} GNF` : product.name,
       image: imageUrl,
-      action: { label: "Voir mon panier", href: "/panier" },
+      action: { label: t.toast.viewCart, href: "/panier" },
     });
 
     // 3. Synchronisation avec le compte
@@ -257,7 +259,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const applyCoupon = async (code: string) => {
     const formattedCode = code.trim().toUpperCase();
-    if (!formattedCode) return { success: false, message: "Veuillez saisir un code." };
+    if (!formattedCode) return { success: false, message: t.coupon.enterCode };
     try {
       const params = new URLSearchParams({ code: formattedCode, amount: String(totalAmount) });
       const res = await fetch(`${API_BASE}/coupons/validate?${params.toString()}`);
@@ -269,17 +271,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           discount_value: data.discount_value,
           min_order_amount: data.min_order_amount || 0
         });
-        return { success: true, message: `Coupon ${data.code} appliqué avec succès !` };
+        return { success: true, message: fmt(t.coupon.applied, { code: data.code }) };
       } else {
         const err = await res.json().catch(() => ({}));
         return {
           success: false,
-          message: typeof err.detail === "string" ? err.detail : "Code coupon invalide ou expiré."
+          message: typeof err.detail === "string" ? err.detail : t.coupon.invalid
         };
       }
     } catch {
       // Le coupon est toujours vérifié par le serveur : pas de code de secours hors ligne
-      return { success: false, message: "Impossible de vérifier le code pour le moment. Réessayez." };
+      return { success: false, message: t.coupon.unavailable };
     }
   };
 

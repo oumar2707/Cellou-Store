@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, Info, X, ArrowRight } from "lucide-react";
+import { useI18n } from "./LanguageContext";
 
 // Notifications éphémères du site (boutique et administration).
 // Elles se ferment seules, se mettent en pause au survol et se ferment au clic sur la croix.
@@ -81,7 +82,7 @@ export function ToastViewport({ toasts, onDismiss }: { toasts: ToastItem[]; onDi
   return (
     <div
       aria-live="polite"
-      className="fixed z-[70] top-20 inset-x-3 sm:inset-x-auto sm:right-5 sm:w-[380px] flex flex-col gap-2.5 pointer-events-none"
+      className="fixed z-[70] top-20 inset-x-3 sm:inset-x-auto sm:end-5 sm:w-[380px] flex flex-col gap-2.5 pointer-events-none"
     >
       {toasts.map((t) => (
         <ToastCard key={t.id} toast={t} onDismiss={onDismiss} />
@@ -99,6 +100,7 @@ const STYLES: Record<ToastType, { icon: React.ElementType; tint: string; bar: st
 function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: number) => void }) {
   const { icon: Icon, tint, bar } = STYLES[toast.type];
   const [paused, setPaused] = useState(false);
+  const { t } = useI18n();
   const remaining = useRef(toast.duration);
   const startedAt = useRef(0);
 
@@ -120,7 +122,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
       onMouseLeave={() => setPaused(false)}
       className="animate-toast-in pointer-events-auto relative overflow-hidden rounded-2xl border border-border bg-card/95 backdrop-blur-xl shadow-xl shadow-secondary/10 dark:shadow-black/40"
     >
-      <div className="flex items-start gap-3 p-3.5 pr-10">
+      <div className="flex items-start gap-3 p-3.5 pe-10">
         {toast.image ? (
           <div className="relative w-11 h-11 shrink-0 rounded-xl overflow-hidden border border-border bg-background">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -145,7 +147,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
               className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary-hover"
             >
               {toast.action.label}
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
             </Link>
           )}
         </div>
@@ -154,8 +156,8 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        aria-label="Fermer la notification"
-        className="absolute top-2.5 right-2.5 p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-foreground/5 transition-colors"
+        aria-label={t.toast.close}
+        className="absolute top-2.5 end-2.5 p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-foreground/5 transition-colors"
       >
         <X className="w-4 h-4" />
       </button>

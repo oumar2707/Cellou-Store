@@ -10,10 +10,12 @@ import Footer from "../../../components/Footer";
 import WhatsAppButton from "../../../components/WhatsAppButton";
 import { useAuth } from "../../../components/AuthContext";
 import PasswordInput from "../../../components/PasswordInput";
+import { useI18n } from "../../../components/LanguageContext";
 
 export default function InscriptionPage() {
   const { registerCustomer } = useAuth();
   const router = useRouter();
+  const { t } = useI18n();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -29,11 +31,11 @@ export default function InscriptionPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
-      setError("Les mots de passe ne correspondent pas.");
+      setError(t.auth.passwordsMismatch);
       return;
     }
     if (password.length < 8) {
-      setError("Le mot de passe doit contenir au moins 8 caractères.");
+      setError(t.auth.passwordTooShort);
       return;
     }
 
@@ -51,7 +53,7 @@ export default function InscriptionPage() {
       });
       router.push("/compte");
     } catch (err: any) {
-      setError(err.message || "Erreur lors de la création de votre compte.");
+      setError(err.message || t.auth.registerError);
     } finally {
       setLoading(false);
     }
@@ -63,17 +65,17 @@ export default function InscriptionPage() {
       <main className="flex-grow pt-28 pb-20 bg-background text-foreground flex items-center justify-center min-h-[85vh]">
         <div className="max-w-xl w-full mx-auto px-4">
           <div className="bg-card border border-border rounded-3xl p-8 shadow-xl relative overflow-hidden">
-            <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute -top-12 -end-12 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
 
             <div className="text-center space-y-2 mb-8">
               <div className="w-12 h-12 bg-primary/10 text-primary border border-primary/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
                 <UserPlus className="w-6 h-6" />
               </div>
               <h1 className="text-2xl font-display font-extrabold tracking-tight">
-                Créer votre Compte Client
+                {t.auth.registerTitle}
               </h1>
               <p className="text-muted text-xs">
-                Inscrivez-vous pour enregistrer vos adresses et effectuer vos commandes rapidement.
+                {t.auth.registerText}
               </p>
             </div>
 
@@ -88,48 +90,48 @@ export default function InscriptionPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Nom et Prénom *
+                    {t.auth.fullName}
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                    <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                       <User className="w-4 h-4" />
                     </div>
                     <input
                       type="text"
                       required
-                      placeholder="Mamadou Diallo"
+                      placeholder={t.auth.namePlaceholder}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                      className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Adresse Email *
+                    {t.auth.emailRequired}
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                    <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                       <Mail className="w-4 h-4" />
                     </div>
                     <input
                       type="email"
                       required
-                      placeholder="exemple@email.com"
+                      placeholder={t.auth.emailPlaceholder}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                      className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Téléphone (optionnel)
+                    {t.auth.phoneOptional}
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                    <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                       <Phone className="w-4 h-4" />
                     </div>
                     <input
@@ -137,36 +139,36 @@ export default function InscriptionPage() {
                       placeholder="+224 6XX XX XX XX"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                      className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Ville / Commune
+                    {t.auth.city}
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                    <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                       <MapPin className="w-4 h-4" />
                     </div>
                     <input
                       type="text"
-                      placeholder="Quartier, Labé"
+                      placeholder={t.auth.cityPlaceholder}
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                      className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Adresse complète de livraison (optionnelle)
+                    {t.auth.addressOptional}
                   </label>
                   <input
                     type="text"
-                    placeholder="Quartier, Avenue, N° de porte..."
+                    placeholder={t.auth.addressPlaceholder}
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
@@ -175,10 +177,10 @@ export default function InscriptionPage() {
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Mot de passe *
+                    {t.auth.passwordRequired}
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                    <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                       <Lock className="w-4 h-4" />
                     </div>
                     <PasswordInput
@@ -187,17 +189,17 @@ export default function InscriptionPage() {
                       placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                      className="w-full ps-10 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Confirmer mot de passe *
+                    {t.auth.confirmPasswordRequired}
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                    <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                       <Lock className="w-4 h-4" />
                     </div>
                     <PasswordInput
@@ -206,7 +208,7 @@ export default function InscriptionPage() {
                       placeholder="••••••••"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full pl-10 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                      className="w-full ps-10 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -221,8 +223,8 @@ export default function InscriptionPage() {
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>Créer mon compte</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{t.auth.createMyAccount}</span>
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                   </>
                 )}
               </button>
@@ -230,12 +232,12 @@ export default function InscriptionPage() {
 
             <div className="mt-8 pt-6 border-t border-border text-center">
               <p className="text-xs text-muted">
-                Vous avez déjà un compte ?{" "}
+                {t.auth.haveAccount}{" "}
                 <Link
                   href="/compte/connexion"
                   className="text-primary font-bold hover:underline"
                 >
-                  Se connecter
+                  {t.auth.loginButton}
                 </Link>
               </p>
             </div>

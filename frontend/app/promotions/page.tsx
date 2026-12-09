@@ -14,12 +14,14 @@ import { useSiteSettings } from "../../components/SiteSettingsContext";
 import { API_BASE_URL } from "../../utils/config";
 import { getProducts } from "../../utils/api";
 import { STORE, whatsappHref } from "../../utils/site";
+import { useI18n, fmt } from "../../components/LanguageContext";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const PLACEHOLDER_IMAGE = "/brand/product-placeholder.svg";
 
 export default function PromotionsPage() {
   const site = useSiteSettings();
+  const { t, dateLocale } = useI18n();
   const { addToCart } = useCart();
   const [promotions, setPromotions] = useState<any[]>([]);
   const [discountedProducts, setDiscountedProducts] = useState<any[]>([]);
@@ -48,11 +50,11 @@ export default function PromotionsPage() {
         <section className="bg-gradient-to-br from-secondary to-[#0b2f7a] text-white py-12 sm:py-16">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
-              <Flame className="w-3.5 h-3.5" aria-hidden="true" /> {STORE.tagline}
+              <Flame className="w-3.5 h-3.5" aria-hidden="true" /> {t.store.tagline}
             </span>
-            <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-3">Promotions & bons plans</h1>
+            <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-3">{t.promotions.title}</h1>
             <p className="text-blue-100 mt-4 text-sm md:text-base leading-relaxed">
-              Les meilleures offres du moment chez {STORE.name}, au Marché Central de {STORE.city}.
+              {fmt(t.promotions.intro, { store: STORE.name, city: STORE.city })}
             </p>
           </div>
         </section>
@@ -63,16 +65,15 @@ export default function PromotionsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 bg-card border border-border rounded-2xl p-5">
               <span className="p-3 rounded-xl bg-primary/10 text-primary w-fit"><Ticket className="w-6 h-6" aria-hidden="true" /></span>
               <p className="text-sm text-muted flex-grow">
-                Vous avez un <strong className="text-foreground">code promo</strong> ? Saisissez-le dans votre panier :
-                la réduction est vérifiée et appliquée automatiquement.
+                {t.promotions.couponBefore} <strong className="text-foreground">{t.promotions.couponStrong}</strong> {t.promotions.couponAfter}
               </p>
               <Link href="/panier" className="shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-2.5 rounded-xl text-sm font-bold">
-                <ShoppingCart className="w-4 h-4" aria-hidden="true" /> Mon panier
+                <ShoppingCart className="w-4 h-4" aria-hidden="true" /> {t.promotions.myCart}
               </Link>
             </div>
 
             {loading && (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6" aria-busy="true" aria-label="Chargement des promotions">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6" aria-busy="true" aria-label={t.promotions.loading}>
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="h-64 bg-card border border-border rounded-2xl animate-pulse" />
                 ))}
@@ -81,15 +82,15 @@ export default function PromotionsPage() {
 
             {nothing && (
               <div className="text-center bg-card border border-border rounded-2xl p-8 space-y-3">
-                <p className="font-bold">Aucune promotion en cours pour le moment.</p>
-                <p className="text-sm text-muted">Suivez-nous ou écrivez-nous sur WhatsApp pour être informé des prochaines offres.</p>
+                <p className="font-bold">{t.promotions.none}</p>
+                <p className="text-sm text-muted">{t.promotions.noneText}</p>
                 <a
-                  href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, avez-vous des offres en ce moment ?`)}
+                  href={whatsappHref(site.whatsapp, fmt(t.promotions.offersMessage, { store: STORE.name }))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-5 py-2.5 rounded-xl text-sm font-bold"
                 >
-                  <WhatsAppIcon className="w-4 h-4" /> Nous écrire
+                  <WhatsAppIcon className="w-4 h-4" /> {t.promotions.writeUs}
                 </a>
               </div>
             )}
@@ -97,7 +98,7 @@ export default function PromotionsPage() {
             {/* Offres */}
             {promotions.length > 0 && (
               <div>
-                <h2 className="text-xl sm:text-2xl font-display font-extrabold mb-6">Offres en cours</h2>
+                <h2 className="text-xl sm:text-2xl font-display font-extrabold mb-6">{t.promotions.current}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   {promotions.map((promo) => (
                     <article key={promo.id} className="bg-card border border-border rounded-2xl overflow-hidden flex flex-col">
@@ -118,19 +119,19 @@ export default function PromotionsPage() {
                           {promo.end_date && (
                             <span className="inline-flex items-center gap-1 text-xs text-muted">
                               <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                              Jusqu&apos;au {new Date(promo.end_date).toLocaleDateString("fr-FR")}
+                              {fmt(t.promotions.until, { date: new Date(promo.end_date).toLocaleDateString(dateLocale) })}
                             </span>
                           )}
                         </div>
                         <h3 className="font-bold text-lg">{promo.title}</h3>
                         {promo.description && <p className="text-sm text-muted leading-relaxed flex-grow">{promo.description}</p>}
                         <a
-                          href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, je suis intéressé(e) par l'offre « ${promo.title} ».`)}
+                          href={whatsappHref(site.whatsapp, fmt(t.promotions.offerMessage, { store: STORE.name, offer: promo.title }))}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-2 inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-2.5 rounded-xl text-sm font-bold"
                         >
-                          <WhatsAppIcon className="w-4 h-4" /> En profiter sur WhatsApp
+                          <WhatsAppIcon className="w-4 h-4" /> {t.promotions.enjoy}
                         </a>
                       </div>
                     </article>
@@ -142,7 +143,7 @@ export default function PromotionsPage() {
             {/* Produits à prix réduit */}
             {discountedProducts.length > 0 && (
               <div id="prix-reduits" className="scroll-mt-28">
-                <h2 className="text-xl sm:text-2xl font-display font-extrabold mb-6">Produits à prix réduit</h2>
+                <h2 className="text-xl sm:text-2xl font-display font-extrabold mb-6">{t.promotions.discounted}</h2>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                   {pager.pageItems.map((prod) => {
                     const savings = prod.compare_at_price - prod.price;
@@ -159,7 +160,7 @@ export default function PromotionsPage() {
                             height={400}
                             className="w-full h-full object-cover"
                           />
-                          <span className="absolute top-2 left-2 bg-primary text-white text-[11px] font-bold px-2 py-1 rounded-lg">
+                          <span className="absolute top-2 start-2 bg-primary text-white text-[11px] font-bold px-2 py-1 rounded-lg">
                             -{savings.toLocaleString("fr-FR")} GNF
                           </span>
                         </Link>
@@ -182,7 +183,7 @@ export default function PromotionsPage() {
                             className="w-full inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <ShoppingCart className="w-3.5 h-3.5" aria-hidden="true" />
-                            {out ? "Épuisé" : "Ajouter au panier"}
+                            {out ? t.promotions.soldOut : t.promotions.addToCart}
                           </button>
                         </div>
                       </article>

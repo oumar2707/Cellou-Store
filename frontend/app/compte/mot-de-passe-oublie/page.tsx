@@ -8,12 +8,14 @@ import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import WhatsAppButton from "../../../components/WhatsAppButton";
 import { API_BASE } from "../../../components/AuthContext";
+import { useI18n } from "../../../components/LanguageContext";
 
 export default function MotDePasseOubliePage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,14 +33,12 @@ export default function MotDePasseOubliePage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(
-          typeof data.detail === "string" ? data.detail : "Erreur lors de la demande de réinitialisation."
+          typeof data.detail === "string" ? data.detail : t.auth.forgotError
         );
       }
 
-      setSuccessMsg(
-        data.message ||
-          "Si un compte existe avec cette adresse, un e-mail contenant un lien de réinitialisation vient d'être envoyé."
-      );
+      // Message affiché dans la langue choisie (celui du serveur est en français)
+      setSuccessMsg(t.auth.forgotSent);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -57,10 +57,10 @@ export default function MotDePasseOubliePage() {
                 <KeyRound className="w-6 h-6" />
               </div>
               <h1 className="text-2xl font-display font-extrabold tracking-tight">
-                Mot de passe oublié ?
+                {t.auth.forgotTitle}
               </h1>
               <p className="text-muted text-xs">
-                Entrez votre adresse email pour recevoir la marche à suivre.
+                {t.auth.forgotText}
               </p>
             </div>
 
@@ -79,34 +79,34 @@ export default function MotDePasseOubliePage() {
                 <p className="text-sm font-semibold text-foreground">{successMsg}</p>
                 
                 <p className="text-xs text-muted">
-                  Pensez à vérifier vos courriers indésirables. Le lien est valable 2 heures.
+                  {t.auth.forgotSpam}
                 </p>
 
                 <Link
                   href="/compte/connexion"
                   className="inline-flex items-center space-x-2 text-xs font-bold text-primary hover:underline pt-4"
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Retourner à la page de connexion</span>
+                  <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                  <span>{t.auth.backToLoginPage}</span>
                 </Link>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Votre Adresse Email
+                    {t.auth.yourEmail}
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                    <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                       <Mail className="w-4 h-4" />
                     </div>
                     <input
                       type="email"
                       required
-                      placeholder="exemple@email.com"
+                      placeholder={t.auth.emailPlaceholder}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                      className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -119,7 +119,7 @@ export default function MotDePasseOubliePage() {
                   {loading ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   ) : (
-                    <span>Envoyer la demande</span>
+                    <span>{t.auth.sendRequest}</span>
                   )}
                 </button>
 
@@ -128,8 +128,8 @@ export default function MotDePasseOubliePage() {
                     href="/compte/connexion"
                     className="inline-flex items-center space-x-1.5 text-xs text-muted hover:text-primary font-semibold transition-colors"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Retourner à la connexion</span>
+                    <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                    <span>{t.auth.backToLogin}</span>
                   </Link>
                 </div>
               </form>

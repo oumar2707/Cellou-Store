@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useI18n, fmt } from "./LanguageContext";
 
 /**
  * Découpe une liste en pages. Revient à la page 1 quand `resetKey` change
@@ -81,9 +82,10 @@ export default function Pagination({
   total,
   from,
   to,
-  itemLabel = "produits",
+  itemLabel,
   className = "",
 }: PaginationProps) {
+  const { t } = useI18n();
   if (pageCount <= 1) return null;
 
   const go = (p: number) => {
@@ -102,11 +104,11 @@ export default function Pagination({
     "inline-flex items-center justify-center gap-1 h-10 px-3 rounded-xl border border-border bg-card text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-40 disabled:pointer-events-none";
 
   return (
-    <nav aria-label="Pagination" className={`mt-10 flex flex-col items-center gap-3 ${className}`}>
+    <nav aria-label={t.pagination.nav} className={`mt-10 flex flex-col items-center gap-3 ${className}`}>
       <div className="flex items-center gap-1.5">
-        <button type="button" onClick={() => go(page - 1)} disabled={page === 1} className={arrow} aria-label="Page précédente">
-          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Précédent</span>
+        <button type="button" onClick={() => go(page - 1)} disabled={page === 1} className={arrow} aria-label={t.pagination.previousAria}>
+          <ChevronLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+          <span className="hidden sm:inline">{t.pagination.previous}</span>
         </button>
 
         {/* Sur mobile : « 2 / 5 » ; sur ordinateur : tous les numéros */}
@@ -122,7 +124,7 @@ export default function Pagination({
                 <button
                   type="button"
                   onClick={() => go(p)}
-                  aria-label={`Page ${p}`}
+                  aria-label={fmt(t.pagination.page, { n: p })}
                   aria-current={p === page ? "page" : undefined}
                   className={`w-10 h-10 rounded-xl text-sm font-bold tabular-nums transition-colors ${
                     p === page
@@ -137,15 +139,15 @@ export default function Pagination({
           )}
         </ul>
 
-        <button type="button" onClick={() => go(page + 1)} disabled={page === pageCount} className={arrow} aria-label="Page suivante">
-          <span className="hidden sm:inline">Suivant</span>
-          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+        <button type="button" onClick={() => go(page + 1)} disabled={page === pageCount} className={arrow} aria-label={t.pagination.nextAria}>
+          <span className="hidden sm:inline">{t.pagination.next}</span>
+          <ChevronRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
         </button>
       </div>
 
       {total !== undefined && from !== undefined && to !== undefined && (
         <p className="text-xs text-muted tabular-nums">
-          {from}–{to} sur {total} {itemLabel}
+          {fmt(t.pagination.range, { from, to, total, label: itemLabel ?? t.pagination.products })}
         </p>
       )}
     </nav>

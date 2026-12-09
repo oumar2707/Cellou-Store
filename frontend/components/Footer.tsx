@@ -12,6 +12,7 @@ import StoreMap from "./StoreMap";
 import { getCategories } from "../utils/api";
 import { apiErrorMessage } from "../utils/errors";
 import { useToast } from "./ToastContext";
+import { useI18n, fmt } from "./LanguageContext";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -19,6 +20,7 @@ export default function Footer() {
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const site = useSiteSettings();
+  const { t } = useI18n();
   const [categories, setCategories] = useState<{ name: string; slug: string }[]>([]);
 
   useEffect(() => {
@@ -41,15 +43,15 @@ export default function Footer() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(apiErrorMessage(err.detail, "Une erreur s'est produite. Veuillez réessayer."));
+        throw new Error(apiErrorMessage(err.detail, t.footer.genericError));
       }
 
       setStatus("idle");
       setEmail("");
-      toast.success("Inscription confirmée", "Merci ! Vous recevrez nos nouveautés et nos offres.");
+      toast.success(t.footer.subscribedTitle, t.footer.subscribedText);
     } catch (err: unknown) {
       setStatus("error");
-      setErrorMessage(err instanceof Error ? err.message : "Impossible de s'abonner.");
+      setErrorMessage(err instanceof Error ? err.message : t.footer.subscribeFailed);
     }
   };
 
@@ -59,12 +61,12 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Brand Info */}
           <div>
-            <Link href="/" className="inline-block mb-3" aria-label="Cellou Store - Accueil">
+            <Link href="/" className="inline-block mb-3" aria-label={t.common.homeAria}>
               <Logo variant="light" />
             </Link>
-            <p className="text-accent text-sm font-bold mb-2">{STORE.slogan}</p>
+            <p className="text-accent text-sm font-bold mb-2">{t.store.slogan}</p>
             <p className="text-gray-300 text-sm mb-6 leading-relaxed">
-              Smartphones, ordinateurs et accessoires high-tech authentiques à {STORE.city}. {STORE.tagline}
+              {fmt(t.footer.intro, { city: STORE.city })} {t.store.tagline}
             </p>
             <div className="space-y-3">
               {[site.phone, site.phoneSecondary].filter(Boolean).map((phone) => (
@@ -106,7 +108,7 @@ export default function Footer() {
 
           {/* Catalog */}
           <div>
-            <h2 className="text-lg font-bold font-display mb-4 text-white">Nos Produits</h2>
+            <h2 className="text-lg font-bold font-display mb-4 text-white">{t.footer.ourProducts}</h2>
             <ul className="space-y-2.5 text-sm text-gray-300">
               {categories.length > 0 ? (
                 categories.slice(0, 8).map((cat) => (
@@ -119,7 +121,7 @@ export default function Footer() {
               ) : (
                 <li>
                   <Link href="/boutique" className="hover:text-accent transition-colors">
-                    Tout le catalogue
+                    {t.footer.allCatalog}
                   </Link>
                 </li>
               )}
@@ -128,41 +130,41 @@ export default function Footer() {
 
           {/* Quick links */}
           <div>
-            <h2 className="text-lg font-bold font-display mb-4 text-white">Informations</h2>
+            <h2 className="text-lg font-bold font-display mb-4 text-white">{t.footer.info}</h2>
             <ul className="space-y-2.5 text-sm text-gray-300">
-              <li><Link href="/promotions" className="hover:text-accent transition-colors">Promotions</Link></li>
-              <li><Link href="/blog" className="hover:text-accent transition-colors">Conseils & actualités</Link></li>
-              <li><Link href="/faq" className="hover:text-accent transition-colors">Questions fréquentes</Link></li>
-              <li><Link href="/contact" className="hover:text-accent transition-colors">Nous contacter</Link></li>
-              <li><Link href="/compte" className="hover:text-accent transition-colors">Mon compte</Link></li>
+              <li><Link href="/promotions" className="hover:text-accent transition-colors">{t.footer.promotions}</Link></li>
+              <li><Link href="/blog" className="hover:text-accent transition-colors">{t.footer.blog}</Link></li>
+              <li><Link href="/faq" className="hover:text-accent transition-colors">{t.footer.faq}</Link></li>
+              <li><Link href="/contact" className="hover:text-accent transition-colors">{t.footer.contact}</Link></li>
+              <li><Link href="/compte" className="hover:text-accent transition-colors">{t.footer.account}</Link></li>
             </ul>
           </div>
 
           {/* Newsletter */}
           <div>
-            <h2 className="text-lg font-bold font-display mb-4 text-white">Newsletter</h2>
+            <h2 className="text-lg font-bold font-display mb-4 text-white">{t.footer.newsletter}</h2>
             <p className="text-gray-300 text-sm mb-4 leading-relaxed">
-              Recevez nos nouveaux arrivages et nos meilleures offres en avant-première.
+              {t.footer.newsletterText}
             </p>
             <form onSubmit={handleSubscribe} className="relative">
-              <label htmlFor="newsletter-email" className="sr-only">Votre adresse e-mail</label>
+              <label htmlFor="newsletter-email" className="sr-only">{t.footer.emailLabel}</label>
               <input
                 id="newsletter-email"
                 type="email"
                 required
-                placeholder="Votre adresse email"
+                placeholder={t.footer.emailPlaceholder}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={status === "loading"}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-white disabled:opacity-50"
+                className="w-full bg-white/5 border border-white/10 rounded-xl ps-4 pe-12 py-3 text-sm placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-white disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="absolute right-1.5 top-1.5 bg-primary text-white p-1.5 rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
-                aria-label="S'abonner"
+                className="absolute end-1.5 top-1.5 bg-primary text-white p-1.5 rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
+                aria-label={t.footer.subscribe}
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 rtl:-scale-x-100" />
               </button>
             </form>
 
@@ -179,7 +181,7 @@ export default function Footer() {
         {/* Plan d'accès */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
           <div>
-            <h2 className="text-lg font-bold font-display mb-2 text-white">Nous trouver</h2>
+            <h2 className="text-lg font-bold font-display mb-2 text-white">{t.footer.findUs}</h2>
             <p className="text-gray-300 text-sm leading-relaxed">{site.address}</p>
           </div>
           <StoreMap className="h-56 lg:col-span-2" />
@@ -187,17 +189,14 @@ export default function Footer() {
 
         <hr className="border-white/5 my-8" />
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400 text-center sm:text-left">
-          <p>© {new Date().getFullYear()} {STORE.name} — {STORE.tagline} Tous droits réservés.</p>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400 text-center sm:text-start">
+          <p>© {new Date().getFullYear()} {STORE.name} — {t.store.tagline} {t.footer.rights}</p>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 mt-2 sm:mt-0">
             <Link href="/mentions-legales" className="hover:underline">
-              Mentions Légales
+              {t.footer.legal}
             </Link>
             <Link href="/confidentialite" className="hover:underline">
-              Politique de Confidentialité
-            </Link>
-            <Link href="/admin/login" className="hover:underline text-primary">
-              Espace Admin
+              {t.footer.privacy}
             </Link>
           </div>
         </div>

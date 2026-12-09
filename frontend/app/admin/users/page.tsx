@@ -132,7 +132,7 @@ export default function AdminUsers() {
                 type="text" required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Ex: Amadou Diallo"
+                placeholder="Ex: Alpha Oumar Diallo"
                 className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               />
             </div>
@@ -142,7 +142,7 @@ export default function AdminUsers() {
                 type="email" required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Ex : amadou@celloustore.com"
+                placeholder="Ex : alpha@celloustore.com"
                 className="w-full bg-card dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary text-foreground"
               />
             </div>

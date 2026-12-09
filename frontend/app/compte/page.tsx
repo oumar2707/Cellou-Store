@@ -42,6 +42,7 @@ import { whatsappHref } from "../../utils/site";
 import PasswordInput from "../../components/PasswordInput";
 import { useToast } from "../../components/ToastContext";
 import Pagination, { usePagination, useCenterActive } from "../../components/Pagination";
+import { useI18n, fmt } from "../../components/LanguageContext";
 
 /** Recadre la photo en carré et la réduit (les photos de téléphone pèsent souvent plusieurs Mo). */
 async function resizeImage(file: File, size: number): Promise<Blob> {
@@ -52,17 +53,19 @@ async function resizeImage(file: File, size: number): Promise<Blob> {
   canvas.width = target;
   canvas.height = target;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Votre navigateur ne permet pas de traiter cette photo.");
+  // Message vide : l'appelant affiche alors son propre message traduit
+  if (!ctx) throw new Error("");
   ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, target, target);
   bitmap.close();
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Impossible de préparer la photo."))), "image/jpeg", 0.85)
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(""))), "image/jpeg", 0.85)
   );
 }
 
 function CompteContent() {
   const { user, token, logout, refreshUser, isLoading } = useAuth();
   const site = useSiteSettings();
+  const { t, dateLocale } = useI18n();
 
   const { addToCart } = useCart();
   const { wishlist, toggleWishlist } = useWishlist();
@@ -107,7 +110,7 @@ function CompteContent() {
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [editingAddress, setEditingAddress] = useState<any | null>(null);
   const [addressForm, setAddressForm] = useState({
-    title: "Domicile",
+    title: t.account.defaultAddressTitle,
     full_name: "",
     phone: "",
     address: "",
@@ -217,11 +220,11 @@ function CompteContent() {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json().catch(() => ({}));
-      const text = typeof data.detail === "string" ? data.detail : data.message || "Consultez votre boîte de réception.";
-      if (res.ok) toast.success("E-mail de confirmation envoyé", text);
-      else toast.error("Envoi impossible", text);
+      const text = typeof data.detail === "string" ? data.detail : data.message || t.account.resendDefault;
+      if (res.ok) toast.success(t.account.verifySentTitle, text);
+      else toast.error(t.account.sendFailedTitle, text);
     } catch {
-      toast.error("Envoi impossible", "Impossible d'envoyer l'e-mail pour le moment.");
+      toast.error(t.account.sendFailedTitle, t.account.sendFailedText);
     } finally {
       setVerifySending(false);
     }
@@ -250,13 +253,13 @@ function CompteContent() {
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.detail || "Erreur lors de la mise à jour");
+        throw new Error(err.detail || t.account.updateError);
       }
 
       await refreshUser();
-      toast.success("Profil mis à jour", "Vos informations ont bien été enregistrées.");
+      toast.success(t.account.profileUpdatedTitle, t.account.profileUpdatedText);
     } catch (err: any) {
-      toast.error("Mise à jour impossible", err.message);
+      toast.error(t.account.updateFailedTitle, err.message);
     } finally {
       setProfileSaving(false);
     }
@@ -267,7 +270,7 @@ function CompteContent() {
     e.target.value = ""; // permet de choisir à nouveau la même photo
     if (!file || !token) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Format non pris en charge", "Choisissez une photo (JPG, PNG ou WEBP).");
+      toast.error(t.account.unsupportedFormatTitle, t.account.unsupportedFormatText);
       return;
     }
     setAvatarBusy(true);
@@ -282,12 +285,12 @@ function CompteContent() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(typeof err.detail === "string" ? err.detail : "L'envoi de la photo a échoué.");
+        throw new Error(typeof err.detail === "string" ? err.detail : t.account.photoUploadFailed);
       }
       await refreshUser();
-      toast.success("Photo de profil mise à jour");
+      toast.success(t.account.photoUpdated);
     } catch (err: any) {
-      toast.error("Envoi impossible", err.message || "L'envoi de la photo a échoué.");
+      toast.error(t.account.sendFailedTitle, err.message || t.account.photoUploadFailed);
     } finally {
       setAvatarBusy(false);
     }
@@ -303,9 +306,9 @@ function CompteContent() {
       });
       if (!res.ok) throw new Error();
       await refreshUser();
-      toast.success("Photo de profil retirée");
+      toast.success(t.account.photoRemoved);
     } catch {
-      toast.error("Suppression impossible", "Réessayez dans un instant.");
+      toast.error(t.account.deleteFailedTitle, t.account.retryLater);
     } finally {
       setAvatarBusy(false);
     }
@@ -314,11 +317,11 @@ function CompteContent() {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (pwdData.new_password !== pwdData.confirm_password) {
-      setPwdError("Les nouveaux mots de passe ne correspondent pas.");
+      setPwdError(t.account.newPasswordsMismatch);
       return;
     }
     if (pwdData.new_password.length < 8) {
-      setPwdError("Le nouveau mot de passe doit faire au moins 8 caractères.");
+      setPwdError(t.account.newPasswordTooShort);
       return;
     }
 
@@ -340,10 +343,10 @@ function CompteContent() {
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.detail || "Erreur lors du changement de mot de passe.");
+        throw new Error(err.detail || t.account.passwordChangeError);
       }
 
-      toast.success("Mot de passe modifié", "Utilisez-le lors de votre prochaine connexion.");
+      toast.success(t.account.passwordChangedTitle, t.account.passwordChangedText);
       setPwdData({ current_password: "", new_password: "", confirm_password: "" });
     } catch (err: any) {
       setPwdError(err.message);
@@ -376,24 +379,24 @@ function CompteContent() {
           body: JSON.stringify(addressForm)
         });
       }
-      toast.success(editingAddress ? "Adresse modifiée" : "Adresse ajoutée");
+      toast.success(editingAddress ? t.account.addressUpdated : t.account.addressAdded);
       setShowAddressModal(false);
       setEditingAddress(null);
       fetchAddresses();
     } catch (e) {
       console.error("Error saving address", e);
-      toast.error("Enregistrement impossible", "Réessayez dans un instant.");
+      toast.error(t.account.saveFailedTitle, t.account.retryLater);
     }
   };
 
   const handleDeleteAddress = async (id: number) => {
-    if (!token || !confirm("Voulez-vous vraiment supprimer cette adresse ?")) return;
+    if (!token || !confirm(t.account.confirmDeleteAddress)) return;
     try {
       await fetch(`${API_BASE}/account/addresses/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
-      toast.success("Adresse supprimée");
+      toast.success(t.account.addressDeleted);
       fetchAddresses();
     } catch (e) {
       console.error("Error deleting address", e);
@@ -431,16 +434,18 @@ function CompteContent() {
   const totalRequestsCount = myRequests.quotes.length + myRequests.contacts.length;
 
   const menuItems = [
-    { id: "profile", label: "Mon Profil", icon: UserIcon, count: null },
-    { id: "requests", label: "Mes Demandes & Messages", icon: Bell, count: totalRequestsCount },
-    { id: "orders", label: "Mes Commandes", icon: Package, count: orders.length },
-    { id: "wishlist", label: "Mes Favoris", icon: Heart, count: wishlist.length },
-    { id: "addresses", label: "Mes Adresses", icon: MapPin, count: addresses.length },
-    { id: "settings", label: "Paramètres & Sécurité", icon: Settings, count: null },
+    { id: "profile", label: t.account.tabs.profile, icon: UserIcon, count: null },
+    { id: "requests", label: t.account.tabs.requests, icon: Bell, count: totalRequestsCount },
+    { id: "orders", label: t.account.tabs.orders, icon: Package, count: orders.length },
+    { id: "wishlist", label: t.account.tabs.wishlist, icon: Heart, count: wishlist.length },
+    { id: "addresses", label: t.account.tabs.addresses, icon: MapPin, count: addresses.length },
+    { id: "settings", label: t.account.tabs.settings, icon: Settings, count: null },
   ];
 
 
-  const getStatusBadge = (status: string, label: string) => {
+  const getStatusBadge = (status: string, serverLabel: string) => {
+    // Libellé traduit selon le statut ; celui du serveur (en français) sert de secours
+    const label = (t.account.status as Record<string, string>)[status] || serverLabel;
     switch (status) {
       case "en_attente":
         return <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20"><Clock className="w-3.5 h-3.5" /><span>{label}</span></span>;
@@ -471,7 +476,7 @@ function CompteContent() {
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
                 disabled={avatarBusy}
-                aria-label="Changer ma photo de profil"
+                aria-label={t.account.changePhoto}
                 className="group relative shrink-0 rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
               >
                 <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary/10 text-primary border-2 border-primary/20 flex items-center justify-center text-3xl font-black overflow-hidden shadow-inner">
@@ -485,7 +490,7 @@ function CompteContent() {
                 <span className="absolute inset-0 rounded-2xl bg-secondary/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   {avatarBusy ? <Loader2 className="w-6 h-6 animate-spin" /> : <Camera className="w-6 h-6" />}
                 </span>
-                <span className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-primary text-white border-2 border-card flex items-center justify-center shadow-md">
+                <span className="absolute -bottom-1.5 -end-1.5 w-8 h-8 rounded-full bg-primary text-white border-2 border-card flex items-center justify-center shadow-md">
                   {avatarBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
                 </span>
               </button>
@@ -499,18 +504,18 @@ function CompteContent() {
               <div className="space-y-1">
                 <div className="flex items-center space-x-2">
                   <h1 className="text-xl sm:text-2xl font-display font-extrabold tracking-tight">
-                    Bonjour, {user.full_name} !
+                    {fmt(t.account.hello, { name: user.full_name })}
                   </h1>
                   {user.email_verified !== false && (
                     <span className="inline-flex items-center gap-1 bg-primary/10 text-primary text-xs font-bold px-2.5 py-0.5 rounded-full border border-primary/20">
-                      <ShieldCheck className="w-3.5 h-3.5" /> Compte vérifié
+                      <ShieldCheck className="w-3.5 h-3.5" /> {t.account.verified}
                     </span>
                   )}
                 </div>
                 <p className="text-xs sm:text-sm text-muted">{user.email}</p>
                 <p className="text-xs text-muted flex items-center space-x-1 pt-1">
                   <MapPin className="w-3.5 h-3.5 text-primary" />
-                  <span>{user.customer?.city || "Labé"}, Guinée</span>
+                  <span>{user.customer?.city || "Labé"}, {t.account.country}</span>
                 </p>
               </div>
             </div>
@@ -521,7 +526,7 @@ function CompteContent() {
                 className="flex-1 md:flex-none text-center bg-primary text-white hover:bg-primary-hover px-5 py-3 rounded-xl text-xs font-bold shadow-md shadow-primary/20 transition-all flex items-center justify-center space-x-2"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Parcourir la Boutique</span>
+                <span>{t.account.browseShop}</span>
               </Link>
             </div>
           </div>
@@ -532,7 +537,7 @@ function CompteContent() {
               <div className="flex items-center space-x-3">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>
-                  Confirmez votre adresse e-mail via le lien reçu pour accéder à l&apos;historique de vos commandes et demandes.
+                  {t.account.confirmEmailBanner}
                 </span>
               </div>
               <button
@@ -541,7 +546,7 @@ function CompteContent() {
                 disabled={verifySending}
                 className="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 text-white font-bold disabled:opacity-60"
               >
-                {verifySending ? "Envoi..." : "Renvoyer l'e-mail"}
+                {verifySending ? t.account.sending : t.account.resendEmail}
               </button>
             </div>
           )}
@@ -552,7 +557,7 @@ function CompteContent() {
             {/* Sidebar Navigation */}
             {/* Mobile : onglets qui défilent à l'horizontale ; ordinateur : menu vertical fixe */}
             <div className="lg:col-span-1 min-w-0">
-              <nav ref={tabsRef} aria-label="Mon compte" className="flex lg:flex-col gap-2 lg:gap-1 overflow-x-auto -mx-4 px-4 pb-1 lg:m-0 lg:p-3 lg:pb-3 lg:bg-card lg:border lg:border-border lg:rounded-2xl lg:shadow-sm lg:sticky lg:top-28 [scrollbar-width:none]">
+              <nav ref={tabsRef} aria-label={t.account.navAria} className="flex lg:flex-col gap-2 lg:gap-1 overflow-x-auto -mx-4 px-4 pb-1 lg:m-0 lg:p-3 lg:pb-3 lg:bg-card lg:border lg:border-border lg:rounded-2xl lg:shadow-sm lg:sticky lg:top-28 [scrollbar-width:none]">
                 {menuItems.map((item) => {
                   const Icon = item.icon;
                   const active = activeTab === item.id;
@@ -561,7 +566,7 @@ function CompteContent() {
                       key={item.id}
                       onClick={() => router.push(`/compte?tab=${item.id}`, { scroll: false })}
                       aria-current={active ? "page" : undefined}
-                      className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-4 py-2.5 lg:py-3 rounded-full lg:rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-left border lg:border-0 ${
+                      className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-4 py-2.5 lg:py-3 rounded-full lg:rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-start border lg:border-0 ${
                         active
                           ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
                           : "bg-card lg:bg-transparent border-border text-foreground/80 hover:bg-primary/10 hover:text-primary"
@@ -586,10 +591,10 @@ function CompteContent() {
 
                 <button
                   onClick={logout}
-                  className="shrink-0 lg:w-full flex items-center space-x-2 lg:space-x-3 px-4 py-2.5 lg:py-3 rounded-full lg:rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-red-500 border border-red-500/30 lg:border-0 hover:bg-red-500/10 transition-colors text-left"
+                  className="shrink-0 lg:w-full flex items-center space-x-2 lg:space-x-3 px-4 py-2.5 lg:py-3 rounded-full lg:rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-red-500 border border-red-500/30 lg:border-0 hover:bg-red-500/10 transition-colors text-start"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Se déconnecter</span>
+                  <span>{t.account.logout}</span>
                 </button>
               </nav>
             </div>
@@ -602,10 +607,10 @@ function CompteContent() {
                 <div className="space-y-6">
                   <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm">
                     <h2 className="text-xl font-display font-extrabold mb-1">
-                      Informations Personnelles
+                      {t.account.personalInfo}
                     </h2>
                     <p className="text-xs text-muted mb-6">
-                      Mettez à jour vos coordonnées et votre photo de profil.
+                      {t.account.personalInfoText}
                     </p>
 
                     <form onSubmit={handleUpdateProfile} className="space-y-4">
@@ -614,14 +619,14 @@ function CompteContent() {
                           <span className="w-16 h-16 shrink-0 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center text-2xl font-black overflow-hidden">
                             {user.customer?.avatar_url ? (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={user.customer.avatar_url} alt="Votre photo de profil" className="w-full h-full object-cover" />
+                              <img src={user.customer.avatar_url} alt={t.account.yourPhoto} className="w-full h-full object-cover" />
                             ) : (
                               user.full_name?.charAt(0).toUpperCase() || "C"
                             )}
                           </span>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-foreground">Photo de profil</p>
-                            <p className="text-xs text-muted mt-0.5">JPG, PNG ou WEBP. Elle est recadrée et allégée automatiquement.</p>
+                            <p className="text-sm font-bold text-foreground">{t.account.profilePhoto}</p>
+                            <p className="text-xs text-muted mt-0.5">{t.account.photoHint}</p>
                           </div>
                           <div className="flex items-center gap-2">
                             <button
@@ -631,14 +636,14 @@ function CompteContent() {
                               className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-primary/20 transition-colors disabled:opacity-60"
                             >
                               {avatarBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
-                              {user.customer?.avatar_url ? "Changer" : "Ajouter une photo"}
+                              {user.customer?.avatar_url ? t.account.change : t.account.addPhoto}
                             </button>
                             {user.customer?.avatar_url && (
                               <button
                                 type="button"
                                 onClick={handleAvatarRemove}
                                 disabled={avatarBusy}
-                                aria-label="Retirer la photo de profil"
+                                aria-label={t.account.removePhoto}
                                 className="p-2.5 rounded-xl border border-border text-muted hover:text-red-500 hover:border-red-500/40 transition-colors disabled:opacity-60"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -649,7 +654,7 @@ function CompteContent() {
 
                         <div className="space-y-1.5 sm:col-span-2">
                           <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                            Nom & Prénom
+                            {t.account.fullName}
                           </label>
                           <input
                             type="text"
@@ -662,7 +667,7 @@ function CompteContent() {
 
                         <div className="space-y-1.5">
                           <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                            Adresse Email (non modifiable)
+                            {t.account.emailReadonly}
                           </label>
                           <input
                             type="email"
@@ -674,7 +679,7 @@ function CompteContent() {
 
                         <div className="space-y-1.5">
                           <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                            Téléphone
+                            {t.account.phone}
                           </label>
                           <input
                             type="tel"
@@ -687,7 +692,7 @@ function CompteContent() {
 
                         <div className="space-y-1.5">
                           <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                            Ville / Commune
+                            {t.account.city}
                           </label>
                           <input
                             type="text"
@@ -699,11 +704,11 @@ function CompteContent() {
 
                         <div className="space-y-1.5 sm:col-span-2">
                           <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                            Adresse de livraison principale
+                            {t.account.mainAddress}
                           </label>
                           <input
                             type="text"
-                            placeholder="Avenue / Quartier / Repère..."
+                            placeholder={t.account.mainAddressPlaceholder}
                             value={profileData.address}
                             onChange={(e) => setProfileData({ ...profileData, address: e.target.value })}
                             className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
@@ -720,7 +725,7 @@ function CompteContent() {
                           {profileSaving ? (
                             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                           ) : (
-                            <span>Enregistrer les modifications</span>
+                            <span>{t.account.saveChanges}</span>
                           )}
                         </button>
                       </div>
@@ -736,13 +741,13 @@ function CompteContent() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                       <div>
                         <h2 className="text-xl font-display font-extrabold flex items-center space-x-2">
-                          <span>Mes Demandes & Notifications</span>
+                          <span>{t.account.requestsTitle}</span>
                           <span className="bg-primary/10 text-primary text-xs font-bold px-2.5 py-0.5 rounded-full border border-primary/20">
                             {totalRequestsCount}
                           </span>
                         </h2>
                         <p className="text-xs text-muted">
-                          Suivez les réponses à vos demandes de devis et à vos messages.
+                          {t.account.requestsText}
                         </p>
                       </div>
                     </div>
@@ -750,21 +755,21 @@ function CompteContent() {
                     {requestsLoading ? (
                       <div className="py-16 text-center">
                         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                        <p className="text-xs text-muted">Chargement de vos demandes...</p>
+                        <p className="text-xs text-muted">{t.account.loadingRequests}</p>
                       </div>
                     ) : totalRequestsCount === 0 ? (
                       <div className="text-center py-16 bg-background rounded-2xl border border-dashed border-border p-8">
                         <Bell className="w-12 h-12 text-muted mx-auto mb-3 opacity-40" />
-                        <h3 className="text-base font-bold text-foreground">Aucune demande envoyée</h3>
+                        <h3 className="text-base font-bold text-foreground">{t.account.noRequests}</h3>
                         <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                          Vous n&apos;avez pas encore effectué de demande de devis ou envoyé de message de contact.
+                          {t.account.noRequestsText}
                         </p>
                         <Link
                           href="/contact"
                           className="inline-flex items-center space-x-2 bg-primary text-white px-5 py-2.5 rounded-xl text-xs font-bold mt-4 shadow-md shadow-primary/20"
                         >
                           <MessageSquare className="w-4 h-4" />
-                          <span>Demander un Devis / Nous Contacter</span>
+                          <span>{t.account.requestOrContact}</span>
                         </Link>
                       </div>
                     ) : (
@@ -775,7 +780,7 @@ function CompteContent() {
                           <div className="space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-muted flex items-center space-x-2">
                               <FileText className="w-4 h-4 text-primary" />
-                              <span>Mes Demandes de Devis ({myRequests.quotes.length})</span>
+                              <span>{fmt(t.account.myQuotes, { n: myRequests.quotes.length })}</span>
                             </h3>
 
                             <div className="space-y-4">
@@ -790,33 +795,33 @@ function CompteContent() {
                                   >
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border pb-3 gap-2">
                                       <div>
-                                        <span className="text-[11px] text-muted font-bold block">Demande de devis</span>
+                                        <span className="text-[11px] text-muted font-bold block">{t.account.quoteRequest}</span>
                                         <p className="text-sm font-extrabold text-foreground tracking-wide">
-                                          {q.product_name || "Matériel / Équipement Tech"}
+                                          {q.product_name || t.account.equipmentFallback}
                                         </p>
                                       </div>
                                       <div className="flex items-center space-x-3">
                                         <span className="text-xs text-muted">
-                                          Du {new Date(q.created_at).toLocaleDateString("fr-FR")}
+                                          {fmt(t.account.dated, { date: new Date(q.created_at).toLocaleDateString(dateLocale) })}
                                         </span>
                                         {isTreated ? (
                                           <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                                             <CheckCircle className="w-3.5 h-3.5" />
-                                            <span>Devis Traité 🟢</span>
+                                            <span>{t.account.quoteDone}</span>
                                           </span>
                                         ) : (
                                           <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
                                             <Clock className="w-3.5 h-3.5" />
-                                            <span>En cours de traitement 🟡</span>
+                                            <span>{t.account.inProgress}</span>
                                           </span>
                                         )}
                                       </div>
                                     </div>
 
                                     <div className="space-y-1">
-                                      <span className="text-[11px] font-bold text-muted uppercase tracking-wider">Votre message initial :</span>
+                                      <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{t.account.initialMessage}</span>
                                       <p className="text-xs text-foreground bg-card p-3 rounded-xl border border-border italic">
-                                        &quot;{q.message || "Demande de prix pour cet équipement."}&quot;
+                                        &quot;{q.message || t.account.quoteMessageFallback}&quot;
                                       </p>
                                     </div>
 
@@ -825,26 +830,26 @@ function CompteContent() {
                                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 space-y-3">
                                         <div className="flex items-center space-x-2 text-emerald-600 font-bold text-xs">
                                           <Sparkles className="w-4 h-4 text-emerald-500" />
-                                          <span>Notre réponse est disponible !</span>
+                                          <span>{t.account.answerReady}</span>
                                         </div>
                                         <p className="text-xs text-foreground/80 leading-relaxed">
-                                          Notre équipe a étudié votre demande et vous a fait sa meilleure offre. Écrivez-nous pour finaliser votre commande.
+                                          {t.account.answerReadyText}
                                         </p>
                                         <div className="pt-1 flex flex-wrap items-center gap-3">
                                           <a
-                                            href={whatsappHref(site.whatsapp, `Bonjour Cellou Store, je fais suite à ma demande de devis #${q.id} pour ${q.product_name}.`)}
+                                            href={whatsappHref(site.whatsapp, fmt(t.account.quoteFollowUp, { store: "Cellou Store", id: q.id, product: q.product_name || t.account.equipmentFallback }))}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center space-x-2 shadow-sm"
                                           >
                                             <MessageSquare className="w-3.5 h-3.5" />
-                                            <span>Valider ma commande sur WhatsApp</span>
+                                            <span>{t.account.validateOnWhatsapp}</span>
                                           </a>
                                         </div>
                                       </div>
                                     ) : (
                                       <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-600 font-medium">
-                                        ⏳ Votre demande est actuellement examinée par nos équipes. Vous recevrez une réponse sous 24h.
+                                        {t.account.underReview}
                                       </div>
                                     )}
                                   </div>
@@ -859,7 +864,7 @@ function CompteContent() {
                           <div className="space-y-4 pt-4 border-t border-border">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-muted flex items-center space-x-2">
                               <MessageSquare className="w-4 h-4 text-primary" />
-                              <span>Mes Messages de Contact ({myRequests.contacts.length})</span>
+                              <span>{fmt(t.account.myMessages, { n: myRequests.contacts.length })}</span>
                             </h3>
 
                             <div className="space-y-4">
@@ -872,18 +877,18 @@ function CompteContent() {
                                 >
                                   <div className="flex items-center justify-between border-b border-border pb-3">
                                     <div>
-                                      <span className="text-[11px] text-muted font-bold block">Sujet</span>
+                                      <span className="text-[11px] text-muted font-bold block">{t.account.subject}</span>
                                       <p className="text-sm font-extrabold text-foreground">{c.subject}</p>
                                     </div>
                                     {c.is_read ? (
                                       <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                                         <CheckCircle className="w-3.5 h-3.5" />
-                                        <span>Message Répondu 🟢</span>
+                                        <span>{t.account.answered}</span>
                                       </span>
                                     ) : (
                                       <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
                                         <Clock className="w-3.5 h-3.5" />
-                                        <span>En attente 🟡</span>
+                                        <span>{t.account.pending}</span>
                                       </span>
                                     )}
                                   </div>
@@ -910,21 +915,21 @@ function CompteContent() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                       <div>
                         <h2 className="text-xl font-display font-extrabold">
-                          Mes Commandes
+                          {t.account.ordersTitle}
                         </h2>
                         <p className="text-xs text-muted">
-                          Suivez l&apos;historique et le statut de livraison de vos commandes.
+                          {t.account.ordersText}
                         </p>
                       </div>
 
                       {/* Status filters */}
                       <div className="flex items-center space-x-1.5 overflow-x-auto pb-2 sm:pb-0">
                         {[
-                          { id: "all", label: "Toutes" },
-                          { id: "en_attente", label: "En attente" },
-                          { id: "en_preparation", label: "En préparation" },
-                          { id: "expediee", label: "Expédiées" },
-                          { id: "livree", label: "Livrées" }
+                          { id: "all", label: t.account.filters.all },
+                          { id: "en_attente", label: t.account.filters.en_attente },
+                          { id: "en_preparation", label: t.account.filters.en_preparation },
+                          { id: "expediee", label: t.account.filters.expediee },
+                          { id: "livree", label: t.account.filters.livree }
                         ].map((f) => (
                           <button
                             key={f.id}
@@ -944,21 +949,21 @@ function CompteContent() {
                     {ordersLoading ? (
                       <div className="py-16 text-center">
                         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                        <p className="text-xs text-muted">Chargement de vos commandes...</p>
+                        <p className="text-xs text-muted">{t.account.loadingOrders}</p>
                       </div>
                     ) : filteredOrders.length === 0 ? (
                       <div className="text-center py-16 bg-background rounded-2xl border border-dashed border-border p-8">
                         <Package className="w-12 h-12 text-muted mx-auto mb-3 opacity-40" />
-                        <h3 className="text-base font-bold text-foreground">Aucune commande trouvée</h3>
+                        <h3 className="text-base font-bold text-foreground">{t.account.noOrders}</h3>
                         <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                          Vous n&apos;avez pas encore passé de commande ou aucun achat ne correspond à ce filtre.
+                          {t.account.noOrdersText}
                         </p>
                         <Link
                           href="/boutique"
                           className="inline-flex items-center space-x-2 bg-primary text-white px-5 py-2.5 rounded-xl text-xs font-bold mt-4 shadow-md shadow-primary/20"
                         >
                           <ShoppingBag className="w-4 h-4" />
-                          <span>Faire mes achats sur la boutique</span>
+                          <span>{t.account.shopNow}</span>
                         </Link>
                       </div>
                     ) : (
@@ -970,14 +975,14 @@ function CompteContent() {
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border pb-3 gap-2">
                               <div>
-                                <span className="text-xs text-muted font-semibold">Commande N°</span>
+                                <span className="text-xs text-muted font-semibold">{t.account.orderNo}</span>
                                 <p className="text-sm font-extrabold text-foreground tracking-wide">
                                   #{ord.order_number}
                                 </p>
                               </div>
                               <div className="flex items-center space-x-3">
                                 <span className="text-xs text-muted">
-                                  Du {new Date(ord.created_at).toLocaleDateString("fr-FR")}
+                                  {fmt(t.account.dated, { date: new Date(ord.created_at).toLocaleDateString(dateLocale) })}
                                 </span>
                                 {getStatusBadge(ord.status, ord.status_label)}
                               </div>
@@ -999,7 +1004,7 @@ function CompteContent() {
 
                             <div className="pt-3 border-t border-border flex items-center justify-between">
                               <div>
-                                <span className="text-[11px] text-muted font-bold block">Montant Total</span>
+                                <span className="text-[11px] text-muted font-bold block">{t.account.totalAmount}</span>
                                 <span className="text-base font-black text-primary">
                                   {(ord.total_amount || 0).toLocaleString()} GNF
                                 </span>
@@ -1008,8 +1013,8 @@ function CompteContent() {
                                 onClick={() => setSelectedOrder(ord)}
                                 className="px-4 py-2 bg-card border border-border hover:border-primary text-foreground hover:text-primary rounded-xl text-xs font-bold transition-all flex items-center space-x-1"
                               >
-                                <span>Détails de la commande</span>
-                                <ChevronRight className="w-3.5 h-3.5" />
+                                <span>{t.account.orderDetails}</span>
+                                <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                               </button>
                             </div>
                           </div>
@@ -1022,7 +1027,7 @@ function CompteContent() {
                           total={ordersPager.total}
                           from={ordersPager.from}
                           to={ordersPager.to}
-                          itemLabel="commandes"
+                          itemLabel={t.pagination.orders}
                           className="!mt-6"
                         />
                       </div>
@@ -1036,25 +1041,25 @@ function CompteContent() {
                 <div className="space-y-6">
                   <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm">
                     <h2 className="text-xl font-display font-extrabold mb-1">
-                      Ma Liste de Souhaits
+                      {t.account.wishlistTitle}
                     </h2>
                     <p className="text-xs text-muted mb-6">
-                      Retrouvez tous les produits que vous avez mis en favoris.
+                      {t.account.wishlistText}
                     </p>
 
                     {wishlist.length === 0 ? (
                       <div className="text-center py-16 bg-background rounded-2xl border border-dashed border-border p-8">
                         <Heart className="w-12 h-12 text-muted mx-auto mb-3 opacity-40" />
-                        <h3 className="text-base font-bold text-foreground">Votre liste de souhaits est vide</h3>
+                        <h3 className="text-base font-bold text-foreground">{t.account.wishlistEmpty}</h3>
                         <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                          Ajoutez vos smartphones et équipements préférés à vos favoris en cliquant sur l&apos;icône de cœur dans la boutique.
+                          {t.account.wishlistEmptyText}
                         </p>
                         <Link
                           href="/boutique"
                           className="inline-flex items-center space-x-2 bg-primary text-white px-5 py-2.5 rounded-xl text-xs font-bold mt-4 shadow-md shadow-primary/20"
                         >
                           <ShoppingBag className="w-4 h-4" />
-                          <span>Explorer la Boutique</span>
+                          <span>{t.account.exploreShop}</span>
                         </Link>
                       </div>
                     ) : (
@@ -1076,8 +1081,9 @@ function CompteContent() {
                                 />
                                 <button
                                   onClick={() => toggleWishlist(prod)}
-                                  className="absolute top-2 right-2 p-2 rounded-full bg-red-500 text-white shadow-md hover:scale-110 transition-transform"
-                                  title="Retirer des favoris"
+                                  className="absolute top-2 end-2 p-2 rounded-full bg-red-500 text-white shadow-md hover:scale-110 transition-transform"
+                                  title={t.account.removeFavorite}
+                                  aria-label={t.account.removeFavorite}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1090,7 +1096,7 @@ function CompteContent() {
                                   </span>
                                 )}
                                 <h4 className="text-sm font-bold text-foreground line-clamp-1">
-                                  {prod.name || "Produit"}
+                                  {prod.name || t.account.productFallback}
                                 </h4>
                                 <p className="text-sm font-black text-primary">
                                   {(prod.price || 0).toLocaleString()} {prod.currency || "GNF"}
@@ -1102,7 +1108,7 @@ function CompteContent() {
                                 className="w-full py-2.5 bg-primary/10 hover:bg-primary text-primary hover:text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-2"
                               >
                                 <ShoppingBag className="w-3.5 h-3.5" />
-                                <span>Ajouter au panier</span>
+                                <span>{t.account.addToCart}</span>
                               </button>
                             </div>
                           );
@@ -1130,10 +1136,10 @@ function CompteContent() {
                     <div className="flex items-center justify-between mb-6">
                       <div>
                         <h2 className="text-xl font-display font-extrabold">
-                          Mes Adresses de Livraison
+                          {t.account.addressesTitle}
                         </h2>
                         <p className="text-xs text-muted">
-                          Gérez vos adresses enregistrées pour accélérer vos commandes.
+                          {t.account.addressesText}
                         </p>
                       </div>
 
@@ -1141,7 +1147,7 @@ function CompteContent() {
                         onClick={() => {
                           setEditingAddress(null);
                           setAddressForm({
-                            title: "Domicile",
+                            title: t.account.defaultAddressTitle,
                             full_name: user.full_name || "",
                             phone: user.customer?.phone || "",
                             address: "",
@@ -1153,21 +1159,21 @@ function CompteContent() {
                         className="bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-primary/20 transition-all flex items-center space-x-1.5"
                       >
                         <Plus className="w-4 h-4" />
-                        <span>Ajouter une adresse</span>
+                        <span>{t.account.addAddress}</span>
                       </button>
                     </div>
 
                     {addressesLoading ? (
                       <div className="py-16 text-center">
                         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                        <p className="text-xs text-muted">Chargement des adresses...</p>
+                        <p className="text-xs text-muted">{t.account.loadingAddresses}</p>
                       </div>
                     ) : addresses.length === 0 ? (
                       <div className="text-center py-16 bg-background rounded-2xl border border-dashed border-border p-8">
                         <MapPin className="w-12 h-12 text-muted mx-auto mb-3 opacity-40" />
-                        <h3 className="text-base font-bold text-foreground">Aucune adresse enregistrée</h3>
+                        <h3 className="text-base font-bold text-foreground">{t.account.noAddresses}</h3>
                         <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                          Ajoutez une adresse de livraison pour simplifier la validation de vos futurs paniers.
+                          {t.account.noAddressesText}
                         </p>
                       </div>
                     ) : (
@@ -1182,11 +1188,11 @@ function CompteContent() {
                             <div className="space-y-2 mb-4">
                               <div className="flex items-center justify-between">
                                 <span className="text-xs font-black uppercase tracking-wider text-primary">
-                                  {addr.title || "Adresse"}
+                                  {addr.title || t.account.addressFallback}
                                 </span>
                                 {addr.is_default && (
                                   <span className="text-[10px] bg-primary text-white px-2.5 py-0.5 rounded-full font-bold">
-                                    Par défaut
+                                    {t.account.default}
                                   </span>
                                 )}
                               </div>
@@ -1203,10 +1209,10 @@ function CompteContent() {
                                   onClick={() => handleSetDefaultAddress(addr.id)}
                                   className="text-primary font-bold hover:underline"
                                 >
-                                  Définir par défaut
+                                  {t.account.setDefault}
                                 </button>
                               )}
-                              <div className="flex items-center space-x-2 ml-auto">
+                              <div className="flex items-center space-x-2 ms-auto">
                                 <button
                                   onClick={() => {
                                     setEditingAddress(addr);
@@ -1221,14 +1227,16 @@ function CompteContent() {
                                     setShowAddressModal(true);
                                   }}
                                   className="p-1.5 text-muted hover:text-primary transition-colors"
-                                  title="Modifier"
+                                  title={t.account.edit}
+                                  aria-label={t.account.edit}
                                 >
                                   <Edit3 className="w-4 h-4" />
                                 </button>
                                 <button
                                   onClick={() => handleDeleteAddress(addr.id)}
                                   className="p-1.5 text-muted hover:text-red-500 transition-colors"
-                                  title="Supprimer"
+                                  title={t.account.delete}
+                                  aria-label={t.account.delete}
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
@@ -1247,10 +1255,10 @@ function CompteContent() {
                 <div className="space-y-6">
                   <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm">
                     <h2 className="text-xl font-display font-extrabold mb-1">
-                      Sécurité & Mot de Passe
+                      {t.account.securityTitle}
                     </h2>
                     <p className="text-xs text-muted mb-6">
-                      Modifiez votre mot de passe pour protéger votre compte.
+                      {t.account.securityText}
                     </p>
 
                     {pwdError && (
@@ -1263,7 +1271,7 @@ function CompteContent() {
                     <form onSubmit={handleChangePassword} className="space-y-4 max-w-lg">
                       <div className="space-y-1.5">
                         <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                          Mot de passe actuel
+                          {t.account.currentPassword}
                         </label>
                         <PasswordInput
                           autoComplete="current-password"
@@ -1271,13 +1279,13 @@ function CompteContent() {
                           placeholder="••••••••"
                           value={pwdData.current_password}
                           onChange={(e) => { setPwdData({ ...pwdData, current_password: e.target.value }); setPwdError(null); }}
-                          className="w-full pl-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                          className="w-full ps-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                         />
                       </div>
 
                       <div className="space-y-1.5">
                         <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                          Nouveau mot de passe
+                          {t.account.newPassword}
                         </label>
                         <PasswordInput
                           autoComplete="new-password"
@@ -1285,13 +1293,13 @@ function CompteContent() {
                           placeholder="••••••••"
                           value={pwdData.new_password}
                           onChange={(e) => { setPwdData({ ...pwdData, new_password: e.target.value }); setPwdError(null); }}
-                          className="w-full pl-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                          className="w-full ps-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                         />
                       </div>
 
                       <div className="space-y-1.5">
                         <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                          Confirmer le nouveau mot de passe
+                          {t.account.confirmNewPassword}
                         </label>
                         <PasswordInput
                           autoComplete="new-password"
@@ -1299,7 +1307,7 @@ function CompteContent() {
                           placeholder="••••••••"
                           value={pwdData.confirm_password}
                           onChange={(e) => { setPwdData({ ...pwdData, confirm_password: e.target.value }); setPwdError(null); }}
-                          className="w-full pl-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                          className="w-full ps-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                         />
                       </div>
 
@@ -1312,7 +1320,7 @@ function CompteContent() {
                           {pwdSaving ? (
                             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                           ) : (
-                            <span>Changer le mot de passe</span>
+                            <span>{t.account.changePassword}</span>
                           )}
                         </button>
                       </div>
@@ -1331,13 +1339,13 @@ function CompteContent() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-200">
             <h3 className="text-lg font-display font-extrabold text-foreground mb-4">
-              {editingAddress ? "Modifier l'adresse" : "Nouvelle adresse de livraison"}
+              {editingAddress ? t.account.editAddress : t.account.newAddress}
             </h3>
 
             <form onSubmit={handleSaveAddress} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-1">
-                  Intitulé (ex: Domicile, Bureau, Famille)
+                  {t.account.addressLabel}
                 </label>
                 <input
                   type="text"
@@ -1350,7 +1358,7 @@ function CompteContent() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-1">
-                  Nom du destinataire
+                  {t.account.recipientName}
                 </label>
                 <input
                   type="text"
@@ -1363,7 +1371,7 @@ function CompteContent() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-1">
-                  Téléphone du destinataire
+                  {t.account.recipientPhone}
                 </label>
                 <input
                   type="tel"
@@ -1376,7 +1384,7 @@ function CompteContent() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-1">
-                  Ville / Commune
+                  {t.account.city}
                 </label>
                 <input
                   type="text"
@@ -1389,7 +1397,7 @@ function CompteContent() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-1">
-                  Adresse détaillée / Repères
+                  {t.account.detailedAddress}
                 </label>
                 <input
                   type="text"
@@ -1409,7 +1417,7 @@ function CompteContent() {
                   className="w-4 h-4 rounded text-primary focus:ring-primary border-border"
                 />
                 <label htmlFor="is_default_check" className="text-xs font-bold text-foreground">
-                  Définir comme adresse principale par défaut
+                  {t.account.makeDefault}
                 </label>
               </div>
 
@@ -1419,13 +1427,13 @@ function CompteContent() {
                   onClick={() => setShowAddressModal(false)}
                   className="px-4 py-2.5 border border-border rounded-xl text-xs font-bold hover:bg-foreground/5"
                 >
-                  Annuler
+                  {t.account.cancel}
                 </button>
                 <button
                   type="submit"
                   className="bg-primary hover:bg-primary-hover text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-primary/20"
                 >
-                  Enregistrer
+                  {t.account.save}
                 </button>
               </div>
             </form>
@@ -1440,14 +1448,18 @@ function CompteContent() {
             <div className="flex items-center justify-between border-b border-border pb-4 mb-4">
               <div>
                 <h3 className="text-lg font-display font-extrabold text-foreground">
-                  Commande #{selectedOrder.order_number}
+                  {fmt(t.account.orderTitle, { number: selectedOrder.order_number })}
                 </h3>
                 <p className="text-xs text-muted">
-                  Du {new Date(selectedOrder.created_at).toLocaleDateString("fr-FR")} à {new Date(selectedOrder.created_at).toLocaleTimeString("fr-FR")}
+                  {fmt(t.account.orderDateTime, {
+                    date: new Date(selectedOrder.created_at).toLocaleDateString(dateLocale),
+                    time: new Date(selectedOrder.created_at).toLocaleTimeString(dateLocale),
+                  })}
                 </p>
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
+                aria-label={t.account.close}
                 className="p-2 rounded-full hover:bg-foreground/10 text-muted hover:text-foreground"
               >
                 <XCircle className="w-5 h-5" />
@@ -1457,28 +1469,28 @@ function CompteContent() {
             <div className="space-y-4 text-xs">
               <div className="bg-background rounded-2xl p-4 border border-border space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-muted">Statut de la commande:</span>
+                  <span className="text-muted">{t.account.orderStatus}</span>
                   {getStatusBadge(selectedOrder.status, selectedOrder.status_label)}
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted">Mode de paiement:</span>
-                  <span className="font-bold text-foreground capitalize">{selectedOrder.payment_method || "Espèces à la livraison"}</span>
+                  <span className="text-muted">{t.account.paymentMethod}</span>
+                  <span className="font-bold text-foreground capitalize">{(t.account.paymentMethods as Record<string, string>)[selectedOrder.payment_method] || selectedOrder.payment_method || t.account.cashOnDelivery}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted">Statut du paiement:</span>
-                  <span className="font-bold text-foreground capitalize">{selectedOrder.payment_status || "Non payé"}</span>
+                  <span className="text-muted">{t.account.paymentStatusLabel}</span>
+                  <span className="font-bold text-foreground capitalize">{(t.account.paymentStatus as Record<string, string>)[selectedOrder.payment_status || "non_paye"] || selectedOrder.payment_status}</span>
                 </div>
               </div>
 
               <div>
-                <h4 className="font-bold text-foreground uppercase tracking-wider mb-2">Adresse de livraison</h4>
+                <h4 className="font-bold text-foreground uppercase tracking-wider mb-2">{t.account.shippingAddress}</h4>
                 <p className="bg-background rounded-xl p-3 border border-border text-muted">
-                  {selectedOrder.shipping_address || "Non spécifiée"}
+                  {selectedOrder.shipping_address || t.account.notSpecified}
                 </p>
               </div>
 
               <div>
-                <h4 className="font-bold text-foreground uppercase tracking-wider mb-2">Articles commandés</h4>
+                <h4 className="font-bold text-foreground uppercase tracking-wider mb-2">{t.account.orderedItems}</h4>
                 <div className="bg-background rounded-xl border border-border divide-y divide-border">
                   {selectedOrder.items.map((it: any) => (
                     <div key={it.id} className="p-3 flex items-center justify-between">
@@ -1493,7 +1505,7 @@ function CompteContent() {
               </div>
 
               <div className="pt-2 flex items-center justify-between text-sm border-t border-border">
-                <span className="font-extrabold text-foreground">Total de la commande:</span>
+                <span className="font-extrabold text-foreground">{t.account.orderTotal}</span>
                 <span className="font-black text-primary text-base">{(selectedOrder.total_amount || 0).toLocaleString()} GNF</span>
               </div>
             </div>
@@ -1503,7 +1515,7 @@ function CompteContent() {
                 onClick={() => setSelectedOrder(null)}
                 className="bg-primary text-white px-5 py-2.5 rounded-xl text-xs font-bold"
               >
-                Fermer
+                {t.account.close}
               </button>
             </div>
           </div>
@@ -1517,8 +1529,9 @@ function CompteContent() {
 }
 
 export default function ComptePage() {
+  const { t } = useI18n();
   return (
-    <React.Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-foreground font-bold">Chargement...</div>}>
+    <React.Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-foreground font-bold">{t.common.loading}</div>}>
       <CompteContent />
     </React.Suspense>
   );

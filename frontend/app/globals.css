@@ -50,6 +50,12 @@
   --font-display: var(--font-poppins), sans-serif;
 }
 
+/* Version arabe : police adaptée (Cairo) pour le texte courant et les titres */
+html[lang="ar"] {
+  --font-sans: var(--font-cairo), var(--font-inter), sans-serif;
+  --font-display: var(--font-cairo), var(--font-poppins), sans-serif;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);

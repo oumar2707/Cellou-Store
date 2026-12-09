@@ -38,6 +38,7 @@ import { useSiteSettings } from "../components/SiteSettingsContext";
 import { useCart } from "../components/CartContext";
 import { getActiveBanners, getCategories, getProducts, getTestimonials } from "../utils/api";
 import { STORE, telHref, telegramHref, whatsappHref } from "../utils/site";
+import { useI18n, fmt } from "../components/LanguageContext";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const PLACEHOLDER_IMAGE = "/brand/product-placeholder.svg";
@@ -48,13 +49,14 @@ const hd = (id: string, w = 1920) => `https://images.unsplash.com/photo-${id}?w=
 const srcSetOf = (src: string) =>
   [640, 1080, 1600, 2400].map((w) => `${src.replace(/w=\d+/, `w=${w}`)} ${w}w`).join(", ");
 
+// Le texte alternatif de chaque photo est dans le dictionnaire (t.home.heroAlts), dans le même ordre.
 const HERO_SLIDES = [
-  { src: hd("1512499617640-c74ae3a79d37"), alt: "Smartphone allumé sur fond de néons bleus" },
-  { src: hd("1491933382434-500287f9b54b"), alt: "Smartphone, montre connectée et ordinateur" },
-  { src: hd("1619134778706-7015533a6150"), alt: "Montre homme au cadran bleu" },
-  { src: hd("1572635196237-14b3f281503f"), alt: "Lunettes de soleil noires" },
-  { src: hd("1610945265064-0e34e5519bbf"), alt: "Smartphone Samsung Galaxy" },
-  { src: hd("1517336714731-489689fd1ca8"), alt: "Ordinateur portable éclairé" },
+  { src: hd("1512499617640-c74ae3a79d37") },
+  { src: hd("1491933382434-500287f9b54b") },
+  { src: hd("1619134778706-7015533a6150") },
+  { src: hd("1572635196237-14b3f281503f") },
+  { src: hd("1610945265064-0e34e5519bbf") },
+  { src: hd("1517336714731-489689fd1ca8") },
 ];
 
 /** Photo et icône de chaque rayon */
@@ -72,12 +74,8 @@ function categoryVisual(slug: string) {
 
 const NEW_SHELVES = ["montres", "lunettes", "casquettes", "sacs-et-divers"];
 
-const STRENGTHS = [
-  { Icon: ShieldCheck, title: "Qualité garantie", text: "Des produits vérifiés avant chaque vente." },
-  { Icon: BadgePercent, title: "Prix abordables", text: "Les meilleurs prix du Marché Central." },
-  { Icon: HeartHandshake, title: "Accueil chaleureux", text: "Une équipe à votre écoute, 7 jours sur 7." },
-  { Icon: Headphones, title: "Service professionnel", text: "Conseils et assistance avant et après l'achat." },
-];
+// Icônes des atouts ; titres et textes dans le dictionnaire (t.home.strengths), dans le même ordre.
+const STRENGTH_ICONS = [ShieldCheck, BadgePercent, HeartHandshake, Headphones];
 
 /** Apparition douce au défilement */
 const reveal = {
@@ -90,6 +88,7 @@ const reveal = {
 function ProductCard({ prod, index = 0, compact = false }: { prod: any; index?: number; compact?: boolean }) {
   const site = useSiteSettings();
   const { addToCart } = useCart();
+  const { t } = useI18n();
   const imageUrl = prod.images?.[0]?.url || PLACEHOLDER_IMAGE;
   const discounted = prod.compare_at_price && prod.compare_at_price > prod.price;
   const out = (prod.stock_quantity ?? 0) <= 0;
@@ -114,12 +113,12 @@ function ProductCard({ prod, index = 0, compact = false }: { prod: any; index?: 
         />
         <span className="absolute inset-0 bg-gradient-to-t from-secondary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         {discounted && (
-          <span className="absolute top-3 left-3 inline-flex items-center gap-1 bg-primary text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg">
-            <Tag className="w-3 h-3" aria-hidden="true" /> Promo
+          <span className="absolute top-3 start-3 inline-flex items-center gap-1 bg-primary text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg">
+            <Tag className="w-3 h-3" aria-hidden="true" /> {t.productCard.promo}
           </span>
         )}
         {prod.category?.name && (
-          <span className="absolute top-3 right-3 bg-white/90 dark:bg-secondary/90 text-foreground text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur">
+          <span className="absolute top-3 end-3 bg-white/90 dark:bg-secondary/90 text-foreground text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur">
             {prod.category.name}
           </span>
         )}
@@ -135,7 +134,7 @@ function ProductCard({ prod, index = 0, compact = false }: { prod: any; index?: 
               {prod.price.toLocaleString("fr-FR")} {prod.currency}
             </span>
             {discounted && (
-              <span className="ml-2 text-xs text-muted line-through">
+              <span className="ms-2 text-xs text-muted line-through">
                 {prod.compare_at_price.toLocaleString("fr-FR")}
               </span>
             )}
@@ -149,13 +148,13 @@ function ProductCard({ prod, index = 0, compact = false }: { prod: any; index?: 
             className="inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-hover text-white py-2.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ShoppingCart className="w-3.5 h-3.5" aria-hidden="true" />
-            {out ? "Épuisé" : "Ajouter"}
+            {out ? t.productCard.soldOut : t.productCard.add}
           </button>
           <a
-            href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, je suis intéressé(e) par « ${prod.name} » (${prod.price.toLocaleString("fr-FR")} GNF).`)}
+            href={whatsappHref(site.whatsapp, fmt(t.whatsapp.interestedMessage, { store: STORE.name, product: prod.name, price: prod.price.toLocaleString("fr-FR") }))}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Commander ${prod.name} sur WhatsApp`}
+            aria-label={fmt(t.whatsapp.orderOnWhatsapp, { product: prod.name })}
             className="inline-flex items-center justify-center w-10 bg-[#25D366] hover:bg-[#1ebe5b] text-white rounded-xl transition-colors"
           >
             <WhatsAppIcon className="w-[18px] h-[18px]" />
@@ -168,6 +167,7 @@ function ProductCard({ prod, index = 0, compact = false }: { prod: any; index?: 
 
 export default function Home() {
   const site = useSiteSettings();
+  const { t } = useI18n();
   const reduceMotion = useReducedMotion();
   const [slide, setSlide] = useState(0);
   const [featured, setFeatured] = useState<any[]>([]);
@@ -237,7 +237,7 @@ export default function Home() {
 
   const shelfNames = categories.length > 0
     ? categories.map((c: any) => c.name)
-    : ["Téléphones", "Accessoires", "Montres", "Lunettes", "Casquettes", "Sacs & Divers"];
+    : t.home.defaultShelves;
 
   return (
     <>
@@ -261,7 +261,7 @@ export default function Home() {
                 src={s.src}
                 srcSet={srcSetOf(s.src)}
                 sizes="100vw"
-                alt={s.alt}
+                alt={t.home.heroAlts[i]}
                 loading={i === 0 ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : "low"}
                 decoding="async"
@@ -270,7 +270,7 @@ export default function Home() {
             </div>
           ))}
           {/* Voile bleu marine pour la lisibilité du texte */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-secondary via-secondary/85 to-secondary/30" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r rtl:bg-gradient-to-l from-secondary via-secondary/85 to-secondary/30" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-secondary/80 via-transparent to-transparent" />
           <div aria-hidden="true" className="absolute -top-32 -left-32 w-96 h-96 bg-primary/40 rounded-full blur-3xl -z-10 animate-float-slow" />
 
@@ -280,20 +280,17 @@ export default function Home() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: "easeOut" }}
-                className="space-y-6 text-center lg:text-left"
+                className="space-y-6 text-center lg:text-start"
               >
-                <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase">
-                  <MapPin className="w-3.5 h-3.5 text-accent" aria-hidden="true" /> Votre boutique de confiance à {STORE.city}
-                </span>
                 <h1 className="text-5xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight leading-[1.05]">
                   Cellou <span className="text-accent">Store</span>
-                  <span className="block mt-3 text-2xl sm:text-3xl lg:text-4xl bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-100 to-accent">
-                    {STORE.slogan}
+                  <span className="block mt-3 text-2xl sm:text-3xl lg:text-4xl bg-clip-text text-transparent bg-gradient-to-r rtl:bg-gradient-to-l from-white via-blue-100 to-accent">
+                    {t.store.slogan}
                   </span>
                 </h1>
                 <p className="text-blue-100 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  Téléphones, accessoires, montres, lunettes, casquettes et sacs au Marché Central, en face d&apos;OraBank.
-                  <strong className="text-white"> Le meilleur choix, près de chez vous !</strong>
+                  {t.home.heroText}
+                  <strong className="text-white"> {t.home.heroStrong}</strong>
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
@@ -303,15 +300,15 @@ export default function Home() {
                       className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white hover:bg-primary-hover px-8 py-4 rounded-2xl font-bold shadow-xl shadow-primary/40 transition-colors"
                     >
                       <ShoppingBag className="w-5 h-5" aria-hidden="true" />
-                      Voir la boutique
+                      {t.home.seeShop}
                     </Link>
                   </motion.div>
                 </div>
 
                 <ul className="flex flex-wrap justify-center lg:justify-start gap-3 pt-4 text-sm">
-                  {["Ouvert 7j/7", "Prix en GNF", "Retrait gratuit en boutique"].map((t) => (
-                    <li key={t} className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-accent" aria-hidden="true" /> {t}
+                  {[t.home.open7].map((label) => (
+                    <li key={label} className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-accent" aria-hidden="true" /> {label}
                     </li>
                   ))}
                 </ul>
@@ -349,14 +346,14 @@ export default function Home() {
           </div>
 
           {/* Indicateurs du diaporama */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2" role="tablist" aria-label="Images du diaporama">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2" role="tablist" aria-label={t.home.slidesAria}>
             {HERO_SLIDES.map((s, i) => (
               <button
                 key={s.src}
                 type="button"
                 role="tab"
                 aria-selected={i === slide}
-                aria-label={`Image ${i + 1} : ${s.alt}`}
+                aria-label={fmt(t.home.slideAria, { n: i + 1, alt: t.home.heroAlts[i] })}
                 onClick={() => setSlide(i)}
                 className={`h-2 rounded-full transition-all duration-500 ${i === slide ? "w-8 bg-accent" : "w-2 bg-white/50 hover:bg-white"}`}
               />
@@ -365,7 +362,7 @@ export default function Home() {
         </section>
 
         {/* ================= Bandeau défilant des rayons ================= */}
-        <div className="bg-primary text-white py-3 overflow-hidden pause-on-hover" aria-label="Nos rayons">
+        <div className="bg-primary text-white py-3 overflow-hidden pause-on-hover" aria-label={t.home.shelvesAria}>
           <div className="flex w-max animate-marquee">
             {[0, 1].map((dup) => (
               <ul key={dup} className="flex shrink-0 items-center" aria-hidden={dup === 1}>
@@ -382,13 +379,13 @@ export default function Home() {
 
         {/* ================= Bannières de l'admin ================= */}
         {banners.length > 0 && (
-          <section aria-label="Offres du moment" className="pt-10 bg-background">
+          <section aria-label={t.home.offersAria} className="pt-10 bg-background">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-4">
               {banners.slice(0, 2).map((b) => {
                 const content = (
                   <motion.div {...reveal} whileHover={{ y: -6 }} className="relative overflow-hidden rounded-3xl border border-border aspect-[16/7] bg-secondary">
                     <img src={b.image_url} alt={b.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                    <span className="absolute bottom-3 left-3 bg-secondary/85 text-white text-sm font-bold px-3 py-1.5 rounded-xl">
+                    <span className="absolute bottom-3 start-3 bg-secondary/85 text-white text-sm font-bold px-3 py-1.5 rounded-xl">
                       {b.title}
                     </span>
                   </motion.div>
@@ -406,9 +403,11 @@ export default function Home() {
         {/* ================= Nos atouts ================= */}
         <section className="py-12 sm:py-16 bg-background">
           <ul className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-            {STRENGTHS.map(({ Icon, title, text }, i) => (
+            {t.home.strengths.map(({ title, text }, i) => {
+              const Icon = STRENGTH_ICONS[i];
+              return (
               <motion.li
-                key={title}
+                key={i}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -422,7 +421,8 @@ export default function Home() {
                 <h2 className="font-bold text-sm sm:text-base mt-4">{title}</h2>
                 <p className="text-muted text-xs sm:text-sm mt-1 leading-relaxed">{text}</p>
               </motion.li>
-            ))}
+              );
+            })}
           </ul>
         </section>
 
@@ -432,13 +432,13 @@ export default function Home() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div {...reveal} className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
                 <div>
-                  <p className="text-primary text-sm font-bold tracking-wider uppercase">Nos rayons</p>
+                  <p className="text-primary text-sm font-bold tracking-wider uppercase">{t.home.shelvesKicker}</p>
                   <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">
-                    Que recherchez-vous aujourd&apos;hui ?
+                    {t.home.shelvesTitle}
                   </h2>
                 </div>
                 <Link href="/boutique" className="flex items-center text-primary text-sm font-bold hover:underline">
-                  Tout le catalogue <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
+                  {t.home.allCatalog} <ArrowRight className="w-4 h-4 ms-1 rtl:rotate-180" aria-hidden="true" />
                 </Link>
               </motion.div>
 
@@ -474,7 +474,7 @@ export default function Home() {
                           </span>
                           <span className="block font-display font-bold text-base sm:text-xl leading-tight">{cat.name}</span>
                           <span className="mt-1 inline-flex items-center text-xs font-semibold text-blue-100 group-hover:text-white">
-                            Découvrir <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                            {t.home.discover} <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden="true" />
                           </span>
                         </span>
                       </Link>
@@ -492,26 +492,26 @@ export default function Home() {
             <motion.div {...reveal} className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-10">
               <div>
                 <p className="inline-flex items-center gap-1.5 text-primary text-sm font-bold tracking-wider uppercase">
-                  <Sparkles className="w-4 h-4" aria-hidden="true" /> Nouveautés
+                  <Sparkles className="w-4 h-4" aria-hidden="true" /> {t.home.newKicker}
                 </p>
-                <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Nouveaux arrivages en boutique</h2>
-                <p className="text-muted text-sm mt-2">Montres, lunettes, casquettes et sacs arrivés récemment en boutique.</p>
+                <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">{t.home.newTitle}</h2>
+                <p className="text-muted text-sm mt-2">{t.home.newText}</p>
               </div>
               <Link href="/boutique" className="flex items-center text-primary text-sm font-bold hover:underline">
-                Voir toute la boutique <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
+                {t.home.seeWholeShop} <ArrowRight className="w-4 h-4 ms-1 rtl:rotate-180" aria-hidden="true" />
               </Link>
             </motion.div>
 
             {loading ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6" aria-busy="true" aria-label="Chargement des produits">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6" aria-busy="true" aria-label={t.home.loadingProducts}>
                 {Array.from({ length: 8 }).map((_, idx) => (
                   <div key={idx} className="aspect-[3/4] rounded-3xl bg-background border border-border animate-pulse" />
                 ))}
               </div>
             ) : arrivals.length === 0 && featured.length === 0 ? (
               <div className="text-center bg-background border border-border rounded-3xl p-8 space-y-3">
-                <p className="font-bold">Le catalogue est momentanément indisponible.</p>
-                <p className="text-sm text-muted">Réessayez dans un instant, ou contactez-nous directement :</p>
+                <p className="font-bold">{t.home.catalogUnavailable}</p>
+                <p className="text-sm text-muted">{t.home.retryOrContact}</p>
                 <a href={telHref(site.phone)} className="inline-flex items-center gap-2 text-primary font-bold">
                   <Phone className="w-4 h-4" aria-hidden="true" /> {site.phone}
                 </a>
@@ -541,8 +541,8 @@ export default function Home() {
         {featured.length > 0 && (
           <section className="py-14 sm:py-20 bg-background overflow-hidden">
             <motion.div {...reveal} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-              <p className="text-primary text-sm font-bold tracking-wider uppercase">À la une</p>
-              <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Les plus demandés</h2>
+              <p className="text-primary text-sm font-bold tracking-wider uppercase">{t.home.featuredKicker}</p>
+              <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">{t.home.featuredTitle}</h2>
             </motion.div>
             <div className="pause-on-hover">
               <div className="flex w-max gap-4 sm:gap-6 animate-marquee-slow px-4">
@@ -561,8 +561,8 @@ export default function Home() {
           <section className="py-14 sm:py-20 bg-card border-y border-border">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div {...reveal} className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-                <p className="text-primary text-sm font-bold tracking-wider uppercase">Témoignages</p>
-                <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">Ce que disent nos clients</h2>
+                <p className="text-primary text-sm font-bold tracking-wider uppercase">{t.home.testimonialsKicker}</p>
+                <h2 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight mt-2">{t.home.testimonialsTitle}</h2>
               </motion.div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8">
                 {testimonials.slice(0, 6).map((test, i) => (
@@ -575,7 +575,7 @@ export default function Home() {
                     whileHover={{ y: -6 }}
                     className="bg-background border border-border p-6 rounded-3xl shadow-sm"
                   >
-                    <div className="flex gap-1 mb-4" aria-label={`${test.rating} sur 5`}>
+                    <div className="flex gap-1 mb-4" aria-label={fmt(t.home.ratingAria, { n: test.rating })}>
                       {Array.from({ length: Math.max(0, Math.min(5, test.rating || 0)) }).map((_, k) => (
                         <Star key={k} className="w-4 h-4 text-amber-400 fill-amber-400" aria-hidden="true" />
                       ))}
@@ -608,29 +608,29 @@ export default function Home() {
               <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-secondary via-secondary/90 to-primary/70" />
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10 items-center">
                 <div className="space-y-6">
-                  <h2 className="text-2xl sm:text-4xl font-display font-extrabold">Venez nous rendre visite</h2>
+                  <h2 className="text-2xl sm:text-4xl font-display font-extrabold">{t.home.visitTitle}</h2>
                   <p className="text-blue-100 text-sm md:text-base leading-relaxed">
-                    Toute l&apos;équipe de {STORE.name} vous accueille au Marché Central de {STORE.city}. {STORE.tagline}
+                    {fmt(t.home.visitText, { store: STORE.name, city: STORE.city })} {t.store.tagline}
                   </p>
                   <ul className="space-y-4">
                     <li className="flex items-start gap-3.5">
                       <MapPin className="w-5 h-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h3 className="font-bold text-sm">Adresse</h3>
+                        <h3 className="font-bold text-sm">{t.home.address}</h3>
                         <p className="text-blue-100 text-sm mt-0.5">{site.address}</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-3.5">
                       <Clock className="w-5 h-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h3 className="font-bold text-sm">Horaires</h3>
+                        <h3 className="font-bold text-sm">{t.home.hours}</h3>
                         <p className="text-blue-100 text-sm mt-0.5">{site.hours}</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-3.5">
                       <Phone className="w-5 h-5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <h3 className="font-bold text-sm">Téléphone</h3>
+                        <h3 className="font-bold text-sm">{t.home.phone}</h3>
                         <p className="text-sm mt-0.5 flex flex-col">
                           {[site.phone, site.phoneSecondary].filter(Boolean).map((p) => (
                             <a key={p} href={telHref(p)} className="text-blue-100 hover:text-white">{p}</a>
@@ -644,11 +644,11 @@ export default function Home() {
                 <div className="space-y-5">
                 <StoreMap className="h-64 sm:h-80" />
                 <div className="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 text-center space-y-4">
-                  <h3 className="text-lg font-bold">Une question sur un produit ?</h3>
-                  <p className="text-blue-100 text-sm">Écrivez-nous sur WhatsApp, sur Telegram ou via le formulaire de contact.</p>
+                  <h3 className="text-lg font-bold">{t.home.questionTitle}</h3>
+                  <p className="text-blue-100 text-sm">{t.home.questionText}</p>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                     <a
-                      href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, j'ai une question.`)}
+                      href={whatsappHref(site.whatsapp, fmt(t.whatsapp.questionMessage, { store: STORE.name }))}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white px-6 py-3 rounded-2xl text-sm font-bold"
@@ -667,7 +667,7 @@ export default function Home() {
                       href="/contact"
                       className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-2xl text-sm font-bold"
                     >
-                      Formulaire de contact
+                      {t.home.contactForm}
                     </Link>
                   </div>
                 </div>

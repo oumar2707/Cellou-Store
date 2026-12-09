@@ -24,11 +24,13 @@ import { useCart } from "../../components/CartContext";
 import { apiErrorMessage } from "../../utils/errors";
 import { useSiteSettings } from "../../components/SiteSettingsContext";
 import { STORE, whatsappHref } from "../../utils/site";
+import { useI18n, fmt } from "../../components/LanguageContext";
 
 export default function CommanderPage() {
   const { user, token } = useAuth();
   const { cart, finalAmount, clearCart, coupon } = useCart();
   const site = useSiteSettings();
+  const { t } = useI18n();
 
   const [step, setStep] = useState<number>(1);
 
@@ -40,7 +42,7 @@ export default function CommanderPage() {
   });
 
   const [shippingAddress, setShippingAddress] = useState({
-    title: "Livraison à domicile",
+    title: t.checkout.defaultAddressTitle,
     address: "",
     city: STORE.city as string,
     additional_info: ""
@@ -64,7 +66,7 @@ export default function CommanderPage() {
       });
       if (user.customer?.address) {
         setShippingAddress({
-          title: "Adresse du compte",
+          title: t.checkout.accountAddressTitle,
           address: user.customer.address,
           city: user.customer.city || STORE.city,
           additional_info: ""
@@ -142,7 +144,7 @@ export default function CommanderPage() {
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(apiErrorMessage(errData.detail, "Erreur lors de la validation de la commande."));
+        throw new Error(apiErrorMessage(errData.detail, t.checkout.orderError));
       }
 
       const orderData = await res.json();
@@ -165,15 +167,15 @@ export default function CommanderPage() {
             <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto">
               <ShoppingBag className="w-8 h-8" />
             </div>
-            <h2 className="text-xl font-bold text-foreground">Votre panier est vide</h2>
+            <h2 className="text-xl font-bold text-foreground">{t.cart.empty}</h2>
             <p className="text-xs text-muted">
-              Veuillez ajouter des articles à votre panier avant de passer une commande.
+              {t.checkout.emptyText}
             </p>
             <Link
               href="/boutique"
               className="inline-flex items-center space-x-2 bg-primary text-white px-6 py-3 rounded-xl text-xs font-bold shadow-md shadow-primary/20"
             >
-              <span>Accéder à la boutique</span>
+              <span>{t.checkout.goToShop}</span>
             </Link>
           </div>
         </main>
@@ -183,10 +185,10 @@ export default function CommanderPage() {
   }
 
   const stepsList = [
-    { num: 1, label: "Vos Informations", icon: User },
-    { num: 2, label: "Adresse de Livraison", icon: MapPin },
-    { num: 3, label: "Paiement", icon: CreditCard },
-    { num: 4, label: "Confirmation", icon: CheckCircle2 }
+    { num: 1, label: t.checkout.steps[0], icon: User },
+    { num: 2, label: t.checkout.steps[1], icon: MapPin },
+    { num: 3, label: t.checkout.steps[2], icon: CreditCard },
+    { num: 4, label: t.checkout.steps[3], icon: CheckCircle2 }
   ];
 
   return (
@@ -198,7 +200,7 @@ export default function CommanderPage() {
           {/* Stepper Header */}
           <div className="mb-10">
             <div className="flex items-center justify-between max-w-2xl mx-auto relative">
-              <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-border -translate-y-1/2 z-0" />
+              <div className="absolute top-1/2 inset-x-0 h-0.5 bg-border -translate-y-1/2 z-0" />
               {stepsList.map((st) => {
                 const Icon = st.icon;
                 const isCurrent = step === st.num;
@@ -239,27 +241,27 @@ export default function CommanderPage() {
             <div className="max-w-2xl mx-auto bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
               <div>
                 <h2 className="text-xl font-display font-extrabold text-foreground">
-                  Étape 1 : Vos Coordonnées
+                  {t.checkout.step1Title}
                 </h2>
                 <p className="text-xs text-muted">
-                  Ces informations serviront au suivi de votre commande et à votre facture.
+                  {t.checkout.step1Text}
                 </p>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                    Nom et Prénom *
+                    {t.checkout.fullName}
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 absolute left-3.5 top-3.5 text-muted" />
+                    <User className="w-4 h-4 absolute start-3.5 top-3.5 text-muted" />
                     <input
                       type="text"
                       required
-                      placeholder="Mamadou Diallo"
+                      placeholder={t.checkout.namePlaceholder}
                       value={customerInfo.full_name}
                       onChange={(e) => setCustomerInfo({ ...customerInfo, full_name: e.target.value })}
-                      className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                      className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                     />
                   </div>
                 </div>
@@ -267,34 +269,34 @@ export default function CommanderPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                      Adresse Email *
+                      {t.checkout.email}
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-muted" />
+                      <Mail className="w-4 h-4 absolute start-3.5 top-3.5 text-muted" />
                       <input
                         type="email"
                         required
-                        placeholder="exemple@email.com"
+                        placeholder={t.checkout.emailPlaceholder}
                         value={customerInfo.email}
                         onChange={(e) => setCustomerInfo({ ...customerInfo, email: e.target.value })}
-                        className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                        className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
                     <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                      Numéro de Téléphone *
+                      {t.checkout.phone}
                     </label>
                     <div className="relative">
-                      <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-muted" />
+                      <Phone className="w-4 h-4 absolute start-3.5 top-3.5 text-muted" />
                       <input
                         type="tel"
                         required
                         placeholder="+224 6XX XX XX XX"
                         value={customerInfo.phone}
                         onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
-                        className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
+                        className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
                       />
                     </div>
                   </div>
@@ -306,14 +308,14 @@ export default function CommanderPage() {
                   href="/panier"
                   className="inline-flex items-center space-x-1.5 text-xs font-bold text-muted hover:text-primary"
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Retour au panier</span>
+                  <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                  <span>{t.checkout.backToCart}</span>
                 </Link>
 
                 <button
                   onClick={() => {
                     if (!customerInfo.full_name || !customerInfo.email || !customerInfo.phone) {
-                      setError("Veuillez remplir tous les champs obligatoires.");
+                      setError(t.checkout.requiredFields);
                       return;
                     }
                     setError(null);
@@ -321,8 +323,8 @@ export default function CommanderPage() {
                   }}
                   className="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl text-xs font-bold shadow-md shadow-primary/20 flex items-center space-x-2"
                 >
-                  <span>Continuer vers l&apos;adresse</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{t.checkout.toAddress}</span>
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
               </div>
             </div>
@@ -333,17 +335,17 @@ export default function CommanderPage() {
             <div className="max-w-2xl mx-auto bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
               <div>
                 <h2 className="text-xl font-display font-extrabold text-foreground">
-                  Étape 2 : Adresse de Livraison
+                  {t.checkout.step2Title}
                 </h2>
                 <p className="text-xs text-muted">
-                  Indiquez où vous souhaitez récupérer ou recevoir votre commande. Le retrait en boutique à {STORE.city} est gratuit ; pour une livraison, nous vous contactons pour en convenir.
+                  {fmt(t.checkout.step2Text, { city: STORE.city })}
                 </p>
               </div>
 
               {savedAddresses.length > 0 && (
                 <div className="space-y-3">
                   <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                    Sélectionner une adresse de votre compte :
+                    {t.checkout.selectSaved}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {savedAddresses.map((addr) => (
@@ -382,12 +384,12 @@ export default function CommanderPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                      Ville / Commune *
+                      {t.checkout.city}
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="Labé, Pita, Mamou..."
+                      placeholder={t.checkout.cityPlaceholder}
                       value={shippingAddress.city}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
                       className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
@@ -396,12 +398,12 @@ export default function CommanderPage() {
 
                   <div className="space-y-1.5">
                     <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                      Quartier / Avenue / N° Porte *
+                      {t.checkout.address}
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="Quartier, rue, point de repère..."
+                      placeholder={t.checkout.addressPlaceholder}
                       value={shippingAddress.address}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
                       className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
@@ -411,11 +413,11 @@ export default function CommanderPage() {
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-muted">
-                    Instructions / Repère de livraison (optionnel)
+                    {t.checkout.instructions}
                   </label>
                   <input
                     type="text"
-                    placeholder="En face de la station, portail bleu..."
+                    placeholder={t.checkout.instructionsPlaceholder}
                     value={shippingAddress.additional_info}
                     onChange={(e) => setShippingAddress({ ...shippingAddress, additional_info: e.target.value })}
                     className="w-full px-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none"
@@ -428,14 +430,14 @@ export default function CommanderPage() {
                   onClick={() => setStep(1)}
                   className="inline-flex items-center space-x-1.5 text-xs font-bold text-muted hover:text-primary"
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Précédent</span>
+                  <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                  <span>{t.common.previous}</span>
                 </button>
 
                 <button
                   onClick={() => {
                     if (!shippingAddress.address || !shippingAddress.city) {
-                      setError("Veuillez renseigner votre adresse de livraison.");
+                      setError(t.checkout.addressRequired);
                       return;
                     }
                     setError(null);
@@ -443,8 +445,8 @@ export default function CommanderPage() {
                   }}
                   className="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl text-xs font-bold shadow-md shadow-primary/20 flex items-center space-x-2"
                 >
-                  <span>Continuer vers le paiement</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{t.checkout.toPayment}</span>
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
               </div>
             </div>
@@ -455,29 +457,29 @@ export default function CommanderPage() {
             <div className="max-w-2xl mx-auto bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
               <div>
                 <h2 className="text-xl font-display font-extrabold text-foreground">
-                  Étape 3 : Mode de Paiement
+                  {t.checkout.step3Title}
                 </h2>
                 <p className="text-xs text-muted">
-                  Sélectionnez votre méthode de paiement préférée.
+                  {t.checkout.step3Text}
                 </p>
               </div>
 
-              <div className="space-y-3" role="radiogroup" aria-label="Méthode de paiement">
+              <div className="space-y-3" role="radiogroup" aria-label={t.checkout.paymentMethod}>
                 {[
                   {
                     id: "especes",
-                    title: "Paiement en espèces",
-                    desc: "Payez en espèces au retrait en boutique ou à la réception de votre commande."
+                    title: t.checkout.cashTitle,
+                    desc: t.checkout.cashDesc
                   },
                   {
                     id: "orange_money",
-                    title: "Orange Money / Mobile Money",
-                    desc: `Nous vous envoyons les instructions de paiement par WhatsApp (${site.phone}) après la commande.`
+                    title: t.checkout.mobileTitle,
+                    desc: fmt(t.checkout.mobileDesc, { phone: site.phone })
                   },
                   {
                     id: "virement",
-                    title: "Virement bancaire",
-                    desc: "Nous vous communiquons nos coordonnées bancaires après la commande."
+                    title: t.checkout.transferTitle,
+                    desc: t.checkout.transferDesc
                   }
                 ].map((pay) => (
                   <button
@@ -486,7 +488,7 @@ export default function CommanderPage() {
                     aria-checked={paymentMethod === pay.id}
                     key={pay.id}
                     onClick={() => setPaymentMethod(pay.id)}
-                    className={`w-full text-left p-4 rounded-2xl border cursor-pointer transition-all flex items-start space-x-4 ${
+                    className={`w-full text-start p-4 rounded-2xl border cursor-pointer transition-all flex items-start space-x-4 ${
                       paymentMethod === pay.id
                         ? "border-primary bg-primary/5 shadow-sm"
                         : "border-border bg-background hover:border-primary/40"
@@ -508,15 +510,15 @@ export default function CommanderPage() {
               {/* Order Summary Recap */}
               <div className="bg-background rounded-2xl p-4 border border-border space-y-2 text-xs">
                 <div className="flex justify-between text-muted">
-                  <span>Client :</span>
+                  <span>{t.checkout.customer}</span>
                   <span className="font-bold text-foreground">{customerInfo.full_name} ({customerInfo.phone})</span>
                 </div>
                 <div className="flex justify-between text-muted">
-                  <span>Livraison :</span>
+                  <span>{t.checkout.delivery}</span>
                   <span className="font-bold text-foreground">{shippingAddress.address}, {shippingAddress.city}</span>
                 </div>
                 <div className="border-t border-border pt-2 flex justify-between items-center text-sm">
-                  <span className="font-bold text-foreground">Montant Total à payer :</span>
+                  <span className="font-bold text-foreground">{t.checkout.totalToPay}</span>
                   <span className="font-black text-primary text-base">{finalAmount.toLocaleString()} GNF</span>
                 </div>
               </div>
@@ -526,8 +528,8 @@ export default function CommanderPage() {
                   onClick={() => setStep(2)}
                   className="inline-flex items-center space-x-1.5 text-xs font-bold text-muted hover:text-primary"
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Précédent</span>
+                  <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                  <span>{t.common.previous}</span>
                 </button>
 
                 <button
@@ -539,7 +541,7 @@ export default function CommanderPage() {
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <span>Confirmer et Commander</span>
+                      <span>{t.checkout.confirmOrder}</span>
                       <CheckCircle2 className="w-4 h-4" />
                     </>
                   )}
@@ -557,37 +559,37 @@ export default function CommanderPage() {
 
               <div className="space-y-2">
                 <span className="bg-emerald-500/10 text-emerald-500 text-xs font-extrabold px-3 py-1 rounded-full border border-emerald-500/20">
-                  Commande enregistrée avec succès !
+                  {t.checkout.success}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-display font-black tracking-tight">
-                  Merci pour votre confiance !
+                  {t.checkout.thanks}
                 </h2>
                 <p className="text-xs text-muted max-w-md mx-auto">
-                  Votre commande <strong className="text-foreground">#{completedOrder.order_number}</strong> a bien été transmise à l&apos;équipe {STORE.name}. Nous vous contactons rapidement pour la finaliser.
+                  {t.checkout.sentBefore} <strong className="text-foreground">#{completedOrder.order_number}</strong> {fmt(t.checkout.sentAfter, { store: STORE.name })}
                 </p>
               </div>
 
-              <div className="bg-background rounded-2xl p-5 border border-border text-left text-xs space-y-3">
+              <div className="bg-background rounded-2xl p-5 border border-border text-start text-xs space-y-3">
                 <div className="flex justify-between border-b border-border pb-2">
-                  <span className="text-muted">Numéro de Commande:</span>
+                  <span className="text-muted">{t.checkout.orderNumber}</span>
                   <span className="font-extrabold text-foreground">#{completedOrder.order_number}</span>
                 </div>
                 <div className="flex justify-between border-b border-border pb-2">
-                  <span className="text-muted">Nom du Client:</span>
-                  <span className="font-bold text-foreground">{completedOrder.shipping_address ? customerInfo.full_name : "Client"}</span>
+                  <span className="text-muted">{t.checkout.customerName}</span>
+                  <span className="font-bold text-foreground">{completedOrder.shipping_address ? customerInfo.full_name : t.checkout.customerFallback}</span>
                 </div>
                 <div className="flex justify-between border-b border-border pb-2">
-                  <span className="text-muted">Adresse de livraison:</span>
+                  <span className="text-muted">{t.checkout.shippingAddress}</span>
                   <span className="font-bold text-foreground">{completedOrder.shipping_address}</span>
                 </div>
                 <div className="flex justify-between border-b border-border pb-2">
-                  <span className="text-muted">Paiement:</span>
+                  <span className="text-muted">{t.checkout.payment}</span>
                   <span className="font-bold text-foreground">
-                    {({ especes: "Espèces", orange_money: "Orange Money / Mobile Money", virement: "Virement bancaire" } as Record<string, string>)[completedOrder.payment_method] || completedOrder.payment_method}
+                    {({ especes: t.checkout.cash, orange_money: t.checkout.mobileTitle, virement: t.checkout.transferTitle } as Record<string, string>)[completedOrder.payment_method] || completedOrder.payment_method}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-sm pt-1">
-                  <span className="font-extrabold text-foreground">Montant Total:</span>
+                  <span className="font-extrabold text-foreground">{t.checkout.total}</span>
                   <span className="font-black text-primary text-base">{(completedOrder.total_amount || 0).toLocaleString()} GNF</span>
                 </div>
               </div>
@@ -596,22 +598,22 @@ export default function CommanderPage() {
                 <a
                   href={whatsappHref(
                     site.whatsapp,
-                    `Bonjour ${STORE.name}, je confirme ma commande #${completedOrder.order_number} d'un montant de ${(completedOrder.total_amount || 0).toLocaleString("fr-FR")} GNF.`
+                    fmt(t.whatsapp.confirmOrderMessage, { store: STORE.name, number: completedOrder.order_number, amount: (completedOrder.total_amount || 0).toLocaleString("fr-FR") })
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3.5 rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center justify-center space-x-2"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>Confirmer via WhatsApp</span>
+                  <Send className="w-4 h-4 rtl:-scale-x-100" />
+                  <span>{t.checkout.confirmWhatsapp}</span>
                 </a>
 
                 <Link
                   href={user ? "/compte?tab=orders" : "/boutique"}
                   className="w-full sm:w-auto bg-primary hover:bg-primary-hover text-white px-6 py-3.5 rounded-xl font-bold text-xs shadow-md shadow-primary/20 flex items-center justify-center space-x-2"
                 >
-                  <span>{user ? "Suivre ma commande" : "Continuer mes achats"}</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <span>{user ? t.checkout.trackOrder : t.checkout.continueShopping}</span>
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
                 </Link>
               </div>
             </div>

@@ -15,6 +15,7 @@ import WhatsAppButton from "../../components/WhatsAppButton";
 import WhatsAppIcon from "../../components/WhatsAppIcon";
 import TelegramIcon from "../../components/TelegramIcon";
 import { useToast } from "../../components/ToastContext";
+import { useI18n, fmt } from "../../components/LanguageContext";
 
 type FormType = "contact" | "devis";
 
@@ -23,6 +24,7 @@ function ContactContent() {
   const site = useSiteSettings();
   const [activeTab, setActiveTab] = useState<FormType>("contact");
   const toast = useToast();
+  const { t } = useI18n();
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -71,14 +73,14 @@ function ContactContent() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(apiErrorMessage(err.detail, "Erreur lors de l'envoi de la demande de devis."));
+        throw new Error(apiErrorMessage(err.detail, t.contact.quoteError));
       }
       setStatus("idle");
-      toast.success("Demande de devis envoyée", "Nous vous répondrons rapidement.");
+      toast.success(t.contact.quoteSentTitle, t.contact.quoteSentText);
       setQuoteForm({ full_name: "", email: "", phone: "", message: "", product_id: null, service_id: null });
     } catch (err: any) {
       setStatus("error");
-      setErrorMessage(err.message || "Une erreur inattendue est survenue.");
+      setErrorMessage(err.message || t.contact.unexpectedError);
     }
   };
 
@@ -95,14 +97,14 @@ function ContactContent() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(apiErrorMessage(err.detail, "Erreur lors de l'envoi de votre message."));
+        throw new Error(apiErrorMessage(err.detail, t.contact.messageError));
       }
       setStatus("idle");
-      toast.success("Message envoyé", "Merci, nous vous répondrons très bientôt.");
+      toast.success(t.contact.messageSentTitle, t.contact.messageSentText);
       setContactForm({ full_name: "", email: "", phone: "", subject: "", message: "" });
     } catch (err: any) {
       setStatus("error");
-      setErrorMessage(err.message || "Une erreur inattendue est survenue.");
+      setErrorMessage(err.message || t.contact.unexpectedError);
     }
   };
 
@@ -113,12 +115,12 @@ function ContactContent() {
         {/* Banner */}
         <section className="bg-background dark:bg-card/50 py-14 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <span className="text-primary text-sm font-bold tracking-wider uppercase">Nous Joindre</span>
+            <span className="text-primary text-sm font-bold tracking-wider uppercase">{t.contact.kicker}</span>
             <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-2">
-              Contact & Demande de Devis
+              {t.contact.title}
             </h1>
             <p className="text-muted mt-4 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-              Remplissez notre formulaire pour une demande de devis rapide, ou contactez-nous directement par téléphone et WhatsApp.
+              {t.contact.intro}
             </p>
           </div>
         </section>
@@ -129,7 +131,7 @@ function ContactContent() {
               {/* Contact info sidebar */}
               <aside className="space-y-6">
                 <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-5">
-                  <h2 className="font-bold text-lg border-b border-border pb-3">Nos coordonnées</h2>
+                  <h2 className="font-bold text-lg border-b border-border pb-3">{t.contact.details}</h2>
 
                   {[site.phone, site.phoneSecondary].filter(Boolean).map((phone) => (
                     <a key={phone} href={telHref(phone)} className="flex items-start space-x-3 group">
@@ -137,7 +139,7 @@ function ContactContent() {
                         <Phone className="w-4 h-4" aria-hidden="true" />
                       </div>
                       <div>
-                        <span className="text-xs text-muted block">Téléphone</span>
+                        <span className="text-xs text-muted block">{t.contact.phone}</span>
                         <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                           {phone}
                         </span>
@@ -150,7 +152,7 @@ function ContactContent() {
                       <Mail className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-xs text-muted block">E-mail</span>
+                      <span className="text-xs text-muted block">{t.contact.email}</span>
                       <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors break-all">
                         {site.email}
                       </span>
@@ -162,7 +164,7 @@ function ContactContent() {
                       <MapPin className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
-                      <span className="text-xs text-muted block">Adresse</span>
+                      <span className="text-xs text-muted block">{t.contact.address}</span>
                       <span className="text-sm font-semibold text-foreground">{site.address}</span>
                     </div>
                   </div>
@@ -172,7 +174,7 @@ function ContactContent() {
                       <Clock className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
-                      <span className="text-xs text-muted block">Horaires</span>
+                      <span className="text-xs text-muted block">{t.contact.hours}</span>
                       <span className="text-sm font-semibold text-foreground">{site.hours}</span>
                     </div>
                   </div>
@@ -180,13 +182,13 @@ function ContactContent() {
 
                 {/* WhatsApp fast-contact */}
                 <a
-                  href={whatsappHref(site.whatsapp, `Bonjour ${STORE.name}, j'ai une question.`)}
+                  href={whatsappHref(site.whatsapp, fmt(t.whatsapp.questionMessage, { store: STORE.name }))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-4 rounded-2xl font-bold shadow-md shadow-green-500/20 transition-all w-full"
                 >
                   <WhatsAppIcon className="w-5 h-5" />
-                  <span>Nous écrire sur WhatsApp</span>
+                  <span>{t.contact.writeWhatsapp}</span>
                 </a>
 
                 <a
@@ -196,7 +198,7 @@ function ContactContent() {
                   className="flex items-center justify-center space-x-2 bg-[#229ED9] hover:bg-[#1c8cc2] text-white py-4 rounded-2xl font-bold shadow-md shadow-sky-500/20 transition-all w-full"
                 >
                   <TelegramIcon className="w-5 h-5" />
-                  <span>Nous écrire sur Telegram</span>
+                  <span>{t.contact.writeTelegram}</span>
                 </a>
               </aside>
 
@@ -214,7 +216,7 @@ function ContactContent() {
                         : "text-muted hover:text-foreground"
                     }`}
                   >
-                    Message de Contact
+                    {t.contact.contactTab}
                   </button>
                   <button
                     type="button"
@@ -226,7 +228,7 @@ function ContactContent() {
                         : "text-muted hover:text-foreground"
                     }`}
                   >
-                    Demande de Devis
+                    {t.contact.quoteTab}
                   </button>
                 </div>
 
@@ -245,13 +247,13 @@ function ContactContent() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>
                         <label htmlFor="contact-name" className="block text-xs font-bold text-foreground mb-1.5">
-                          Nom complet <span className="text-red-400">*</span>
+                          {t.contact.fullName} <span className="text-red-400">*</span>
                         </label>
                         <input
                           id="contact-name"
                           autoComplete="name"
                           type="text" required
-                          placeholder="Ex: Mamadou Diallo"
+                          placeholder={t.contact.namePlaceholder}
                           value={contactForm.full_name}
                           onChange={(e) => setContactForm((f) => ({ ...f, full_name: e.target.value }))}
                           className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -259,7 +261,7 @@ function ContactContent() {
                       </div>
                       <div>
                         <label htmlFor="contact-phone" className="block text-xs font-bold text-foreground mb-1.5">
-                          Téléphone
+                          {t.contact.phone}
                         </label>
                         <input
                           id="contact-phone"
@@ -274,13 +276,13 @@ function ContactContent() {
                     </div>
                     <div>
                       <label htmlFor="contact-email" className="block text-xs font-bold text-foreground mb-1.5">
-                        Email <span className="text-red-400">*</span>
+                        {t.contact.emailLabel} <span className="text-red-400">*</span>
                       </label>
                       <input
                           id="contact-email"
                           autoComplete="email"
                         type="email" required
-                        placeholder="votre.email@exemple.com"
+                        placeholder={t.contact.emailPlaceholder}
                         value={contactForm.email}
                         onChange={(e) => setContactForm((f) => ({ ...f, email: e.target.value }))}
                         className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -288,12 +290,12 @@ function ContactContent() {
                     </div>
                     <div>
                       <label htmlFor="contact-subject" className="block text-xs font-bold text-foreground mb-1.5">
-                        Sujet <span className="text-red-400">*</span>
+                        {t.contact.subject} <span className="text-red-400">*</span>
                       </label>
                       <input
                           id="contact-subject"
                         type="text" required
-                        placeholder="Ex : disponibilité d'un smartphone"
+                        placeholder={t.contact.subjectPlaceholder}
                         value={contactForm.subject}
                         onChange={(e) => setContactForm((f) => ({ ...f, subject: e.target.value }))}
                         className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -301,12 +303,12 @@ function ContactContent() {
                     </div>
                     <div>
                       <label htmlFor="contact-message" className="block text-xs font-bold text-foreground mb-1.5">
-                        Message <span className="text-red-400">*</span>
+                        {t.contact.message} <span className="text-red-400">*</span>
                       </label>
                       <textarea
                           id="contact-message"
                         required rows={5}
-                        placeholder="Votre message..."
+                        placeholder={t.contact.messagePlaceholder}
                         value={contactForm.message}
                         onChange={(e) => setContactForm((f) => ({ ...f, message: e.target.value }))}
                         className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none"
@@ -320,12 +322,12 @@ function ContactContent() {
                       {status === "loading" ? (
                         <span className="flex items-center space-x-2">
                           <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                          <span>Envoi en cours...</span>
+                          <span>{t.contact.sending}</span>
                         </span>
                       ) : (
                         <>
-                          <Send className="w-4 h-4" />
-                          <span>Envoyer le Message</span>
+                          <Send className="w-4 h-4 rtl:-scale-x-100" />
+                          <span>{t.contact.sendMessage}</span>
                         </>
                       )}
                     </button>
@@ -336,18 +338,18 @@ function ContactContent() {
                 {activeTab === "devis" && (
                   <form onSubmit={handleQuoteSubmit} className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm space-y-5">
                     <div className="bg-primary/5 border border-primary/20 rounded-xl px-4 py-3 text-xs text-primary font-semibold">
-                      Indiquez le produit et la quantité souhaités : nous vous répondons rapidement avec notre meilleur prix.
+                      {t.contact.quoteHint}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>
                         <label htmlFor="quote-name" className="block text-xs font-bold text-foreground mb-1.5">
-                          Nom complet <span className="text-red-400">*</span>
+                          {t.contact.fullName} <span className="text-red-400">*</span>
                         </label>
                         <input
                           id="quote-name"
                           autoComplete="name"
                           type="text" required
-                          placeholder="Ex: Fatou Barry"
+                          placeholder={t.contact.namePlaceholder}
                           value={quoteForm.full_name}
                           onChange={(e) => setQuoteForm((f) => ({ ...f, full_name: e.target.value }))}
                           className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -355,7 +357,7 @@ function ContactContent() {
                       </div>
                       <div>
                         <label htmlFor="quote-phone" className="block text-xs font-bold text-foreground mb-1.5">
-                          Téléphone <span className="text-red-400">*</span>
+                          {t.contact.phone} <span className="text-red-400">*</span>
                         </label>
                         <input
                           id="quote-phone"
@@ -370,13 +372,13 @@ function ContactContent() {
                     </div>
                     <div>
                       <label htmlFor="quote-email" className="block text-xs font-bold text-foreground mb-1.5">
-                        Email <span className="text-red-400">*</span>
+                        {t.contact.emailLabel} <span className="text-red-400">*</span>
                       </label>
                       <input
                           id="quote-email"
                           autoComplete="email"
                         type="email" required
-                        placeholder="votre.email@exemple.com"
+                        placeholder={t.contact.emailPlaceholder}
                         value={quoteForm.email}
                         onChange={(e) => setQuoteForm((f) => ({ ...f, email: e.target.value }))}
                         className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -384,18 +386,18 @@ function ContactContent() {
                     </div>
                     {quoteForm.product_id && (
                       <div className="bg-card border border-border rounded-xl px-4 py-2.5 text-xs text-muted">
-                        <span className="text-primary font-bold">Produit sélectionné</span> (réf. #{quoteForm.product_id})
-                        <button type="button" className="ml-2 text-red-400 hover:underline" onClick={() => setQuoteForm(f => ({...f, product_id: null}))}>Retirer</button>
+                        <span className="text-primary font-bold">{t.contact.selectedProduct}</span> {fmt(t.contact.productRef, { id: quoteForm.product_id })}
+                        <button type="button" className="ms-2 text-red-400 hover:underline" onClick={() => setQuoteForm(f => ({...f, product_id: null}))}>{t.contact.remove}</button>
                       </div>
                     )}
                     <div>
                       <label htmlFor="quote-message" className="block text-xs font-bold text-foreground mb-1.5">
-                        Description de votre besoin <span className="text-red-400">*</span>
+                        {t.contact.needDescription} <span className="text-red-400">*</span>
                       </label>
                       <textarea
                           id="quote-message"
                         required rows={5}
-                        placeholder="Produit souhaité, quantité, budget approximatif..."
+                        placeholder={t.contact.needPlaceholder}
                         value={quoteForm.message}
                         onChange={(e) => setQuoteForm((f) => ({ ...f, message: e.target.value }))}
                         className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none"
@@ -409,12 +411,12 @@ function ContactContent() {
                       {status === "loading" ? (
                         <span className="flex items-center space-x-2">
                           <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                          <span>Envoi en cours...</span>
+                          <span>{t.contact.sending}</span>
                         </span>
                       ) : (
                         <>
-                          <Send className="w-4 h-4" />
-                          <span>Envoyer ma Demande de Devis</span>
+                          <Send className="w-4 h-4 rtl:-scale-x-100" />
+                          <span>{t.contact.sendQuote}</span>
                         </>
                       )}
                     </button>
@@ -432,8 +434,9 @@ function ContactContent() {
 }
 
 export default function ContactPage() {
+  const { t } = useI18n();
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-foreground font-bold">Chargement...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center text-foreground font-bold">{t.common.loading}</div>}>
       <ContactContent />
     </Suspense>
   );

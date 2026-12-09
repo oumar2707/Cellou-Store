@@ -13,6 +13,7 @@ import { useCart } from "../../../components/CartContext";
 import { useSiteSettings } from "../../../components/SiteSettingsContext";
 import ProductReviews from "../../../components/ProductReviews";
 import { STORE, whatsappHref } from "../../../utils/site";
+import { useI18n, fmt } from "../../../components/LanguageContext";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const PLACEHOLDER_IMAGE = "/brand/product-placeholder.svg";
@@ -24,7 +25,8 @@ function variantLabel(v: any): string {
 export default function ProductDetailClient({ slug }: { slug: string }) {
   const { addToCart } = useCart();
   const site = useSiteSettings();
-  
+  const { t } = useI18n();
+
   const [product, setProduct] = useState<any | null>(null);
   const [similarProducts, setSimilarProducts] = useState<any[]>([]);
   const [selectedVariant, setSelectedVariant] = useState<any | null>(null);
@@ -70,7 +72,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
         <main className="flex-grow pt-28 pb-20 bg-background text-foreground flex items-center justify-center">
           <div className="text-center space-y-4">
             <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p className="text-muted text-sm">Chargement du produit...</p>
+            <p className="text-muted text-sm">{t.product.loading}</p>
           </div>
         </main>
         <Footer />
@@ -85,16 +87,16 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
         <main className="flex-grow pt-28 pb-20 bg-background text-foreground flex items-center justify-center">
           <div className="text-center space-y-6 max-w-md px-4">
             <AlertTriangle className="w-16 h-16 text-amber-500 mx-auto" />
-            <h1 className="text-2xl font-bold font-display">Produit introuvable</h1>
+            <h1 className="text-2xl font-bold font-display">{t.product.notFound}</h1>
             <p className="text-muted text-sm leading-relaxed">
-              Le produit que vous recherchez n&apos;existe pas ou a été retiré de notre catalogue.
+              {t.product.notFoundText}
             </p>
             <Link
               href="/boutique"
               className="inline-flex items-center space-x-2 bg-primary text-white px-6 py-3 rounded-xl font-bold shadow-md hover:bg-primary-hover transition-all"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Retourner à la boutique</span>
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+              <span>{t.product.backToShop}</span>
             </Link>
           </div>
         </main>
@@ -121,7 +123,13 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
   // Lien WhatsApp pré-rempli
   const variantText = selectedVariant ? ` (${variantLabel(selectedVariant)})` : "";
-  const waMessage = `Bonjour ${STORE.name}, je souhaite commander :\n\n- Produit : ${product.name}${variantText}${currentSku ? `\n- Référence : ${currentSku}` : ""}\n- Prix : ${currentPrice.toLocaleString("fr-FR")} GNF\n\nMerci de me recontacter.`;
+  const waMessage = fmt(t.whatsapp.orderMessage, {
+    store: STORE.name,
+    product: product.name,
+    variant: variantText,
+    sku: currentSku ? fmt(t.whatsapp.orderSkuLine, { sku: currentSku }) : "",
+    price: currentPrice.toLocaleString("fr-FR"),
+  });
   const waUrl = whatsappHref(site.whatsapp, waMessage);
 
   return (
@@ -134,8 +142,8 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
             href="/boutique"
             className="inline-flex items-center space-x-2 text-sm text-muted hover:text-primary mb-8 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Retourner aux produits</span>
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+            <span>{t.product.backToProducts}</span>
           </Link>
 
           {/* Product main row */}
@@ -160,7 +168,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                     <button
                       key={idx}
                       type="button"
-                      aria-label={`Voir l'image ${idx + 1}`}
+                      aria-label={fmt(t.product.viewImage, { n: idx + 1 })}
                       aria-pressed={activeImageIndex === idx}
                       onClick={() => setActiveImageIndex(idx)}
                       className={`aspect-square bg-card border rounded-xl overflow-hidden transition-all ${
@@ -179,17 +187,17 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full">
-                    {product.category?.name || "Catalogue"}
+                    {product.category?.name || t.product.catalog}
                   </span>
                   
                   {inStock ? (
                     <span className="flex items-center space-x-1 text-xs text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-1 rounded-md">
                       <CheckCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{currentStock <= 3 ? `Plus que ${currentStock} en stock` : "En stock"}</span>
+                      <span>{currentStock <= 3 ? fmt(t.product.onlyLeft, { n: currentStock }) : t.product.inStock}</span>
                     </span>
                   ) : (
                     <span className="text-xs text-red-500 font-semibold bg-red-500/10 px-2.5 py-1 rounded-md">
-                      Rupture de Stock
+                      {t.product.outOfStock}
                     </span>
                   )}
                 </div>
@@ -199,8 +207,8 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                 </h1>
                 
                 <div className="text-xs text-muted flex flex-wrap gap-x-6 gap-y-1">
-                  {product.brand && <span>Marque : <strong className="text-foreground">{product.brand}</strong></span>}
-                  {currentSku && <span>Référence : <strong className="text-foreground">{currentSku}</strong></span>}
+                  {product.brand && <span>{t.product.brand} : <strong className="text-foreground">{product.brand}</strong></span>}
+                  {currentSku && <span>{t.product.sku} : <strong className="text-foreground">{currentSku}</strong></span>}
                 </div>
 
                 <div className="py-4 border-y border-border">
@@ -208,7 +216,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                     {currentPrice.toLocaleString("fr-FR")} {product.currency}
                   </span>
                   {product.compare_at_price && product.compare_at_price > currentPrice && (
-                    <span className="ml-3 text-sm text-muted line-through">
+                    <span className="ms-3 text-sm text-muted line-through">
                       {product.compare_at_price.toLocaleString("fr-FR")} {product.currency}
                     </span>
                   )}
@@ -223,7 +231,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                 {product.variants && product.variants.length > 0 && (
                   <div className="space-y-3 pt-2" role="radiogroup" aria-labelledby="variant-label">
                     <p id="variant-label" className="block text-xs font-bold uppercase text-foreground">
-                      Choisissez une option
+                      {t.product.chooseOption}
                     </p>
                     <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
                       {product.variants.map((v: any) => (
@@ -233,7 +241,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                           role="radio"
                           aria-checked={selectedVariant?.id === v.id}
                           onClick={() => setSelectedVariant(v)}
-                          className={`px-4 py-3 rounded-xl border text-sm font-semibold text-left transition-all flex flex-col justify-between ${
+                          className={`px-4 py-3 rounded-xl border text-sm font-semibold text-start transition-all flex flex-col justify-between ${
                             selectedVariant?.id === v.id
                               ? "border-primary bg-primary/5 text-primary"
                               : "border-border bg-card text-foreground/80 hover:border-muted"
@@ -242,7 +250,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                           <span>{variantLabel(v)}</span>
                           <span className="text-xs text-muted mt-1">
                             {v.price_modifier === 0
-                              ? "Prix standard"
+                              ? t.product.standardPrice
                               : `${v.price_modifier > 0 ? "+" : ""}${v.price_modifier.toLocaleString("fr-FR")} GNF`}
                           </span>
                         </button>
@@ -275,12 +283,12 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                   {added ? (
                     <>
                       <Check className="w-5 h-5 stroke-[3] animate-bounce" />
-                      <span>Ajouté au Panier ! ✓</span>
+                      <span>{t.product.addedToCart}</span>
                     </>
                   ) : (
                     <>
                       <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-                      <span>{inStock ? "Ajouter au panier" : "Produit épuisé"}</span>
+                      <span>{inStock ? t.product.addToCart : t.product.soldOut}</span>
                     </>
                   )}
                 </button>
@@ -291,7 +299,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                     className="flex items-center justify-center space-x-2 border-2 border-primary/30 hover:border-primary text-primary hover:bg-primary/5 py-3.5 rounded-xl font-bold transition-all text-sm"
                   >
                     <FileText className="w-4 h-4" />
-                    <span>Demander un devis</span>
+                    <span>{t.product.requestQuote}</span>
                   </Link>
                   <a
                     href={waUrl}
@@ -300,7 +308,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                     className="flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-3.5 rounded-xl font-bold shadow-md shadow-green-500/10 transition-all text-sm"
                   >
                     <WhatsAppIcon className="w-4 h-4" />
-                    <span>Commander sur WhatsApp</span>
+                    <span>{t.product.orderWhatsapp}</span>
                   </a>
                 </div>
               </div>
@@ -311,32 +319,32 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           {/* Description blocks */}
           <div className="mb-20">
             <h2 className="text-xl font-bold font-display pb-3 border-b border-border mb-6">
-              Description Détaillée
+              {t.product.description}
             </h2>
             <div className="max-w-none text-muted text-sm leading-relaxed space-y-4 whitespace-pre-line">
-              <p>{product.description || product.short_description || "Description à venir."}</p>
+              <p>{product.description || product.short_description || t.product.descriptionSoon}</p>
             </div>
             
             {/* Tech specifications grid */}
             <div className="bg-card border border-border rounded-2xl p-6 mt-10">
-              <h3 className="font-bold text-sm mb-4">Fiche technique du produit</h3>
+              <h3 className="font-bold text-sm mb-4">{t.product.specs}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3 text-sm">
                 <div className="flex justify-between gap-4 py-2 border-b border-border">
-                  <span className="text-muted">Marque</span>
-                  <span className="font-semibold text-foreground text-right">{product.brand || "Non spécifiée"}</span>
+                  <span className="text-muted">{t.product.brand}</span>
+                  <span className="font-semibold text-foreground text-end">{product.brand || t.product.notSpecified}</span>
                 </div>
                 <div className="flex justify-between gap-4 py-2 border-b border-border">
-                  <span className="text-muted">Catégorie</span>
-                  <span className="font-semibold text-foreground text-right">{product.category?.name || "—"}</span>
+                  <span className="text-muted">{t.product.category}</span>
+                  <span className="font-semibold text-foreground text-end">{product.category?.name || "—"}</span>
                 </div>
                 <div className="flex justify-between gap-4 py-2 border-b border-border">
-                  <span className="text-muted">Référence</span>
-                  <span className="font-semibold text-foreground text-right">{product.sku || "—"}</span>
+                  <span className="text-muted">{t.product.sku}</span>
+                  <span className="font-semibold text-foreground text-end">{product.sku || "—"}</span>
                 </div>
                 <div className="flex justify-between gap-4 py-2 border-b border-border">
-                  <span className="text-muted">Disponibilité</span>
-                  <span className="font-semibold text-foreground text-right">
-                    {inStock ? `En boutique à ${STORE.city}` : "Épuisé — contactez-nous"}
+                  <span className="text-muted">{t.product.availability}</span>
+                  <span className="font-semibold text-foreground text-end">
+                    {inStock ? fmt(t.product.inStoreAt, { city: STORE.city }) : t.product.soldOutContact}
                   </span>
                 </div>
               </div>
@@ -350,12 +358,12 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           {similarProducts.length > 0 && (
             <div>
               <h2 className="text-xl sm:text-2xl font-display font-extrabold tracking-tight mb-6 sm:mb-8">
-                Produits similaires
+                {t.product.similar}
               </h2>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8">
                 {similarProducts.map((prod) => {
                   const sImageUrl = prod.images?.[0]?.url || PLACEHOLDER_IMAGE;
-                  const sWaMessage = `Bonjour ${STORE.name}, je suis intéressé(e) par « ${prod.name} » (${prod.price.toLocaleString("fr-FR")} GNF) vu sur votre site.`;
+                  const sWaMessage = fmt(t.whatsapp.interestedSiteMessage, { store: STORE.name, product: prod.name, price: prod.price.toLocaleString("fr-FR") });
                   const sWaUrl = whatsappHref(site.whatsapp, sWaMessage);
 
                   return (
@@ -390,7 +398,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                             className="flex items-center justify-center space-x-1 border border-border hover:border-primary text-foreground hover:text-primary py-2 rounded-xl text-xs font-semibold transition-all"
                           >
                             <FileText className="w-3 h-3" />
-                            <span>Devis</span>
+                            <span>{t.product.quote}</span>
                           </Link>
                           <a
                             href={sWaUrl}

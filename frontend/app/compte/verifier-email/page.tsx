@@ -10,13 +10,16 @@ import Footer from "../../../components/Footer";
 import WhatsAppButton from "../../../components/WhatsAppButton";
 import { API_BASE, useAuth } from "../../../components/AuthContext";
 import { apiErrorMessage } from "../../../utils/errors";
+import { useI18n } from "../../../components/LanguageContext";
 
 function VerifierEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const { refreshUser } = useAuth();
   const [state, setState] = useState<"loading" | "success" | "error">(token ? "loading" : "error");
-  const [message, setMessage] = useState<string>(token ? "" : "Lien de confirmation incomplet.");
+  const { t } = useI18n();
+  // Détail d'erreur renvoyé par le serveur ; sinon on affiche nos propres textes traduits
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const sent = useRef(false);
 
   useEffect(() => {
@@ -30,13 +33,12 @@ function VerifierEmailContent() {
           body: JSON.stringify({ token })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(apiErrorMessage(data.detail, "Lien de confirmation invalide ou expiré."));
+        if (!res.ok) throw new Error(apiErrorMessage(data.detail, ""));
         setState("success");
-        setMessage(data.message || "Adresse e-mail confirmée avec succès.");
         await refreshUser();
       } catch (err: unknown) {
         setState("error");
-        setMessage(err instanceof Error ? err.message : "Lien de confirmation invalide ou expiré.");
+        setErrorDetail(err instanceof Error && err.message ? err.message : null);
       }
     })();
   }, [token, refreshUser]);
@@ -50,7 +52,7 @@ function VerifierEmailContent() {
             {state === "loading" && (
               <>
                 <Loader2 className="w-10 h-10 text-primary animate-spin mx-auto" />
-                <p className="text-sm font-semibold">Confirmation de votre adresse e-mail…</p>
+                <p className="text-sm font-semibold">{t.auth.verifying}</p>
               </>
             )}
             {state === "success" && (
@@ -58,10 +60,10 @@ function VerifierEmailContent() {
                 <div className="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
                   <MailCheck className="w-6 h-6" />
                 </div>
-                <h1 className="text-xl font-display font-extrabold">Adresse confirmée</h1>
-                <p className="text-sm text-muted">{message}</p>
+                <h1 className="text-xl font-display font-extrabold">{t.auth.verifiedTitle}</h1>
+                <p className="text-sm text-muted">{t.auth.verifyDone}</p>
                 <Link href="/compte" className="inline-block text-xs font-bold text-primary hover:underline">
-                  Accéder à mon espace client →
+                  {t.auth.goToAccount}
                 </Link>
               </>
             )}
@@ -70,13 +72,13 @@ function VerifierEmailContent() {
                 <div className="w-12 h-12 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto">
                   <AlertCircle className="w-6 h-6" />
                 </div>
-                <h1 className="text-xl font-display font-extrabold">Confirmation impossible</h1>
-                <p className="text-sm text-muted">{message}</p>
+                <h1 className="text-xl font-display font-extrabold">{t.auth.verifyFailedTitle}</h1>
+                <p className="text-sm text-muted">{errorDetail ?? (token ? t.auth.verifyInvalid : t.auth.verifyIncomplete)}</p>
                 <p className="text-xs text-muted">
-                  Connectez-vous à votre espace client pour recevoir un nouveau lien.
+                  {t.auth.verifyFailedText}
                 </p>
                 <Link href="/compte" className="inline-block text-xs font-bold text-primary hover:underline">
-                  Mon espace client →
+                  {t.auth.myAccountLink}
                 </Link>
               </>
             )}
@@ -90,8 +92,9 @@ function VerifierEmailContent() {
 }
 
 export default function VerifierEmailPage() {
+  const { t } = useI18n();
   return (
-    <React.Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center font-bold">Chargement...</div>}>
+    <React.Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center font-bold">{t.common.loading}</div>}>
       <VerifierEmailContent />
     </React.Suspense>
   );

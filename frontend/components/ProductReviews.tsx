@@ -6,6 +6,7 @@ import { API_BASE_URL } from "../utils/config";
 import { getProductReviews } from "../utils/api";
 import { apiErrorMessage } from "../utils/errors";
 import { useToast } from "./ToastContext";
+import { useI18n, fmt } from "./LanguageContext";
 
 type Review = {
   id: number;
@@ -17,8 +18,9 @@ type Review = {
 };
 
 function Stars({ value, size = "w-4 h-4" }: { value: number; size?: string }) {
+  const { t } = useI18n();
   return (
-    <span className="inline-flex" aria-label={`${value} sur 5`}>
+    <span className="inline-flex" aria-label={fmt(t.reviews.starsAria, { n: Number(value.toFixed(1)) })}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
@@ -36,6 +38,7 @@ export default function ProductReviews({ productId, productName }: { productId: 
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const toast = useToast();
+  const { t } = useI18n();
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -48,8 +51,8 @@ export default function ProductReviews({ productId, productName }: { productId: 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (name.trim().length < 2) return setError("Indiquez votre nom (2 caractères minimum).");
-    if (comment.trim().length < 5) return setError("Votre avis doit contenir au moins 5 caractères.");
+    if (name.trim().length < 2) return setError(t.reviews.nameTooShort);
+    if (comment.trim().length < 5) return setError(t.reviews.commentTooShort);
     setStatus("sending");
     try {
       const res = await fetch(`${API_BASE_URL}/reviews/`, {
@@ -59,28 +62,28 @@ export default function ProductReviews({ productId, productName }: { productId: 
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(apiErrorMessage(data.detail, "Impossible d'envoyer votre avis."));
+        throw new Error(apiErrorMessage(data.detail, t.reviews.sendFailed));
       }
       setStatus("idle");
-      toast.success("Merci pour votre avis !", "Il sera publié après validation par la boutique.");
+      toast.success(t.reviews.thanksTitle, t.reviews.thanksText);
       setName("");
       setComment("");
       setRating(5);
     } catch (err: unknown) {
       setStatus("error");
-      setError(err instanceof Error ? err.message : "Impossible d'envoyer votre avis.");
+      setError(err instanceof Error ? err.message : t.reviews.sendFailed);
     }
   };
 
   return (
     <section className="mb-16" aria-labelledby="avis-titre">
       <div className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-border mb-6">
-        <h2 id="avis-titre" className="text-xl font-bold font-display">Avis clients</h2>
+        <h2 id="avis-titre" className="text-xl font-bold font-display">{t.reviews.title}</h2>
         {reviews.length > 0 && (
           <p className="flex items-center gap-2 text-sm text-muted">
             <Stars value={average} />
             <span>
-              {average.toFixed(1)} / 5 · {reviews.length} avis
+              {fmt(t.reviews.summary, { avg: average.toFixed(1), n: reviews.length })}
             </span>
           </p>
         )}
@@ -89,7 +92,7 @@ export default function ProductReviews({ productId, productName }: { productId: 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="space-y-4">
           {reviews.length === 0 ? (
-            <p className="text-sm text-muted">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>
+            <p className="text-sm text-muted">{t.reviews.none}</p>
           ) : (
             reviews.map((r) => (
               <article key={r.id} className="bg-card border border-border rounded-2xl p-4 space-y-2">
@@ -99,8 +102,8 @@ export default function ProductReviews({ productId, productName }: { productId: 
                 </div>
                 <p className="text-sm text-muted leading-relaxed whitespace-pre-line">{r.comment}</p>
                 {r.admin_reply && (
-                  <p className="text-xs bg-primary/5 border-l-2 border-primary rounded-r-lg px-3 py-2">
-                    <strong>Réponse de la boutique :</strong> {r.admin_reply}
+                  <p className="text-xs bg-primary/5 border-s-2 border-primary rounded-e-lg px-3 py-2">
+                    <strong>{t.reviews.storeReply}</strong> {r.admin_reply}
                   </p>
                 )}
               </article>
@@ -109,10 +112,10 @@ export default function ProductReviews({ productId, productName }: { productId: 
         </div>
 
         <form onSubmit={handleSubmit} className="bg-card border border-border rounded-2xl p-5 space-y-4" noValidate>
-          <h3 className="font-bold text-sm">Donner votre avis sur « {productName} »</h3>
+          <h3 className="font-bold text-sm">{fmt(t.reviews.formTitle, { product: productName })}</h3>
 
           <div className="space-y-1.5">
-            <label htmlFor="review-name" className="block text-xs font-bold">Votre nom</label>
+            <label htmlFor="review-name" className="block text-xs font-bold">{t.reviews.yourName}</label>
             <input
               id="review-name"
               value={name}
@@ -124,14 +127,14 @@ export default function ProductReviews({ productId, productName }: { productId: 
           </div>
 
           <fieldset className="space-y-1.5">
-            <legend className="block text-xs font-bold">Votre note</legend>
+            <legend className="block text-xs font-bold">{t.reviews.yourRating}</legend>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => setRating(i)}
-                  aria-label={`${i} étoile${i > 1 ? "s" : ""}`}
+                  aria-label={i > 1 ? fmt(t.reviews.starMany, { n: i }) : t.reviews.starOne}
                   aria-pressed={rating === i}
                   className="p-1.5 rounded-lg hover:bg-foreground/5"
                 >
@@ -142,7 +145,7 @@ export default function ProductReviews({ productId, productName }: { productId: 
           </fieldset>
 
           <div className="space-y-1.5">
-            <label htmlFor="review-comment" className="block text-xs font-bold">Votre avis</label>
+            <label htmlFor="review-comment" className="block text-xs font-bold">{t.reviews.yourReview}</label>
             <textarea
               id="review-comment"
               value={comment}
@@ -165,7 +168,7 @@ export default function ProductReviews({ productId, productName }: { productId: 
             disabled={status === "sending"}
             className="w-full bg-primary hover:bg-primary-hover text-white py-3 rounded-xl font-bold text-sm disabled:opacity-60"
           >
-            {status === "sending" ? "Envoi..." : "Publier mon avis"}
+            {status === "sending" ? t.reviews.sending : t.reviews.publish}
           </button>
         </form>
       </div>

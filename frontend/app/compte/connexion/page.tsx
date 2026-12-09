@@ -10,10 +10,12 @@ import Footer from "../../../components/Footer";
 import WhatsAppButton from "../../../components/WhatsAppButton";
 import { useAuth } from "../../../components/AuthContext";
 import PasswordInput from "../../../components/PasswordInput";
+import { useI18n } from "../../../components/LanguageContext";
 
 export default function ConnexionPage() {
   const { login } = useAuth();
   const router = useRouter();
+  const { t } = useI18n();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +35,7 @@ export default function ConnexionPage() {
         router.push("/compte");
       }
     } catch (err: any) {
-      setError(err.message || "Email ou mot de passe incorrect.");
+      setError(err.message || t.auth.loginError);
     } finally {
       setLoading(false);
     }
@@ -46,17 +48,17 @@ export default function ConnexionPage() {
         <div className="max-w-md w-full mx-auto px-4">
           <div className="bg-card border border-border rounded-3xl p-8 shadow-xl relative overflow-hidden">
             {/* Header decor */}
-            <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute -top-12 -end-12 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
 
             <div className="text-center space-y-2 mb-8">
               <div className="w-12 h-12 bg-primary/10 text-primary border border-primary/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
                 <LogIn className="w-6 h-6" />
               </div>
               <h1 className="text-2xl font-display font-extrabold tracking-tight">
-                Connexion à votre espace
+                {t.auth.loginTitle}
               </h1>
               <p className="text-muted text-xs">
-                Accédez à vos commandes, vos adresses et vos favoris.
+                {t.auth.loginText}
               </p>
             </div>
 
@@ -70,19 +72,19 @@ export default function ConnexionPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                  Adresse Email
+                  {t.auth.emailLabel}
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                  <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
                     type="email"
                     required
-                    placeholder="exemple@email.com"
+                    placeholder={t.auth.emailPlaceholder}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full ps-10 pe-4 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                   />
                 </div>
               </div>
@@ -90,17 +92,17 @@ export default function ConnexionPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-foreground uppercase tracking-wider">
-                    Mot de passe
+                    {t.auth.password}
                   </label>
                   <Link
                     href="/compte/mot-de-passe-oublie"
                     className="text-xs text-primary hover:underline font-semibold"
                   >
-                    Mot de passe oublié ?
+                    {t.auth.forgotLink}
                   </Link>
                 </div>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                  <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-muted">
                     <Lock className="w-4 h-4" />
                   </div>
                   <PasswordInput
@@ -109,7 +111,7 @@ export default function ConnexionPage() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                    className="w-full ps-10 py-3 bg-background border border-border rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                   />
                 </div>
               </div>
@@ -123,8 +125,8 @@ export default function ConnexionPage() {
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>Se connecter</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{t.auth.loginButton}</span>
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                   </>
                 )}
               </button>
@@ -132,12 +134,12 @@ export default function ConnexionPage() {
 
             <div className="mt-8 pt-6 border-t border-border text-center">
               <p className="text-xs text-muted">
-                Vous n&apos;avez pas encore de compte ?{" "}
+                {t.auth.noAccount}{" "}
                 <Link
                   href="/compte/inscription"
                   className="text-primary font-bold hover:underline"
                 >
-                  Créer un compte client
+                  {t.auth.createAccount}
                 </Link>
               </p>
             </div>

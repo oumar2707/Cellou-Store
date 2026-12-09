@@ -2,6 +2,7 @@
 
 import { API_BASE_URL } from "../utils/config";
 import { apiErrorMessage } from "../utils/errors";
+import { useI18n } from "./LanguageContext";
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 
 const API_BASE = API_BASE_URL;
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { t } = useI18n();
 
   const fetchMe = useCallback(async (jwt: string) => {
     try {
@@ -111,7 +113,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(apiErrorMessage(err.detail, "Email ou mot de passe incorrect."));
+      throw new Error(apiErrorMessage(err.detail, t.auth.loginError));
     }
 
     const data = await res.json();
@@ -148,7 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(apiErrorMessage(err.detail, "Erreur lors de l'inscription."));
+      throw new Error(apiErrorMessage(err.detail, t.auth.registerError));
     }
 
     const resData = await res.json();

@@ -8,10 +8,12 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
 import { getServices } from "../../utils/api";
+import { useI18n, fmt } from "../../components/LanguageContext";
 
 export default function ServicesPage() {
   const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const { t } = useI18n();
 
   useEffect(() => {
     async function loadServices() {
@@ -27,12 +29,7 @@ export default function ServicesPage() {
     loadServices();
   }, []);
 
-  const steps = [
-    { num: "01", name: "Audit & Étude", desc: "Nous analysons vos besoins réels, vos locaux ou vos ordinateurs sur site." },
-    { num: "02", name: "Proposition & Devis", desc: "Nous vous envoyons une offre budgétaire détaillée sous 24h ouvrées." },
-    { num: "03", name: "Exécution & Configuration", desc: "Nos ingénieurs déploient le matériel ou optimisent vos logiciels." },
-    { num: "04", name: "Recette & Formation", desc: "Nous validons le bon fonctionnement et formons vos équipes à l'utilisation." },
-  ];
+  const steps = t.services.steps.map((s, i) => ({ num: `0${i + 1}`, ...s }));
 
   return (
     <>
@@ -41,12 +38,12 @@ export default function ServicesPage() {
         {/* Banner */}
         <section className="bg-background dark:bg-card/50 py-16 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
-            <span className="text-primary text-sm font-bold tracking-wider uppercase">Notre Expertise</span>
+            <span className="text-primary text-sm font-bold tracking-wider uppercase">{t.services.kicker}</span>
             <h1 className="text-3xl md:text-5xl font-display font-extrabold tracking-tight mt-2">
-              Prestations & Services Informatiques
+              {t.services.title}
             </h1>
             <p className="text-muted mt-4 text-sm md:text-base leading-relaxed">
-              De la maintenance de vos postes de travail individuels au câblage réseau complet de vos locaux d&apos;entreprise à Labé. Profitez d&apos;une intervention rapide et garantie.
+              {t.services.intro}
             </p>
           </div>
         </section>
@@ -70,11 +67,11 @@ export default function ServicesPage() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
-                          Technique Cellou Store
+                          {t.services.badge}
                         </span>
                         <span className="text-xs text-muted flex items-center">
-                          <Clock className="w-3.5 h-3.5 mr-1" />
-                          {serv.duration_estimate || serv.duration || "Rapide"}
+                          <Clock className="w-3.5 h-3.5 me-1" />
+                          {serv.duration_estimate || serv.duration || t.services.fast}
                         </span>
                       </div>
                       
@@ -86,17 +83,17 @@ export default function ServicesPage() {
 
                     <div className="mt-8 pt-6 border-t border-border flex items-center justify-between">
                       <div>
-                        <span className="text-xs text-muted block">Tarif estimé</span>
+                        <span className="text-xs text-muted block">{t.services.estimatedPrice}</span>
                         <span className="text-lg font-extrabold text-foreground">
-                          à partir de {((serv.price_from ?? serv.base_price ?? 0)).toLocaleString()} {serv.currency ?? 'GNF'}
+                          {fmt(t.services.fromPrice, { price: (serv.price_from ?? serv.base_price ?? 0).toLocaleString(), currency: serv.currency ?? "GNF" })}
                         </span>
                       </div>
                       <Link
                         href={`/services/${serv.slug}`}
                         className="flex items-center space-x-1.5 bg-primary text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-md hover:bg-primary-hover transition-colors"
                       >
-                        <span>Détails</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>{t.services.details}</span>
+                        <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                       </Link>
                     </div>
                   </div>
@@ -110,19 +107,19 @@ export default function ServicesPage() {
         <section className="py-20 bg-background dark:bg-card/50 border-y border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-primary text-sm font-bold tracking-wider uppercase">Processus</span>
+              <span className="text-primary text-sm font-bold tracking-wider uppercase">{t.services.processKicker}</span>
               <h2 className="text-3xl font-display font-extrabold tracking-tight mt-2">
-                Comment nous travaillons ?
+                {t.services.processTitle}
               </h2>
               <p className="text-muted mt-3 text-sm">
-                Une méthodologie rigoureuse pour garantir la réussite de vos installations.
+                {t.services.processText}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {steps.map((st) => (
                 <div key={st.num} className="bg-card border border-border p-6 rounded-2xl relative shadow-sm">
-                  <span className="text-4xl font-extrabold text-primary/10 absolute top-4 right-4 font-display">
+                  <span className="text-4xl font-extrabold text-primary/10 absolute top-4 end-4 font-display">
                     {st.num}
                   </span>
                   <h3 className="font-bold text-base text-foreground mt-4">{st.name}</h3>
@@ -138,9 +135,9 @@ export default function ServicesPage() {
         {/* Appel à l'action */}
         <section className="py-20">
           <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
-            <h2 className="text-3xl font-display font-extrabold">Un besoin technique particulier ?</h2>
+            <h2 className="text-3xl font-display font-extrabold">{t.services.ctaTitle}</h2>
             <p className="text-muted text-sm leading-relaxed max-w-xl mx-auto">
-              Nos ingénieurs étudient également vos demandes spécifiques (serveurs dédiés, solutions cloud, intégration logicielle). Remplissez notre formulaire de devis personnalisé.
+              {t.services.ctaText}
             </p>
             <div className="pt-4 flex flex-col sm:flex-row justify-center items-center gap-4">
               <Link
@@ -148,7 +145,7 @@ export default function ServicesPage() {
                 className="w-full sm:w-auto flex items-center justify-center space-x-2 bg-primary text-white hover:bg-primary-hover px-8 py-4 rounded-xl font-bold shadow-lg transition-all"
               >
                 <FileText className="w-5 h-5" />
-                <span>Demander un Devis en Ligne</span>
+                <span>{t.services.requestQuoteOnline}</span>
               </Link>
               <a
                 href="https://wa.me/224629195203"
@@ -157,7 +154,7 @@ export default function ServicesPage() {
                 className="w-full sm:w-auto flex items-center justify-center space-x-2 border border-border bg-card text-foreground hover:bg-foreground/5 px-8 py-4 rounded-xl font-bold transition-all"
               >
                 <HelpCircle className="w-5 h-5" />
-                <span>Discuter avec un Expert</span>
+                <span>{t.services.talkToExpert}</span>
               </a>
             </div>
           </div>

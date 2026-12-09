@@ -13,6 +13,7 @@ import Footer from "../../components/Footer";
 import WhatsAppButton from "../../components/WhatsAppButton";
 import { useCart } from "../../components/CartContext";
 import { useToast } from "../../components/ToastContext";
+import { useI18n, fmt } from "../../components/LanguageContext";
 
 export default function PanierPage() {
   const {
@@ -31,6 +32,7 @@ export default function PanierPage() {
   const router = useRouter();
   const [couponCode, setCouponCode] = useState("");
   const toast = useToast();
+  const { t } = useI18n();
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
 
@@ -43,7 +45,7 @@ export default function PanierPage() {
     const res = await applyCoupon(couponCode);
     if (res.success) {
       setCouponCode("");
-      toast.success("Code promo appliqué", res.message);
+      toast.success(t.cart.couponAppliedTitle, res.message);
     } else {
       setCouponError(res.message);
     }
@@ -62,10 +64,10 @@ export default function PanierPage() {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight">
-                Votre Panier d&apos;Achat
+                {t.cart.title}
               </h1>
               <p className="text-xs text-muted">
-                {cart.length > 0 ? `${cart.length} article(s) sélectionné(s)` : "Votre panier est actuellement vide"}
+                {cart.length > 0 ? fmt(t.cart.itemsSelected, { n: cart.length }) : t.cart.currentlyEmpty}
               </p>
             </div>
           </div>
@@ -75,16 +77,16 @@ export default function PanierPage() {
               <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-2">
                 <ShoppingBag className="w-8 h-8" />
               </div>
-              <h2 className="text-xl font-bold text-foreground">Votre panier est vide</h2>
+              <h2 className="text-xl font-bold text-foreground">{t.cart.empty}</h2>
               <p className="text-xs text-muted max-w-sm mx-auto">
-                Découvrez nos smartphones, ordinateurs et accessoires disponibles chez Cellou Store, au Marché Central de Labé.
+                {t.cart.emptyText}
               </p>
               <Link
                 href="/boutique"
                 className="inline-flex items-center space-x-2 bg-primary hover:bg-primary-hover text-white px-6 py-3.5 rounded-xl font-bold text-xs shadow-md shadow-primary/20 transition-all mt-2"
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Découvrir la Boutique</span>
+                <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                <span>{t.cart.discoverShop}</span>
               </Link>
             </div>
           ) : (
@@ -95,14 +97,14 @@ export default function PanierPage() {
                 <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
                   <div className="flex items-center justify-between border-b border-border pb-4 mb-4">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-muted">
-                      Articles dans votre commande
+                      {t.cart.itemsInOrder}
                     </span>
                     <button
                       onClick={clearCart}
                       className="text-xs text-red-500 hover:underline font-semibold flex items-center space-x-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>Vider le panier</span>
+                      <span>{t.cart.clear}</span>
                     </button>
                   </div>
 
@@ -131,7 +133,7 @@ export default function PanierPage() {
                               )}
                               <h3 className="text-sm font-bold text-foreground line-clamp-1">{prod.name}</h3>
                               {varnt && (
-                                <p className="text-xs text-primary font-semibold">Variante: {varnt.name}</p>
+                                <p className="text-xs text-primary font-semibold">{fmt(t.cart.variant, { name: varnt.name })}</p>
                               )}
                               <p className="text-sm font-black text-primary sm:hidden">
                                 {(prod.price * item.quantity).toLocaleString("fr-FR")} GNF
@@ -144,7 +146,7 @@ export default function PanierPage() {
                             <div className="flex items-center space-x-2 bg-background border border-border rounded-xl p-1">
                               <button
                                 type="button"
-                                aria-label={`Diminuer la quantité de ${prod.name}`}
+                                aria-label={fmt(t.cart.decrease, { name: prod.name })}
                                 onClick={() => updateQuantity(item.id, item.quantity - 1)}
                                 className="p-1 rounded-lg hover:bg-foreground/10 text-muted hover:text-foreground"
                               >
@@ -155,7 +157,7 @@ export default function PanierPage() {
                               </span>
                               <button
                                 type="button"
-                                aria-label={`Augmenter la quantité de ${prod.name}`}
+                                aria-label={fmt(t.cart.increase, { name: prod.name })}
                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
                                 className="p-1 rounded-lg hover:bg-foreground/10 text-muted hover:text-foreground"
                               >
@@ -164,12 +166,12 @@ export default function PanierPage() {
                             </div>
 
                             {/* Sous-total et suppression */}
-                            <div className="text-right min-w-[90px]">
+                            <div className="text-end min-w-[90px]">
                               <p className="text-sm font-black text-primary">
                                 {(prod.price * item.quantity).toLocaleString("fr-FR")} GNF
                               </p>
                               <p className="text-[10px] text-muted font-medium">
-                                {prod.price.toLocaleString("fr-FR")} GNF / un.
+                                {fmt(t.cart.perUnit, { price: prod.price.toLocaleString("fr-FR") })}
                               </p>
                             </div>
 
@@ -177,7 +179,7 @@ export default function PanierPage() {
                               type="button"
                               onClick={() => removeFromCart(item.id)}
                               className="p-2 text-muted hover:text-red-500 transition-colors"
-                              aria-label={`Retirer ${prod.name} du panier`}
+                              aria-label={fmt(t.cart.remove, { name: prod.name })}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -193,8 +195,8 @@ export default function PanierPage() {
                     href="/boutique"
                     className="inline-flex items-center space-x-2 text-xs font-bold text-muted hover:text-primary transition-colors"
                   >
-                    <ArrowLeft className="w-4 h-4" />
-                    <span>Continuer vos achats</span>
+                    <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                    <span>{t.cart.continueShopping}</span>
                   </Link>
                 </div>
               </div>
@@ -206,7 +208,7 @@ export default function PanierPage() {
                 <div className="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-3">
                   <div className="flex items-center space-x-2 text-xs font-bold text-foreground uppercase tracking-wider">
                     <Tag className="w-4 h-4 text-primary" />
-                    <span>Code promo / Code Réduction</span>
+                    <span>{t.cart.couponTitle}</span>
                   </div>
 
                   {coupon ? (
@@ -214,14 +216,14 @@ export default function PanierPage() {
                       <div>
                         <span className="text-xs font-extrabold text-emerald-500">Coupon {coupon.code}</span>
                         <p className="text-[10px] text-muted">
-                          {coupon.discount_type === "percent" ? `-${coupon.discount_value}% de réduction` : `-${coupon.discount_value.toLocaleString("fr-FR")} GNF`}
+                          {coupon.discount_type === "percent" ? fmt(t.cart.couponDiscount, { n: coupon.discount_value }) : `-${coupon.discount_value.toLocaleString("fr-FR")} GNF`}
                         </p>
                       </div>
                       <button
                         onClick={removeCoupon}
                         className="text-xs text-red-500 font-bold hover:underline"
                       >
-                        Retirer
+                        {t.cart.removeCoupon}
                       </button>
                     </div>
                   ) : (
@@ -229,8 +231,8 @@ export default function PanierPage() {
                       <div className="flex space-x-2">
                         <input
                           type="text"
-                          placeholder="Code promo"
-                          aria-label="Code promo"
+                          placeholder={t.cart.couponPlaceholder}
+                          aria-label={t.cart.couponPlaceholder}
                           value={couponCode}
                           onChange={(e) => setCouponCode(e.target.value)}
                           className="flex-1 px-3.5 py-2.5 bg-background border border-border rounded-xl text-xs font-bold focus:ring-2 focus:ring-primary outline-none uppercase"
@@ -240,7 +242,7 @@ export default function PanierPage() {
                           disabled={couponLoading}
                           className="bg-primary text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-primary-hover transition-colors"
                         >
-                          Appliquer
+                          {t.cart.apply}
                         </button>
                       </div>
 
@@ -257,29 +259,29 @@ export default function PanierPage() {
                 {/* Summary Card */}
                 <div className="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-4">
                   <h3 className="text-base font-display font-extrabold border-b border-border pb-3">
-                    Récapitulatif de la commande
+                    {t.cart.summary}
                   </h3>
 
                   <div className="space-y-2.5 text-xs">
                     <div className="flex justify-between text-muted font-medium">
-                      <span>Sous-total:</span>
+                      <span>{t.cart.subtotal}</span>
                       <span className="font-bold text-foreground">{totalAmount.toLocaleString("fr-FR")} GNF</span>
                     </div>
 
                     {discountAmount > 0 && (
                       <div className="flex justify-between text-emerald-500 font-bold">
-                        <span>Réduction appliquée:</span>
+                        <span>{t.cart.discount}</span>
                         <span>-{discountAmount.toLocaleString("fr-FR")} GNF</span>
                       </div>
                     )}
 
                     <div className="flex justify-between text-muted font-medium">
-                      <span>Retrait en boutique :</span>
-                      <span className="text-primary font-bold">Gratuit</span>
+                      <span>{t.cart.pickup}</span>
+                      <span className="text-primary font-bold">{t.cart.free}</span>
                     </div>
 
                     <div className="border-t border-border pt-3 flex justify-between items-center text-sm">
-                      <span className="font-extrabold text-foreground">Total à payer:</span>
+                      <span className="font-extrabold text-foreground">{t.cart.total}</span>
                       <span className="font-black text-xl text-primary">{finalAmount.toLocaleString("fr-FR")} GNF</span>
                     </div>
                   </div>
@@ -288,18 +290,18 @@ export default function PanierPage() {
                     onClick={() => router.push("/commander")}
                     className="w-full bg-primary hover:bg-primary-hover text-white py-4 rounded-xl font-bold text-sm shadow-lg shadow-primary/20 transition-all flex items-center justify-center space-x-2 transform active:scale-98"
                   >
-                    <span>Valider la commande</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{t.cart.checkout}</span>
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                   </button>
 
                   <div className="pt-2 grid grid-cols-2 gap-2 text-[10px] text-muted font-medium text-center">
                     <div className="p-2 rounded-xl bg-background border border-border flex items-center justify-center space-x-1">
                       <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                      <span>Paiement Sécurisé</span>
+                      <span>{t.cart.securePayment}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-background border border-border flex items-center justify-center space-x-1">
                       <Truck className="w-3.5 h-3.5 text-primary" />
-                      <span>Livraison Rapide</span>
+                      <span>{t.cart.fastDelivery}</span>
                     </div>
                   </div>
                 </div>
